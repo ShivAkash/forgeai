@@ -50,3 +50,22 @@
   below its configured threshold. Iteration token counts include uncached
   requests through the shared `LLMClient`; latency is measured around each
   iteration. Configured budget enforcement remains deferred to orchestration.
+
+## Phase 7: Reporting and CLI orchestration
+
+- `forgeai run` checkpoints each typed stage artifact and reuses completed
+  outputs when the input fingerprint matches. The fingerprint covers the brief,
+  supported top-level document files, effective configuration, intake mode and
+  answers, and requested token limit. Changed inputs require `--force` rather
+  than silently reusing stale artifacts.
+- Iteration score snapshots are grouped by case type and by the failure
+  classification at the start of that iteration. The Markdown report includes
+  raw pass counts, patch diffs, remaining failure explanations, judge canary
+  counts, per-iteration uncached token usage and latency, total uncached token
+  usage, and known limitations; the same typed data is written to JSON.
+- `--budget-tokens` records a requested limit and reports whether it was
+  exceeded. It is not a hard cap because a model call or full optimizer
+  evaluation can use more tokens than the remaining budget before returning.
+- `forgeai eval` aliases the existing layered judge command; `forgeai chat`
+  uses the same runner library, and `forgeai report` displays the saved report
+  without making additional model calls.

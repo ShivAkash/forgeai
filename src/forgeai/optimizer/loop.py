@@ -13,9 +13,11 @@ from forgeai.optimizer.classify import classify_failure
 from forgeai.optimizer.patches import create_patch
 from forgeai.schemas import (
     AgentDefinition,
+    EvalCase,
     EvalSetReport,
     EvaluationReport,
     FailureCategory,
+    IterationCaseScore,
     IterationLog,
     OptimizationReport,
 )
@@ -94,6 +96,9 @@ def optimize_agent(
             (case_by_id[diagnosis.case_id], result_by_id[diagnosis.case_id])
             for diagnosis in addressed_diagnoses
         ]
+        category_by_case = {
+            diagnosis.case_id: diagnosis.category for diagnosis in diagnoses
+        }
 
         candidate_definition, patch = create_patch(
             current_definition,
@@ -113,6 +118,16 @@ def optimize_agent(
             score_before=current_score,
             score_after=candidate_score,
             kept=improved,
+            case_scores_before=_case_scores(
+                current_evaluation,
+                case_by_id,
+                category_by_case,
+            ),
+            case_scores_after=_case_scores(
+                candidate_evaluation,
+                case_by_id,
+                category_by_case,
+            ),
             token_usage=llm.total_tokens - token_usage_before,
             latency_seconds=time.monotonic() - started,
         )
@@ -159,3 +174,22 @@ def _mean_score(evaluation: EvaluationReport) -> float:
     return sum(result.final.score for result in evaluation.case_results) / len(
         evaluation.case_results
     )
+
+
+def _case_scores(
+    evaluation: EvaluationReport,
+    case_by_id: dict[str, EvalCase],
+    category_by_case: dict[str, FailureCategory],
+) -> list[IterationCaseScore]:
+    return [
+        IterationCaseScore(
+            case_id=result.case_id,
+            case_type=case_by_id[result.case_id].type,
+            failure_category=category_by_case.get(
+                result.case_id, result.failure_category
+            ),
+            score=result.final.score,
+            passed=result.final.passed,
+        )
+        for result in evaluation.case_results
+    ]

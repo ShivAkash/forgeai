@@ -28,6 +28,10 @@ def save_yaml(path: Path | str, model: BaseModel) -> None:
     _atomic_write(Path(path), serialized)
 
 
+def save_text(path: Path | str, content: str) -> None:
+    _atomic_write(Path(path), content)
+
+
 def load_yaml(path: Path | str, model_type: type[T]) -> T:
     value = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     return model_type.model_validate(value)

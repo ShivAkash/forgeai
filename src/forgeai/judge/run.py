@@ -59,6 +59,7 @@ def evaluate_evalset(
             combined_canary_accuracy=(
                 combined_canary_correct / canary_count if canary_count else 0
             ),
+            combined_canary_correct=combined_canary_correct,
             disagreement_rate=(
                 disagreement_count / len(compared) if compared else 0
             ),

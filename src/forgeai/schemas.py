@@ -215,6 +215,7 @@ class JudgeReliabilityReport(ForgeModel):
     canary_count: int = Field(ge=0)
     canary_correct: int = Field(ge=0)
     combined_canary_accuracy: float = Field(ge=0, le=1)
+    combined_canary_correct: int = Field(default=0, ge=0)
     disagreement_rate: float = Field(ge=0, le=1)
     disagreement_count: int = Field(ge=0)
     compared_case_count: int = Field(ge=0)
@@ -239,6 +240,14 @@ class FailureDiagnosis(ForgeModel):
     decided_by: Literal["deterministic", "llm_tiebreak"]
 
 
+class IterationCaseScore(ForgeModel):
+    case_id: str
+    case_type: EvalCaseType
+    failure_category: FailureCategory | None = None
+    score: float = Field(ge=0, le=1)
+    passed: bool
+
+
 class IterationLog(ForgeModel):
     iteration: int = Field(ge=0)
     patch: PatchRecord
@@ -248,6 +257,8 @@ class IterationLog(ForgeModel):
     score_before: float = Field(ge=0, le=1)
     score_after: float = Field(ge=0, le=1)
     kept: bool
+    case_scores_before: list[IterationCaseScore] = Field(default_factory=list)
+    case_scores_after: list[IterationCaseScore] = Field(default_factory=list)
     token_usage: int = Field(default=0, ge=0)
     latency_seconds: float = Field(default=0, ge=0)
 
@@ -259,10 +270,73 @@ class OptimizationReport(ForgeModel):
     stop_reason: str
 
 
+class ScoreGroup(ForgeModel):
+    dimension: Literal["case_type", "failure_category"]
+    value: str
+    case_count: int = Field(ge=0)
+    passed_count: int = Field(ge=0)
+    mean_score: float = Field(ge=0, le=1)
+
+
+class IterationScorecard(ForgeModel):
+    iteration: int = Field(ge=1)
+    score_before: float = Field(ge=0, le=1)
+    score_after: float = Field(ge=0, le=1)
+    case_count: int = Field(ge=0)
+    passed_before: int = Field(ge=0)
+    passed_after: int = Field(ge=0)
+    token_usage: int = Field(default=0, ge=0)
+    latency_seconds: float = Field(default=0, ge=0)
+    kept: bool
+    patch: PatchRecord
+    failures_addressed: list[str] = Field(default_factory=list)
+    before_breakdown: list[ScoreGroup] = Field(default_factory=list)
+    after_breakdown: list[ScoreGroup] = Field(default_factory=list)
+
+
+class ScorecardReport(ForgeModel):
+    initial_score: float = Field(ge=0, le=1)
+    final_score: float = Field(ge=0, le=1)
+    case_count: int = Field(ge=0)
+    initial_passed: int = Field(ge=0)
+    final_passed: int = Field(ge=0)
+    iterations: list[IterationScorecard] = Field(default_factory=list)
+
+
+class RemainingFailure(ForgeModel):
+    case_id: str
+    case_type: EvalCaseType
+    category: FailureCategory
+    question: str
+    cause: str
+    rationale: str
+    agent_answer: str
+    expected_facts: list[str] = Field(default_factory=list)
+    retrieved_chunk_ids: list[str] = Field(default_factory=list)
+
+
+class BudgetUsage(ForgeModel):
+    uncached_tokens: int = Field(ge=0)
+    token_limit: int | None = Field(default=None, ge=1)
+    over_limit: bool
+    optimizer_latency_seconds: float = Field(default=0, ge=0)
+
+
 class RunReport(ForgeModel):
     requirements: Requirements
+    groundability: GroundabilityReport
     definition: AgentDefinition
-    scorecard: list[dict[str, Any]] = Field(default_factory=list)
-    remaining_failures: list[dict[str, Any]] = Field(default_factory=list)
-    judge_reliability: dict[str, Any] = Field(default_factory=dict)
-    budget_usage: dict[str, Any] = Field(default_factory=dict)
+    scorecard: ScorecardReport
+    remaining_failures: list[RemainingFailure] = Field(default_factory=list)
+    judge_reliability: JudgeReliabilityReport
+    budget_usage: BudgetUsage
+    known_limitations: list[str] = Field(default_factory=list)
+
+
+class PipelineManifest(ForgeModel):
+    input_fingerprint: str
+
+
+class PipelineState(ForgeModel):
+    uncached_tokens: int = Field(default=0, ge=0)
+    completed_stages: list[str] = Field(default_factory=list)

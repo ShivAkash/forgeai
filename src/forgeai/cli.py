@@ -21,6 +21,7 @@ from forgeai.intake.interviewer import run_intake
 from forgeai.judge.llm_judge import LLMJudge
 from forgeai.judge.run import evaluate_evalset
 from forgeai.llm import LLMClient
+from forgeai.pipeline import run_pipeline
 from forgeai.runner.agent_runner import AgentRunner
 from forgeai.schemas import (
     AgentDefinition,
@@ -29,6 +30,7 @@ from forgeai.schemas import (
     DocDigestBundle,
     EvalSetReport,
     EvaluationReport,
+    OutputContract,
     Requirements,
 )
 from forgeai.store import load_json, load_yaml, save_json, save_yaml
@@ -239,6 +241,124 @@ def judge(
     except (OSError, RuntimeError, ValueError, ValidationError) as exc:
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(code=1) from exc
+
+
+@app.command()
+def run(
+    brief_file: Path = typer.Option(
+        ..., "--brief", exists=True, file_okay=True, dir_okay=False, readable=True
+    ),
+    docs: Path = typer.Option(
+        ..., "--docs", exists=True, file_okay=False, dir_okay=True, readable=True
+    ),
+    out: Path = typer.Option(..., "--out", file_okay=False),
+    answers: Optional[Path] = typer.Option(
+        None,
+        "--answers",
+        exists=True,
+        file_okay=True,
+        dir_okay=False,
+        readable=True,
+        help='JSON object shaped as {"answers": {"question": "answer"}}.',
+    ),
+    auto: bool = typer.Option(
+        False, "--auto", help="Use conservative default intake answers."
+    ),
+    budget_tokens: Optional[int] = typer.Option(
+        None, "--budget-tokens", min=1, help="Record a token budget for the run."
+    ),
+    force: bool = typer.Option(
+        False, "--force", help="Rebuild the run artifacts, replacing prior results."
+    ),
+    config: Optional[Path] = typer.Option(None, "--config"),
+) -> None:
+    """Run the complete factory pipeline and write a resumable artifact folder."""
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    try:
+        report = run_pipeline(
+            brief_file,
+            docs,
+            out,
+            answers_file=answers,
+            auto=auto,
+            config_path=config,
+            budget_tokens=budget_tokens,
+            force=force,
+            answer_prompt=lambda question: typer.prompt(question, default=""),
+        )
+        typer.echo(
+            f"Run complete: {(out / 'report.md').resolve()}\n"
+            f"Final mean score: {report.scorecard.final_score:.4f}; "
+            f"remaining failures: {len(report.remaining_failures)}"
+        )
+    except (OSError, RuntimeError, ValueError, ValidationError) as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+
+@app.command()
+def chat(
+    agent_file: Path = typer.Argument(..., exists=True, readable=True),
+    question: Optional[str] = typer.Option(None, "--question", "-q"),
+    docs: Optional[Path] = typer.Option(
+        None, "--docs", help="Override the agent document folder."
+    ),
+    config: Optional[Path] = typer.Option(None, "--config"),
+) -> None:
+    """Chat with a generated agent definition."""
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    try:
+        runner = AgentRunner.from_file(
+            agent_file,
+            doc_folder=docs,
+            config_path=config,
+        )
+        if question is not None:
+            _print_chat_answer(runner.answer(question))
+            return
+        while True:
+            try:
+                prompt = input("You: ").strip()
+            except EOFError:
+                break
+            if prompt.casefold() in {"exit", "quit"}:
+                break
+            if prompt:
+                _print_chat_answer(runner.answer(prompt))
+    except (OSError, RuntimeError, ValueError) as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+
+@app.command()
+def report(
+    run_dir: Path = typer.Argument(..., exists=True, file_okay=False, dir_okay=True),
+    json_output: bool = typer.Option(
+        False, "--json", help="Display the saved structured JSON report."
+    ),
+) -> None:
+    """Display a saved run report."""
+    try:
+        output_format = "json" if json_output else "markdown"
+        report_path = run_dir / ("report.json" if json_output else "report.md")
+        if not report_path.is_file():
+            raise ValueError(f"No {output_format} report found in {run_dir}")
+        typer.echo(report_path.read_text(encoding="utf-8"), nl=False)
+    except (OSError, ValueError) as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+
+def _print_chat_answer(answer: OutputContract) -> None:
+    typer.echo(answer.answer)
+    if answer.sources:
+        typer.echo("Sources: " + ", ".join(source.chunk_id for source in answer.sources))
+    if answer.refused and answer.refusal_reason:
+        typer.echo(f"Refusal: {answer.refusal_reason}")
+
+
+# Keep the existing `judge` command while exposing its standard CLI name.
+app.command("eval")(judge)
 
 
 if __name__ == "__main__":
