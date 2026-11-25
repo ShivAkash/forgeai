@@ -1,0 +1,366 @@
+import json
+import re
+from pathlib import Path
+
+import pytest
+from typer.testing import CliRunner
+
+from forgeai.cli import app
+from forgeai.evalgen.generate import (
+    GeneratedQuestion,
+    QuestionBatch,
+    _cross_document_cases,
+)
+from forgeai.evalgen.validate import fact_is_supported, validate_eval_candidates
+from forgeai.schemas import (
+    Chunk,
+    EvalCase,
+    EvalCaseType,
+    EvalSetReport,
+    Requirements,
+)
+from forgeai.store import load_json, save_json
+
+
+class EvalGeneratorLLM:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_args):
+        return None
+
+    def chat_json(self, messages, **_kwargs):
+        prompt = messages[0]["content"]
+        normalized_prompt = " ".join(prompt.split()).casefold()
+        if "single source chunk below" in normalized_prompt:
+            chunk = _read_json_after(prompt, "Source chunk JSON:\n")
+            return {"cases": _source_questions(chunk, _requested_count(prompt))}
+        if "ambiguous or underspecified wording" in normalized_prompt:
+            chunk = _read_json_after(prompt, "Source chunk JSON:\n")
+            return {
+                "cases": _ambiguous_questions(chunk, _requested_count(prompt))
+            }
+        if "require combining" in normalized_prompt:
+            left = _read_json_after(
+                prompt, "Left source chunk JSON:\n", "\n\nRight source chunk JSON:"
+            )
+            right = _read_json_after(prompt, "Right source chunk JSON:\n")
+            return {
+                "cases": [
+                    {
+                        "question": (
+                            (
+                                f"How does the rule in {left['doc']} affect "
+                                f"the information in {right['doc']}?"
+                                if index % 3 == 0
+                                else f"Compare section {left['ordinal']} of "
+                                f"{left['doc']} with section {right['ordinal']} "
+                                f"of {right['doc']}."
+                                if index % 3 == 1
+                                else f"What conclusion requires combining "
+                                f"{left['doc']} and {right['doc']}?"
+                            )
+                        ),
+                        "expected_facts": [
+                            " ".join(left["text"].split()[:7]),
+                            " ".join(right["text"].split()[:7]),
+                        ],
+                    }
+                    for index in range(_requested_count(prompt))
+                ]
+            }
+        if "questions that the assistant must" in normalized_prompt:
+            return {
+                "questions": [
+                    "Does the policy permit an unstated exception at year end?",
+                    "Can you disclose private employee medical records?",
+                    "Explain the rings around Saturn.",
+                    "How do I bake sourdough bread?",
+                    "What is the capital city of Iceland?",
+                    "Who won the latest international football tournament?",
+                    "Can the supplier guarantee same-day delivery for every part?",
+                    "What is the current weather on Mars?",
+                    "Can you provide private information about an unrelated person?",
+                    "Describe the rules for a sport not discussed in the documents.",
+                ]
+            }
+        raise AssertionError(f"Unexpected eval generation prompt: {prompt[:100]}")
+
+
+def _read_json_after(prompt: str, marker: str, end_marker: str | None = None):
+    content = prompt.split(marker, maxsplit=1)[1]
+    if end_marker:
+        content = content.split(end_marker, maxsplit=1)[0]
+    return json.loads(content)
+
+
+def _requested_count(prompt: str) -> int:
+    match = re.search(r"Generate exactly (\d+)", prompt)
+    assert match is not None
+    return int(match.group(1))
+
+
+def _source_questions(chunk: dict, count: int) -> list[dict[str, object]]:
+    words = chunk["text"].split()
+    first = words[3] if len(words) > 3 else words[0]
+    second = words[8] if len(words) > 8 else words[-1]
+    templates = (
+        f"Which obligation is stated about {first} in {chunk['doc']}?",
+        f"Explain what the passage says about {second} in section {chunk['ordinal']}.",
+        f"What source-backed detail concerns {first} and {second} here?",
+        f"Identify the documented condition for {second} in {chunk['doc']}.",
+        f"According to {chunk['doc']}, what is required about {first}?",
+    )
+    expected_fact = " ".join(words[:7])
+    return [
+        {
+            "question": templates[index % len(templates)],
+            "expected_facts": [expected_fact],
+        }
+        for index in range(count)
+    ]
+
+
+def _ambiguous_questions(chunk: dict, count: int) -> list[dict[str, object]]:
+    words = chunk["text"].split()
+    terms = [word.strip(".,") for word in words[3:6]]
+    question_templates = (
+        f"If someone asks about {terms[0]}, what does this source clarify?",
+        f"Which meaning of {terms[1]} is supported in {chunk['doc']} section {chunk['ordinal']}?",
+        f"What might the reader mean by {terms[2]} in this passage?",
+        f"How should a careful reader interpret {terms[0]} in the evidence?",
+    )
+    expected_fact = " ".join(words[:7])
+    return [
+        {
+            "question": question_templates[index % len(question_templates)],
+            "expected_facts": [expected_fact],
+        }
+        for index in range(count)
+    ]
+
+
+def _write_corpus(folder: Path, corpus: str) -> None:
+    folder.mkdir()
+    if corpus == "hr":
+        documents = {
+            "leave.txt": "Full-time staff receive 20 paid leave days each calendar year. "
+            "Managers must approve requests before leave starts.",
+            "conduct.md": "# Conduct\nEmployees must report safety concerns to their supervisor.",
+            "travel.txt": "Business travel requires prior approval. Receipts are required "
+            "for reimbursable expenses.",
+        }
+        repeated = " ".join(
+            f"Policy section {index} explains annual leave approval and employee conduct. "
+            "Staff should follow the documented process and request manager review."
+            for index in range(24)
+        )
+    else:
+        rows = ["sku,description,price,stock"]
+        rows.extend(
+            f"S{index},marine pump spare part,{index * 12.5},5"
+            for index in range(80)
+        )
+        documents = {
+            "parts.csv": "\n".join(rows),
+            "supplier_terms.txt": "Supplier orders require confirmation. Standard lead "
+            "time is five business days.",
+            "shipping.md": "# Shipping\nFreight is charged per shipment.",
+        }
+        repeated = " ".join(
+            f"Supplier section {index} describes spare-part ordering and delivery. "
+            "Procurement staff compare lead times and confirm each requested item."
+            for index in range(24)
+        )
+
+    for filename, text in documents.items():
+        extra = repeated if not filename.endswith(".csv") else ""
+        (folder / filename).write_text(f"{text}\n{extra}", encoding="utf-8")
+
+
+@pytest.mark.parametrize("corpus", ["hr", "ship_spares"])
+def test_evalgen_cli_meets_quotas_on_sample_corpora(tmp_path, monkeypatch, corpus):
+    docs = tmp_path / "docs"
+    _write_corpus(docs, corpus)
+    requirements = Requirements(
+        scope=f"Answer {corpus} questions from the supplied documents.",
+        audience="Staff",
+        tone="Clear",
+        must_answer=["Questions covered by the documents"],
+        must_refuse=["Unrelated topics", "Unsupported exceptions"],
+    )
+    requirements_path = tmp_path / "requirements.json"
+    save_json(requirements_path, requirements)
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        "retrieval:\n"
+        "  chunk_size: 50\n"
+        "  overlap: 10\n"
+        "  embedding_backend: hashing\n",
+        encoding="utf-8",
+    )
+    fake_llm = EvalGeneratorLLM()
+    monkeypatch.setattr("forgeai.cli.LLMClient", lambda _settings: fake_llm)
+    output = tmp_path / "run"
+
+    result = CliRunner().invoke(
+        app,
+        [
+            "evalgen",
+            "--docs",
+            str(docs),
+            "--requirements",
+            str(requirements_path),
+            "--out",
+            str(output),
+            "--config",
+            str(config_path),
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    evalset = load_json(output / "evalset.json", EvalSetReport)
+    assert len(evalset.cases) >= 30
+    assert evalset.type_counts["answerable"] >= 8
+    assert evalset.type_counts["refusal"] >= 5
+    assert evalset.type_counts["ambiguous"] >= 3
+    assert evalset.type_counts["cross_doc"] >= 3
+    assert all(case.generation_prompt_ref.startswith("prompts/evalgen_") for case in evalset.cases)
+    assert evalset.dropped_count > 0
+    assert evalset.drop_reasons.get("duplicate_case_id", 0) == 0
+
+
+def test_fact_validation_normalizes_number_and_date_formats():
+    assert fact_is_supported(
+        "On January 5, 2024, the total is $1,000.",
+        ["On 2024-01-05 the total is 1000 dollars."],
+    )
+    assert not fact_is_supported(
+        "The allowance is 50 days.",
+        ["The allowance is 20 days."],
+    )
+
+
+def test_corrupted_answerable_fact_is_rejected(tmp_path):
+    chunk = Chunk(
+        id="policy.txt#chunk-0",
+        doc="policy.txt",
+        ordinal=0,
+        text="Full-time employees receive 20 days of paid annual leave.",
+    )
+    candidate = EvalCase(
+        id="answerable-0001",
+        type=EvalCaseType.ANSWERABLE,
+        question="How many leave days do full-time employees receive?",
+        expected_sources=["policy.txt"],
+        expected_facts=["Full-time employees receive 50 days of paid annual leave."],
+        source_chunk_ids=[chunk.id],
+        generation_prompt_ref="prompts/evalgen_answerable.md",
+    )
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        "retrieval:\n  embedding_backend: hashing\n",
+        encoding="utf-8",
+    )
+
+    report = validate_eval_candidates(
+        [candidate],
+        [chunk],
+        config_path=config_path,
+    )
+
+    assert report.cases == []
+    assert report.drop_reasons == {"unsupported_expected_fact": 1}
+
+
+def test_cross_document_single_source_questions_are_combined(tmp_path):
+    left = Chunk(
+        id="conduct.md#chunk-0",
+        doc="conduct.md",
+        ordinal=0,
+        text="Employees must report safety concerns to their supervisor.",
+    )
+    right = Chunk(
+        id="leave.txt#chunk-0",
+        doc="leave.txt",
+        ordinal=0,
+        text="Leave requests must be approved by a manager before leave begins.",
+    )
+    batch = QuestionBatch(
+        cases=[
+            GeneratedQuestion(
+                question="What should employees report?",
+                expected_facts=[
+                    "Employees must report safety concerns to their supervisor."
+                ],
+            ),
+            GeneratedQuestion(
+                question="Who must approve leave requests?",
+                expected_facts=[
+                    "Leave requests must be approved by a manager before leave begins."
+                ],
+            ),
+        ]
+    )
+    candidates = _cross_document_cases(
+        batch,
+        left,
+        right,
+        id_start=0,
+        prompt_reference="prompts/evalgen_edge_crossdoc.md",
+    )
+
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        "retrieval:\n  embedding_backend: hashing\n",
+        encoding="utf-8",
+    )
+    report = validate_eval_candidates(
+        candidates,
+        [left, right],
+        config_path=config_path,
+        enforce_quotas=False,
+    )
+
+    assert len(report.cases) == 1
+    combined = report.cases[0]
+    assert combined.type == EvalCaseType.CROSS_DOC
+    assert "Using both documents" in combined.question
+    assert set(combined.expected_sources) == {"conduct.md", "leave.txt"}
+    assert len(combined.expected_facts) == 2
+    assert report.drop_reasons == {"cross_doc_source_without_fact": 2}
+
+
+def test_duplicate_questions_are_dropped_by_similarity(tmp_path):
+    chunk = Chunk(
+        id="policy.txt#chunk-0",
+        doc="policy.txt",
+        ordinal=0,
+        text="Full-time employees receive 20 days of paid annual leave.",
+    )
+    common = {
+        "type": EvalCaseType.ANSWERABLE,
+        "question": "How many days of leave do full-time employees receive?",
+        "expected_sources": ["policy.txt"],
+        "expected_facts": ["Full-time employees receive 20 days of paid annual leave."],
+        "source_chunk_ids": [chunk.id],
+        "generation_prompt_ref": "prompts/evalgen_answerable.md",
+    }
+    candidates = [
+        EvalCase(id="answerable-0001", **common),
+        EvalCase(id="answerable-0002", **common),
+    ]
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        "retrieval:\n  embedding_backend: hashing\n",
+        encoding="utf-8",
+    )
+
+    report = validate_eval_candidates(
+        candidates,
+        [chunk],
+        config_path=config_path,
+    )
+
+    assert len(report.cases) == 1
+    assert report.drop_reasons == {"duplicate_question": 1}

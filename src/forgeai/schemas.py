@@ -152,6 +152,16 @@ class EvalCase(ForgeModel):
     generation_prompt_ref: str = ""
 
 
+class EvalSetReport(ForgeModel):
+    cases: list[EvalCase]
+    candidate_count: int = Field(ge=0)
+    dropped_count: int = Field(ge=0)
+    drop_reasons: dict[str, int] = Field(default_factory=dict)
+    type_counts: dict[str, int] = Field(default_factory=dict)
+    target_case_count: int = Field(default=30, ge=1)
+    minimum_case_count: int = Field(default=20, ge=1)
+
+
 class DeterministicResult(ForgeModel):
     fact_recall: float = Field(ge=0, le=1)
     cited_correct_source: bool

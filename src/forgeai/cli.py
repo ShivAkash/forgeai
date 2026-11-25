@@ -10,6 +10,7 @@ import typer
 from pydantic import ValidationError
 
 from forgeai.config import load_config
+from forgeai.evalgen.generate import generate_evalset
 from forgeai.generator.generate import generate_agent
 from forgeai.guard.groundability import (
     assess_groundability,
@@ -22,6 +23,7 @@ from forgeai.schemas import (
     AnswersFile,
     Brief,
     DocDigestBundle,
+    EvalSetReport,
     Requirements,
 )
 from forgeai.store import load_json, save_json, save_yaml
@@ -144,6 +146,39 @@ def generate(
         agent_path = out / "agent.yaml"
         save_yaml(agent_path, definition)
         typer.echo(f"Agent definition saved to {agent_path.resolve()}")
+    except (OSError, RuntimeError, ValueError, ValidationError) as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+
+@app.command()
+def evalgen(
+    docs: Path = typer.Option(
+        ..., "--docs", exists=True, file_okay=False, dir_okay=True, readable=True
+    ),
+    requirements_file: Path = typer.Option(
+        ..., "--requirements", exists=True, file_okay=True, dir_okay=False, readable=True
+    ),
+    out: Path = typer.Option(..., "--out", file_okay=False),
+    config: Optional[Path] = typer.Option(None, "--config"),
+) -> None:
+    """Generate and validate an evaluation set from documents and requirements."""
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    try:
+        requirements = load_json(requirements_file, Requirements)
+        settings = load_config(config)
+        with LLMClient(settings.llm) as llm:
+            evalset: EvalSetReport = generate_evalset(
+                docs,
+                requirements,
+                llm,
+                config_path=config,
+            )
+        save_json(out / "evalset.json", evalset)
+        typer.echo(
+            f"Saved {len(evalset.cases)} validated evaluation cases to "
+            f"{(out / 'evalset.json').resolve()}"
+        )
     except (OSError, RuntimeError, ValueError, ValidationError) as exc:
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(code=1) from exc
