@@ -27,7 +27,7 @@ class SentenceTransformerEmbedder:
         try:
             from sentence_transformers import SentenceTransformer
         except ImportError as exc:
-            raise RuntimeError(
+            raise ImportError(
                 "Install sentence-transformers to use the configured embedding model"
             ) from exc
         self._model = SentenceTransformer(model_name, device="cpu")

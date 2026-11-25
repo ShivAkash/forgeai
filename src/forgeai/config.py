@@ -29,7 +29,9 @@ class RetrievalSettings(BaseModel):
     top_k: int = Field(default=5, ge=1)
     hybrid_alpha: float = Field(default=0.5, ge=0, le=1)
     embedding_model: str = "BAAI/bge-small-en-v1.5"
-    embedding_backend: Literal["hashing", "sentence_transformers"] = "hashing"
+    embedding_backend: Literal["hashing", "sentence_transformers"] = (
+        "sentence_transformers"
+    )
     minimum_relevance: float = Field(default=0.08, ge=0, le=1)
 
 

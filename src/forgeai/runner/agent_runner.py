@@ -56,11 +56,18 @@ class AgentRunner:
                     definition.retrieval.overlap,
                 )
             )
-        embedder = (
-            SentenceTransformerEmbedder(config.retrieval.embedding_model)
-            if config.retrieval.embedding_backend == "sentence_transformers"
-            else None
-        )
+        embedder = None
+        if config.retrieval.embedding_backend == "sentence_transformers":
+            try:
+                embedder = SentenceTransformerEmbedder(
+                    config.retrieval.embedding_model
+                )
+            except ImportError as exc:
+                logger.warning(
+                    "Sentence-transformers is unavailable; using deterministic "
+                    "hashing vectors instead: %s",
+                    exc,
+                )
         index = HybridIndex(
             chunks,
             alpha=definition.retrieval.hybrid_alpha,
