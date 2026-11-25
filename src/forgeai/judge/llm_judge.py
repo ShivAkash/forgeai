@@ -90,7 +90,7 @@ class LLMJudge:
             )
         ordered_judgments = sorted(judgments, key=lambda judgment: judgment.fact_index)
         all_facts_supported = all(judgment.supported for judgment in ordered_judgments)
-        grounded = assessment.grounded and all_facts_supported
+        grounded = assessment.grounded
         correct = (
             assessment.answer_addressed
             and all_facts_supported

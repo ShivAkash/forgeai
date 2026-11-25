@@ -102,6 +102,7 @@ def _evaluate_case(
             agent_answer="",
             agent_error=str(exc),
             retrieved_chunk_ids=retrieved_ids,
+            retrieved_chunks=retrieved_chunks,
             deterministic=deterministic,
             final=combine_results(case, deterministic, None),
         )
@@ -116,6 +117,7 @@ def _evaluate_case(
         case_id=case.id,
         agent_answer=answer.answer,
         retrieved_chunk_ids=retrieved_ids,
+        retrieved_chunks=retrieved_chunks,
         deterministic=deterministic,
         llm_judge=llm_judgment,
         final=combine_results(case, deterministic, llm_judgment),

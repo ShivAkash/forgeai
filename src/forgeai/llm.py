@@ -118,6 +118,12 @@ class LLMClient:
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self._client = http_client or httpx.Client(timeout=settings.timeout_seconds)
         self._owns_client = http_client is None
+        self._total_tokens = 0
+
+    @property
+    def total_tokens(self) -> int:
+        """Return uncached prompt and completion tokens used by this client."""
+        return self._total_tokens
 
     def close(self) -> None:
         if self._owns_client:
@@ -213,6 +219,7 @@ class LLMClient:
             result.completion_tokens,
             result.latency_seconds,
         )
+        self._total_tokens += result.prompt_tokens + result.completion_tokens
         self._write_cache(cache_file, result)
         return result
 

@@ -43,6 +43,7 @@ def test_cache_hit_skips_second_http_request(tmp_path):
     with LLMClient(settings, http_client=http) as llm:
         first = llm.chat([{"role": "user", "content": "hello"}])
         second = llm.chat([{"role": "user", "content": "hello"}])
+        assert llm.total_tokens == 3
     assert calls == 1
     assert first.content == second.content == "hello"
     assert second.cached is True

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -193,6 +193,7 @@ class CaseResult(ForgeModel):
     agent_answer: str
     agent_error: str | None = None
     retrieved_chunk_ids: list[str] = Field(default_factory=list)
+    retrieved_chunks: list[Chunk] = Field(default_factory=list)
     deterministic: DeterministicResult
     llm_judge: JudgeResult | None = None
     final: FinalResult
@@ -231,15 +232,31 @@ class PatchRecord(ForgeModel):
     rationale: str = ""
 
 
+class FailureDiagnosis(ForgeModel):
+    case_id: str
+    category: FailureCategory
+    rationale: str
+    decided_by: Literal["deterministic", "llm_tiebreak"]
+
+
 class IterationLog(ForgeModel):
     iteration: int = Field(ge=0)
     patch: PatchRecord
+    dominant_category: FailureCategory | None = None
+    classifications: list[FailureDiagnosis] = Field(default_factory=list)
     failures_addressed: list[str] = Field(default_factory=list)
     score_before: float = Field(ge=0, le=1)
     score_after: float = Field(ge=0, le=1)
     kept: bool
     token_usage: int = Field(default=0, ge=0)
     latency_seconds: float = Field(default=0, ge=0)
+
+
+class OptimizationReport(ForgeModel):
+    definition: AgentDefinition
+    evaluation: EvaluationReport
+    iterations: list[IterationLog] = Field(default_factory=list)
+    stop_reason: str
 
 
 class RunReport(ForgeModel):

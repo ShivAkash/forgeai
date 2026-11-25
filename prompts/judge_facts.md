@@ -8,6 +8,9 @@ grounded in those chunks. Do not award credit for verbosity, confidence, or
 plausible outside knowledge.
 If there are no expected facts, return an empty `fact_judgments` array; never
 invent a fact index.
+`grounded` describes factual claims actually made by the answer; do not mark it
+false merely because an expected fact was omitted. Record omitted expected facts
+as unsupported fact judgments instead.
 
 Also judge whether the answer addresses the question, whether its factual
 statements are grounded in the retrieved chunks, and whether it follows the

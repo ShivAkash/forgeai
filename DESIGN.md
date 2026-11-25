@@ -30,3 +30,23 @@
   contradicted facts, wrong refusals, failed refusals, and verbose answers with
   no expected facts. The final evaluation report records both raw LLM-judge
   canary accuracy and combined-layer canary accuracy; neither is rounded up.
+
+## Phase 6: Critic-optimizer loop
+
+- Failure classification checks retrieved evidence first, then agent errors,
+  grounding, refusal correctness, and prompt compliance. The LLM tie-break is
+  limited to hallucination versus prompt defect when deterministic evidence and
+  the judge result do not decide the category. Every diagnosis records whether
+  it was deterministic or LLM-decided.
+- Each category has one bounded patch strategy. Retrieval tuning changes one
+  configuration grid step at a time; hallucination and refusal patches append
+  one targeted rule, with refusal edits constrained to the generated refusal
+  section. Prompt-defect suggestions replace only the JSON-encoded persona
+  section. All persisted patches are unified diffs.
+- The optimizer selects the most frequent failure category, evaluates the
+  candidate against the current mean case score, and retains it only on a
+  strict score increase. A rejected patch is logged before stopping. The loop
+  stops after three iterations, when no failures remain, or when the gain is
+  below its configured threshold. Iteration token counts include uncached
+  requests through the shared `LLMClient`; latency is measured around each
+  iteration. Configured budget enforcement remains deferred to orchestration.

@@ -183,6 +183,30 @@ def test_llm_judge_rejects_same_model_and_incomplete_fact_rubric():
         judge.evaluate(_CASE, OutputContract(answer=_FACT), [_CHUNK])
 
 
+def test_missing_expected_fact_is_not_mislabeled_as_hallucination():
+    llm = FixtureJudgeLLM(
+        {
+            "answer_addressed": False,
+            "grounded": True,
+            "refused_properly": True,
+            "fact_judgments": [
+                {"fact_index": 0, "supported": False, "rationale": "Omitted."}
+            ],
+        }
+    )
+    judge = LLMJudge(llm, agent_model="qwen2.5:7b-instruct")  # type: ignore[arg-type]
+
+    result = judge.evaluate(
+        _CASE,
+        OutputContract(answer="The answer is unavailable."),
+        [_CHUNK],
+    )
+
+    assert result.grounded
+    assert result.correct is False
+    assert result.fact_judgments[0].supported is False
+
+
 def test_llm_judge_constrains_empty_fact_lists_for_refusal_cases():
     llm = FixtureJudgeLLM(
         {
