@@ -15,7 +15,7 @@ from pydantic import ValidationError
 
 from forgeai.config import load_config
 from forgeai.ingest.chunker import chunk_document
-from forgeai.ingest.index import HybridIndex, SentenceTransformerEmbedder
+from forgeai.ingest.index import HybridIndex, configured_embedder
 from forgeai.ingest.loaders import DocumentLoadError, load_folder
 from forgeai.ingest.retrieve import Retriever
 from forgeai.llm import LLMClient, LLMError, repair_json
@@ -59,18 +59,7 @@ class AgentRunner:
                     definition.retrieval.overlap,
                 )
             )
-        embedder = None
-        if config.retrieval.embedding_backend == "sentence_transformers":
-            try:
-                embedder = SentenceTransformerEmbedder(
-                    config.retrieval.embedding_model
-                )
-            except ImportError as exc:
-                logger.warning(
-                    "Sentence-transformers is unavailable; using deterministic "
-                    "hashing vectors instead: %s",
-                    exc,
-                )
+        embedder = configured_embedder(config.retrieval)
         index = HybridIndex(
             chunks,
             alpha=definition.retrieval.hybrid_alpha,

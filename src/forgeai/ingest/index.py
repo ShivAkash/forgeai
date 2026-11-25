@@ -6,14 +6,18 @@ import hashlib
 import math
 import re
 from collections import Counter
+import logging
 from typing import Protocol
 
+from forgeai.config import RetrievalSettings
 from forgeai.schemas import Chunk
 
 try:
     from rank_bm25 import BM25Okapi
 except ImportError:  # pragma: no cover - used only in minimal installations
     BM25Okapi = None
+
+logger = logging.getLogger(__name__)
 
 
 class Embedder(Protocol):
@@ -35,6 +39,20 @@ class SentenceTransformerEmbedder:
     def encode(self, texts: list[str]) -> list[list[float]]:
         vectors = self._model.encode(texts, normalize_embeddings=True)
         return [vector.tolist() for vector in vectors]
+
+
+def configured_embedder(settings: RetrievalSettings) -> Embedder | None:
+    if settings.embedding_backend != "sentence_transformers":
+        return None
+    try:
+        return SentenceTransformerEmbedder(settings.embedding_model)
+    except ImportError as exc:
+        logger.warning(
+            "Sentence-transformers is unavailable; using deterministic "
+            "hashing vectors instead: %s",
+            exc,
+        )
+        return None
 
 
 class HybridIndex:

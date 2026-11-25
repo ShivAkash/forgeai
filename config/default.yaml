@@ -15,3 +15,5 @@ retrieval:
   embedding_model: BAAI/bge-small-en-v1.5
   embedding_backend: sentence_transformers
   minimum_relevance: 0.08
+  groundability_min_similarity: 0.2
+  groundability_supported_coverage: 0.5

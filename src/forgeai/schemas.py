@@ -33,6 +33,10 @@ class DocDigest(ForgeModel):
     sampled_chunks: list[str] = Field(default_factory=list)
 
 
+class DocDigestBundle(ForgeModel):
+    documents: list[DocDigest] = Field(min_length=1)
+
+
 class GroundabilityVerdict(StrEnum):
     SUPPORTED = "supported"
     PARTIAL = "partial"
@@ -58,6 +62,20 @@ class Groundability(ForgeModel):
     verdict: GroundabilityVerdict
     evidence_chunk_ids: list[str] = Field(default_factory=list)
     note: str = ""
+    top_similarity: float = Field(default=0, ge=0, le=1)
+    similarity_coverage: float = Field(default=0, ge=0, le=1)
+    llm_supported: bool | None = None
+
+
+class GroundabilityReport(ForgeModel):
+    assessments: list[Groundability]
+    unsupported_topics: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    all_topics_unsupported: bool = False
+
+
+class AnswersFile(ForgeModel):
+    answers: dict[str, str] = Field(default_factory=dict)
 
 
 class Clarification(ForgeModel):

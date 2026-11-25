@@ -20,6 +20,7 @@ dependencies = [
 ]
 
 [project.scripts]
+forgeai = "forgeai.cli:app"
 forgeai-chat = "forgeai.runner.chat_cli:app"
 
 [tool.setuptools.packages.find]

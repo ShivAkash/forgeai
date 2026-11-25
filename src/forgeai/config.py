@@ -33,6 +33,8 @@ class RetrievalSettings(BaseModel):
         "sentence_transformers"
     )
     minimum_relevance: float = Field(default=0.08, ge=0, le=1)
+    groundability_min_similarity: float = Field(default=0.2, ge=0, le=1)
+    groundability_supported_coverage: float = Field(default=0.5, ge=0, le=1)
 
 
 class AppConfig(BaseModel):
