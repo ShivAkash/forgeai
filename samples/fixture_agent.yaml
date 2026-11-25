@@ -1,0 +1,29 @@
+name: fixture-leave-agent
+version: "1.0"
+system_prompt: >-
+  Answer questions about the supplied leave policy only. Refuse questions outside
+  that scope. Give concise answers and cite source chunks.
+doc_folder: fixture_docs
+retrieval:
+  chunk_size: 60
+  overlap: 10
+  top_k: 3
+  hybrid_alpha: 0.5
+  rerank: false
+tools: []
+output_contract:
+  type: object
+  required: [answer, sources, refused, refusal_reason]
+  properties:
+    answer: {type: string}
+    sources:
+      type: array
+      items:
+        type: object
+        required: [doc, chunk_id]
+        properties:
+          doc: {type: string}
+          chunk_id: {type: string}
+    refused: {type: boolean}
+    refusal_reason: {type: [string, "null"]}
+model: qwen2.5:7b-instruct

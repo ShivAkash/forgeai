@@ -1,0 +1,55 @@
+[
+  {
+    "name": "csv_lookup",
+    "description": "Search rows in a supplied CSV catalogue or table.",
+    "when_to_use": "The user asks to find, compare, or look up a record in a supplied CSV.",
+    "when_not_to_use": "The information is not present in a supplied CSV.",
+    "params_schema": {
+      "type": "object",
+      "properties": {
+        "query": {"type": "string", "description": "Words or values to search for"},
+        "max_results": {"type": "integer", "minimum": 1, "maximum": 20}
+      },
+      "required": ["query"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calculator",
+    "description": "Evaluate a basic arithmetic expression safely.",
+    "when_to_use": "The answer requires arithmetic using known numeric values.",
+    "when_not_to_use": "The requested result is not a numeric calculation.",
+    "params_schema": {
+      "type": "object",
+      "properties": {"expression": {"type": "string"}},
+      "required": ["expression"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "open_meteo",
+    "description": "Fetch a current weather forecast for a named location.",
+    "when_to_use": "A weather forecast is explicitly requested.",
+    "when_not_to_use": "Weather is not relevant to the user request.",
+    "params_schema": {
+      "type": "object",
+      "properties": {
+        "location": {"type": "string"},
+        "days": {"type": "integer", "minimum": 1, "maximum": 7}
+      },
+      "required": ["location"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "current_date",
+    "description": "Return today's local system date in ISO format.",
+    "when_to_use": "The user asks for today's date or a relative date calculation.",
+    "when_not_to_use": "A date is not needed to answer the request.",
+    "params_schema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  }
+]
