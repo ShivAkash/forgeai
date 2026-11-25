@@ -10,6 +10,7 @@ import typer
 from pydantic import ValidationError
 
 from forgeai.config import load_config
+from forgeai.generator.generate import generate_agent
 from forgeai.guard.groundability import (
     assess_groundability,
     ensure_answerable,
@@ -17,8 +18,13 @@ from forgeai.guard.groundability import (
 from forgeai.intake.digest import build_doc_digest
 from forgeai.intake.interviewer import run_intake
 from forgeai.llm import LLMClient
-from forgeai.schemas import AnswersFile, Brief
-from forgeai.store import save_json
+from forgeai.schemas import (
+    AnswersFile,
+    Brief,
+    DocDigestBundle,
+    Requirements,
+)
+from forgeai.store import load_json, save_json, save_yaml
 
 app = typer.Typer(add_completion=False, help="ForgeAI factory commands.")
 
@@ -95,6 +101,49 @@ def intake(
         typer.echo(f"Intake artifacts saved to {out.resolve()}")
         ensure_answerable(groundability)
         typer.echo(requirements.model_dump_json(indent=2))
+    except (OSError, RuntimeError, ValueError, ValidationError) as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+
+@app.command()
+def generate(
+    brief_file: Path = typer.Option(
+        ..., "--brief", exists=True, file_okay=True, dir_okay=False, readable=True
+    ),
+    docs: Path = typer.Option(
+        ..., "--docs", exists=True, file_okay=False, dir_okay=True, readable=True
+    ),
+    requirements_file: Path = typer.Option(
+        ..., "--requirements", exists=True, file_okay=True, dir_okay=False, readable=True
+    ),
+    digest_file: Path = typer.Option(
+        ..., "--digest", exists=True, file_okay=True, dir_okay=False, readable=True
+    ),
+    out: Path = typer.Option(..., "--out", file_okay=False),
+    config: Optional[Path] = typer.Option(None, "--config"),
+) -> None:
+    """Generate an agent definition from saved intake artifacts."""
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    try:
+        brief = Brief(
+            raw_text=brief_file.read_text(encoding="utf-8"),
+            doc_folder=docs.resolve(),
+        )
+        requirements = load_json(requirements_file, Requirements)
+        digest = load_json(digest_file, DocDigestBundle)
+        settings = load_config(config)
+        with LLMClient(settings.llm) as llm:
+            definition = generate_agent(
+                brief,
+                requirements,
+                digest,
+                llm,
+                config_path=config,
+            )
+        agent_path = out / "agent.yaml"
+        save_yaml(agent_path, definition)
+        typer.echo(f"Agent definition saved to {agent_path.resolve()}")
     except (OSError, RuntimeError, ValueError, ValidationError) as exc:
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(code=1) from exc
