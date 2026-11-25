@@ -18,15 +18,20 @@ from forgeai.guard.groundability import (
 )
 from forgeai.intake.digest import build_doc_digest
 from forgeai.intake.interviewer import run_intake
+from forgeai.judge.llm_judge import LLMJudge
+from forgeai.judge.run import evaluate_evalset
 from forgeai.llm import LLMClient
+from forgeai.runner.agent_runner import AgentRunner
 from forgeai.schemas import (
+    AgentDefinition,
     AnswersFile,
     Brief,
     DocDigestBundle,
     EvalSetReport,
+    EvaluationReport,
     Requirements,
 )
-from forgeai.store import load_json, save_json, save_yaml
+from forgeai.store import load_json, load_yaml, save_json, save_yaml
 
 app = typer.Typer(add_completion=False, help="ForgeAI factory commands.")
 
@@ -178,6 +183,58 @@ def evalgen(
         typer.echo(
             f"Saved {len(evalset.cases)} validated evaluation cases to "
             f"{(out / 'evalset.json').resolve()}"
+        )
+    except (OSError, RuntimeError, ValueError, ValidationError) as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+
+@app.command()
+def judge(
+    agent_file: Path = typer.Option(
+        ..., "--agent", exists=True, file_okay=True, dir_okay=False, readable=True
+    ),
+    evalset_file: Path = typer.Option(
+        ..., "--evalset", exists=True, file_okay=True, dir_okay=False, readable=True
+    ),
+    docs: Path = typer.Option(
+        ..., "--docs", exists=True, file_okay=False, dir_okay=True, readable=True
+    ),
+    out: Path = typer.Option(..., "--out", file_okay=False),
+    config: Optional[Path] = typer.Option(None, "--config"),
+) -> None:
+    """Run layered evaluation and judge-reliability canaries for an agent."""
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    try:
+        definition = load_yaml(agent_file, AgentDefinition)
+        evalset = load_json(evalset_file, EvalSetReport)
+        settings = load_config(config)
+        agent_model = definition.model or settings.llm.agent_model
+        with LLMClient(settings.llm) as llm:
+            runner = AgentRunner(
+                definition,
+                docs.resolve(),
+                llm,
+                config_path=config,
+            )
+            llm_judge = LLMJudge(llm, agent_model=agent_model)
+            report: EvaluationReport = evaluate_evalset(
+                evalset,
+                runner,
+                llm_judge,
+            )
+        report_path = out / "judge_report.json"
+        save_json(report_path, report)
+        reliability = report.judge_reliability
+        typer.echo(
+            f"Saved {len(report.case_results)} case results to "
+            f"{report_path.resolve()}; LLM judge canary accuracy="
+            f"{reliability.canary_correct}/{reliability.canary_count}, "
+            f"combined canary accuracy="
+            f"{reliability.combined_canary_accuracy}, "
+            f"deterministic/LLM disagreement="
+            f"{reliability.disagreement_count}/{reliability.compared_case_count} "
+            f"(rate={reliability.disagreement_rate})"
         )
     except (OSError, RuntimeError, ValueError, ValidationError) as exc:
         typer.echo(f"Error: {exc}", err=True)

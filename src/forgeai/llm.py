@@ -222,8 +222,14 @@ class LLMClient:
         *,
         model: str | None = None,
         temperature: float = 0,
+        extra_params: dict[str, Any] | None = None,
     ) -> Any:
-        response = self.chat(messages, model=model, temperature=temperature)
+        response = self.chat(
+            messages,
+            model=model,
+            temperature=temperature,
+            extra_params=extra_params,
+        )
         return repair_json(response.content)
 
     @staticmethod

@@ -168,10 +168,18 @@ class DeterministicResult(ForgeModel):
     refusal_correct: bool
 
 
+class FactJudgment(ForgeModel):
+    fact_index: int = Field(ge=0)
+    supported: bool
+    rationale: str = ""
+
+
 class JudgeResult(ForgeModel):
     grounded: bool
     correct: bool
     refused_properly: bool
+    answer_addressed: bool = True
+    fact_judgments: list[FactJudgment] = Field(default_factory=list)
     rationale: str = ""
 
 
@@ -183,11 +191,38 @@ class FinalResult(ForgeModel):
 class CaseResult(ForgeModel):
     case_id: str
     agent_answer: str
+    agent_error: str | None = None
     retrieved_chunk_ids: list[str] = Field(default_factory=list)
     deterministic: DeterministicResult
     llm_judge: JudgeResult | None = None
     final: FinalResult
     failure_category: FailureCategory | None = None
+
+
+class CanaryResult(ForgeModel):
+    name: str
+    expected_pass: bool
+    deterministic_pass: bool
+    llm_judge_pass: bool
+    final_pass: bool
+    judge_correct: bool
+    final_correct: bool
+
+
+class JudgeReliabilityReport(ForgeModel):
+    canary_accuracy: float = Field(ge=0, le=1)
+    canary_count: int = Field(ge=0)
+    canary_correct: int = Field(ge=0)
+    combined_canary_accuracy: float = Field(ge=0, le=1)
+    disagreement_rate: float = Field(ge=0, le=1)
+    disagreement_count: int = Field(ge=0)
+    compared_case_count: int = Field(ge=0)
+
+
+class EvaluationReport(ForgeModel):
+    case_results: list[CaseResult]
+    canaries: list[CanaryResult] = Field(default_factory=list)
+    judge_reliability: JudgeReliabilityReport
 
 
 class PatchRecord(ForgeModel):
