@@ -104,6 +104,8 @@ class OutputSource(ForgeModel):
 
 
 class OutputContract(ForgeModel):
+    model_config = ConfigDict(extra="allow")
+
     answer: str
     sources: list[OutputSource] = Field(default_factory=list)
     refused: bool = False

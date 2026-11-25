@@ -51,7 +51,9 @@ class FixtureHandler(BaseHTTPRequestHandler):
         return
 
 
-def run_cli(question: str, server_url: str, cache: Path) -> subprocess.CompletedProcess[str]:
+def run_cli(
+    question: str, server_url: str, cache: Path, config: Path
+) -> subprocess.CompletedProcess[str]:
     env = os.environ.copy()
     env.update(
         {
@@ -69,6 +71,8 @@ def run_cli(question: str, server_url: str, cache: Path) -> subprocess.Completed
             str(AGENT),
             "--question",
             question,
+            "--config",
+            str(config),
         ],
         cwd=ROOT,
         env=env,
@@ -80,15 +84,22 @@ def run_cli(question: str, server_url: str, cache: Path) -> subprocess.Completed
 
 
 def test_cli_answers_grounded_question_and_refuses_out_of_scope(tmp_path):
+    config = tmp_path / "test-config.yaml"
+    config.write_text("retrieval:\n  embedding_backend: hashing\n", encoding="utf-8")
     server = ThreadingHTTPServer(("127.0.0.1", 0), FixtureHandler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     url = f"http://127.0.0.1:{server.server_port}/v1"
     try:
         grounded = run_cli(
-            "How many annual leave days are provided?", url, tmp_path / "cache"
+            "How many annual leave days are provided?",
+            url,
+            tmp_path / "cache",
+            config,
         )
-        refused = run_cli("What is the weather on Mars?", url, tmp_path / "cache")
+        refused = run_cli(
+            "What is the weather on Mars?", url, tmp_path / "cache", config
+        )
     finally:
         server.shutdown()
         server.server_close()

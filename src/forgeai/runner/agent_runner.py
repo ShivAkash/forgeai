@@ -8,6 +8,9 @@ from pathlib import Path
 from string import Template
 from typing import Any
 
+from jsonschema import Draft202012Validator
+from jsonschema.exceptions import SchemaError
+from jsonschema.exceptions import ValidationError as JSONSchemaValidationError
 from pydantic import ValidationError
 
 from forgeai.config import load_config
@@ -16,7 +19,7 @@ from forgeai.ingest.index import HybridIndex, SentenceTransformerEmbedder
 from forgeai.ingest.loaders import DocumentLoadError, load_folder
 from forgeai.ingest.retrieve import Retriever
 from forgeai.llm import LLMClient, LLMError, repair_json
-from forgeai.schemas import AgentDefinition, Chunk, OutputContract
+from forgeai.schemas import AgentDefinition, Chunk, OutputContract, OutputSource
 from forgeai.store import load_yaml
 from forgeai.tools.calculator import calculate
 from forgeai.tools.csv_lookup import lookup_csv
@@ -77,6 +80,19 @@ class AgentRunner:
         self.minimum_relevance = config.retrieval.minimum_relevance
         self._selected_tools = {tool.name for tool in definition.tools}
         self._tools_by_name = self._load_tools()
+        self.output_schema = (
+            definition.output_contract or OutputContract.model_json_schema()
+        )
+        try:
+            Draft202012Validator.check_schema(self.output_schema)
+        except SchemaError as exc:
+            raise AgentRunError(
+                f"Agent output_contract is not a valid JSON Schema: {exc.message}"
+            ) from exc
+        self._output_validator = Draft202012Validator(
+            self.output_schema,
+            format_checker=Draft202012Validator.FORMAT_CHECKER,
+        )
 
     @classmethod
     def from_file(
@@ -112,7 +128,12 @@ class AgentRunner:
             f"[{hit.chunk.id} | {hit.chunk.doc}]\n{hit.chunk.text}" for hit in relevant
         )
         messages: list[dict[str, Any]] = [
-            {"role": "system", "content": self._system_message()},
+            {
+                "role": "system",
+                "content": self._system_message(
+                    [hit.chunk.id for hit in relevant]
+                ),
+            },
             {
                 "role": "user",
                 "content": (
@@ -172,23 +193,52 @@ class AgentRunner:
             raise AgentRunError("Agent exceeded the maximum of three tool-call rounds")
 
         try:
-            output = OutputContract.model_validate(repair_json(response.content))
-        except (LLMError, ValidationError) as exc:
-            raise AgentRunError(f"Agent returned output that violates its contract: {exc}") from exc
+            output_data = repair_json(response.content)
+        except LLMError as exc:
+            raise AgentRunError(f"Agent returned invalid JSON: {exc}") from exc
+        try:
+            self._output_validator.validate(output_data)
+        except JSONSchemaValidationError as exc:
+            raise AgentRunError(
+                f"Agent output violates its configured JSON Schema: {exc.message}"
+            ) from exc
+        try:
+            output = OutputContract.model_validate(output_data)
+        except ValidationError as exc:
+            raise AgentRunError(
+                f"Agent output violates the runner response contract: {exc}"
+            ) from exc
+
         allowed_sources = {hit.chunk.id: hit.chunk.doc for hit in relevant}
-        invalid_sources = [
-            source.chunk_id
-            for source in output.sources
-            if allowed_sources.get(source.chunk_id) != source.doc
-        ]
+        normalized_sources: list[OutputSource] = []
+        invalid_sources: list[str] = []
+        for source in output.sources:
+            if allowed_sources.get(source.chunk_id) == source.doc:
+                normalized_sources.append(source)
+                continue
+            matches = [
+                chunk_id
+                for chunk_id, doc in allowed_sources.items()
+                if doc == source.doc
+                and chunk_id.partition("#")[2] == source.chunk_id
+            ]
+            if len(matches) == 1:
+                normalized_sources.append(
+                    OutputSource(doc=source.doc, chunk_id=matches[0])
+                )
+            else:
+                invalid_sources.append(source.chunk_id)
         if invalid_sources:
             raise AgentRunError(
                 "Agent cited chunks that were not retrieved: " + ", ".join(invalid_sources)
             )
-        return output
+        output_data = output.model_dump()
+        output_data["sources"] = [
+            source.model_dump() for source in normalized_sources
+        ]
+        return OutputContract.model_validate(output_data)
 
-    def _system_message(self) -> str:
-        contract = self.definition.output_contract or OutputContract.model_json_schema()
+    def _system_message(self, allowed_chunk_ids: list[str]) -> str:
         prompt_path = Path(__file__).parents[3] / "prompts" / "runner_system_prompt.md"
         try:
             template = prompt_path.read_text(encoding="utf-8")
@@ -196,7 +246,8 @@ class AgentRunner:
             raise AgentRunError(f"Could not load runner system prompt: {exc}") from exc
         return Template(template).substitute(
             system_prompt=self.definition.system_prompt,
-            output_schema=json.dumps(contract, ensure_ascii=False),
+            output_schema=json.dumps(self.output_schema, ensure_ascii=False),
+            allowed_chunk_ids=json.dumps(allowed_chunk_ids, ensure_ascii=False),
         )
 
     def _load_tools(self) -> dict[str, dict[str, Any]]:
