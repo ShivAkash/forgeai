@@ -1,0 +1,141 @@
+{
+  "assessments": [
+    {
+      "topic": "Annual paid leave allowance and prorated allowance for part-time employees",
+      "verdict": "partial",
+      "evidence_chunk_ids": [
+        "leave_policy.pdf#chunk-0"
+      ],
+      "note": "Only 33% of the retrieved set met the deterministic similarity threshold. The judge found supporting content. The excerpt from 'leave_policy.pdf' directly addresses the annual paid leave allowance and prorated allowance for part-time employees, providing the necessary information to answer the topic.",
+      "top_similarity": 0.7498543623621688,
+      "similarity_coverage": 0.3333333333333333,
+      "llm_supported": true
+    },
+    {
+      "topic": "Leave request timing and approval process",
+      "verdict": "partial",
+      "evidence_chunk_ids": [
+        "leave_policy.pdf#chunk-0"
+      ],
+      "note": "Only 33% of the retrieved set met the deterministic similarity threshold. The judge found supporting content. The first excerpt from 'leave_policy.pdf' directly addresses the leave request timing and approval process, providing clear information on when employees should submit their requests and the role of managers in approving them.",
+      "top_similarity": 0.6227053589102443,
+      "similarity_coverage": 0.3333333333333333,
+      "llm_supported": true
+    },
+    {
+      "topic": "Leave carryover policy",
+      "verdict": "partial",
+      "evidence_chunk_ids": [
+        "leave_policy.pdf#chunk-0"
+      ],
+      "note": "Only 33% of the retrieved set met the deterministic similarity threshold. The judge found supporting content. The first excerpt directly discusses the leave carryover policy, providing information on how unused paid leave days can be carried over to the next calendar year and the expiration date for these carried days.",
+      "top_similarity": 0.6063113779722097,
+      "similarity_coverage": 0.3333333333333333,
+      "llm_supported": true
+    },
+    {
+      "topic": "Prohibited workplace conduct",
+      "verdict": "partial",
+      "evidence_chunk_ids": [
+        "code_of_conduct.pdf#chunk-0"
+      ],
+      "note": "Only 33% of the retrieved set met the deterministic similarity threshold. The judge found supporting content. The first excerpt from 'code_of_conduct.pdf' directly addresses prohibited workplace conduct, including harassment, discrimination, intimidation, and retaliation. This excerpt provides clear evidence to answer the topic.",
+      "top_similarity": 0.5799311919335435,
+      "similarity_coverage": 0.3333333333333333,
+      "llm_supported": true
+    },
+    {
+      "topic": "Reporting channels for safety concerns",
+      "verdict": "partial",
+      "evidence_chunk_ids": [
+        "code_of_conduct.pdf#chunk-0"
+      ],
+      "note": "Only 33% of the retrieved set met the deterministic similarity threshold. The judge found supporting content. The first excerpt directly addresses reporting safety concerns, which is the topic. It mentions that employees should report safety concerns to their supervisor or to People Operations, and that reports are reviewed discreetly. This excerpt provides the necessary information to answer the topic.",
+      "top_similarity": 0.5578536786201959,
+      "similarity_coverage": 0.3333333333333333,
+      "llm_supported": true
+    },
+    {
+      "topic": "Conflicts of interest disclosure requirements",
+      "verdict": "partial",
+      "evidence_chunk_ids": [
+        "code_of_conduct.pdf#chunk-0"
+      ],
+      "note": "Only 33% of the retrieved set met the deterministic similarity threshold. The model judge did not confirm support, so answer only from the retrieved evidence and treat this topic cautiously. The provided excerpts do not contain any information related to conflicts of interest disclosure requirements. The first excerpt discusses code of conduct and conflict of interest disclosure, but the second excerpt is about travel and expenses policy and is unrelated to the topic.",
+      "top_similarity": 0.5578536786201959,
+      "similarity_coverage": 0.3333333333333333,
+      "llm_supported": false
+    },
+    {
+      "topic": "Gift disclosure policy",
+      "verdict": "partial",
+      "evidence_chunk_ids": [
+        "code_of_conduct.pdf#chunk-0"
+      ],
+      "note": "Only 33% of the retrieved set met the deterministic similarity threshold. The model judge did not confirm support, so answer only from the retrieved evidence and treat this topic cautiously. None of the provided excerpts discuss gift disclosure policies. The excerpts cover code of conduct, leave policy, and travel expenses policy, which are unrelated to the topic of gift disclosure policy.",
+      "top_similarity": 0.5673000104016716,
+      "similarity_coverage": 0.3333333333333333,
+      "llm_supported": false
+    },
+    {
+      "topic": "Travel approval process",
+      "verdict": "partial",
+      "evidence_chunk_ids": [
+        "travel_expenses.pdf#chunk-0"
+      ],
+      "note": "Only 33% of the retrieved set met the deterministic similarity threshold. The judge found supporting content. The first excerpt from 'travel_expenses.pdf' directly addresses the travel approval process, including requirements for written approval, business purpose, destination, and expected dates. This excerpt provides sufficient evidence to answer the topic of the travel approval process.",
+      "top_similarity": 0.5880771231219125,
+      "similarity_coverage": 0.3333333333333333,
+      "llm_supported": true
+    },
+    {
+      "topic": "Hotel and meal reimbursement limits",
+      "verdict": "partial",
+      "evidence_chunk_ids": [
+        "travel_expenses.pdf#chunk-0"
+      ],
+      "note": "Only 33% of the retrieved set met the deterministic similarity threshold. The judge found supporting content. The first excerpt from 'travel_expenses.pdf' directly addresses hotel and meal reimbursement limits, providing specific details on the standard hotel reimbursement cap and the meal per diem allowance.",
+      "top_similarity": 0.6530877244805661,
+      "similarity_coverage": 0.3333333333333333,
+      "llm_supported": true
+    },
+    {
+      "topic": "Receipts and mileage reimbursement rules",
+      "verdict": "partial",
+      "evidence_chunk_ids": [
+        "travel_expenses.pdf#chunk-0"
+      ],
+      "note": "Only 33% of the retrieved set met the deterministic similarity threshold. The judge found supporting content. The first excerpt from 'travel_expenses.pdf' contains detailed information about receipts and mileage reimbursement rules, which directly supports the topic.",
+      "top_similarity": 0.6530877244805661,
+      "similarity_coverage": 0.3333333333333333,
+      "llm_supported": true
+    },
+    {
+      "topic": "Conservative default for unmentioned personal vehicle use in business travel",
+      "verdict": "partial",
+      "evidence_chunk_ids": [
+        "travel_expenses.pdf#chunk-0"
+      ],
+      "note": "Only 33% of the retrieved set met the deterministic similarity threshold. The judge found supporting content. The first excerpt from 'travel_expenses.pdf' directly addresses the reimbursement rules for the use of a personal vehicle for business travel, which is relevant to the topic. It states that approved use of a personal vehicle is reimbursed at $0.58 per mile, providing evidence that a conservative default exists for unmentioned personal vehicle use in business travel.",
+      "top_similarity": 0.6506647767249167,
+      "similarity_coverage": 0.3333333333333333,
+      "llm_supported": true
+    }
+  ],
+  "unsupported_topics": [],
+  "warnings": [
+    "No answer supplied for 'Are there any specific rules regarding the use of personal vehicles for business travel that are not explicitly mentioned in the travel expenses policy document?'; used a conservative default.",
+    "Topic 'Annual paid leave allowance and prorated allowance for part-time employees' has only partial document support.",
+    "Topic 'Leave request timing and approval process' has only partial document support.",
+    "Topic 'Leave carryover policy' has only partial document support.",
+    "Topic 'Prohibited workplace conduct' has only partial document support.",
+    "Topic 'Reporting channels for safety concerns' has only partial document support.",
+    "Topic 'Conflicts of interest disclosure requirements' has only partial document support.",
+    "Topic 'Gift disclosure policy' has only partial document support.",
+    "Topic 'Travel approval process' has only partial document support.",
+    "Topic 'Hotel and meal reimbursement limits' has only partial document support.",
+    "Topic 'Receipts and mileage reimbursement rules' has only partial document support.",
+    "Topic 'Conservative default for unmentioned personal vehicle use in business travel' has only partial document support."
+  ],
+  "all_topics_unsupported": false
+}

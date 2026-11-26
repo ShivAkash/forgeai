@@ -1,0 +1,37 @@
+{
+  "documents": [
+    {
+      "filename": "admissions_faq.txt",
+      "type": "txt",
+      "page_or_row_count": 1,
+      "headings": [
+        "GENERAL ADMISSIONS FAQ"
+      ],
+      "sampled_chunks": [
+        "admissions_faq.txt#chunk-0: # GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing."
+      ]
+    },
+    {
+      "filename": "financial_aid.txt",
+      "type": "txt",
+      "page_or_row_count": 1,
+      "headings": [
+        "FINANCIAL AID FAQ"
+      ],
+      "sampled_chunks": [
+        "financial_aid.txt#chunk-0: # FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid."
+      ]
+    },
+    {
+      "filename": "international_faq.md",
+      "type": "md",
+      "page_or_row_count": 1,
+      "headings": [
+        "INTERNATIONAL APPLICANT FAQ"
+      ],
+      "sampled_chunks": [
+        "international_faq.md#chunk-0: # INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants."
+      ]
+    }
+  ]
+}

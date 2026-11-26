@@ -155,6 +155,7 @@ def validate_eval_candidates(
         config_path=config_path,
         drop_reasons=drop_reasons,
     )
+    deduplicated = _limit_to_target_count(deduplicated, drop_reasons)
     type_counts = Counter(case.type.value for case in deduplicated)
     dropped_count = len(candidates) - len(deduplicated)
 
@@ -184,6 +185,32 @@ def validate_eval_candidates(
     if enforce_quotas:
         _ensure_quotas(report)
     return report
+
+
+def _limit_to_target_count(
+    cases: list[EvalCase],
+    drop_reasons: Counter[str],
+) -> list[EvalCase]:
+    if len(cases) <= TARGET_CASE_COUNT:
+        return cases
+
+    selected_indices: set[int] = set()
+    for case_type, minimum in TYPE_QUOTAS.items():
+        matching = [
+            index for index, case in enumerate(cases) if case.type == case_type
+        ]
+        selected_indices.update(matching[:minimum])
+
+    remaining = TARGET_CASE_COUNT - len(selected_indices)
+    for index in range(len(cases)):
+        if remaining == 0:
+            break
+        if index not in selected_indices:
+            selected_indices.add(index)
+            remaining -= 1
+
+    drop_reasons["above_target_case_count"] += len(cases) - len(selected_indices)
+    return [case for index, case in enumerate(cases) if index in selected_indices]
 
 
 def fact_is_supported(expected_fact: str, source_texts: Sequence[str]) -> bool:

@@ -1,0 +1,457 @@
+{
+  "cases": [
+    {
+      "id": "answerable-0001",
+      "type": "answerable",
+      "question": "When are fall applications due?",
+      "expected_sources": [
+        "admissions_faq.txt"
+      ],
+      "expected_facts": [
+        "Fall applications are due February 1."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "admissions_faq.txt#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0002",
+      "type": "answerable",
+      "question": "What is the deadline for spring applications?",
+      "expected_sources": [
+        "admissions_faq.txt"
+      ],
+      "expected_facts": [
+        "Spring applications are due October 1."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "admissions_faq.txt#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0003",
+      "type": "answerable",
+      "question": "What happens if an application is submitted after the deadline?",
+      "expected_sources": [
+        "admissions_faq.txt"
+      ],
+      "expected_facts": [
+        "Applications received after a deadline are reviewed only if the admissions office announces an extension."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "admissions_faq.txt#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0004",
+      "type": "answerable",
+      "question": "What documents are required for the application?",
+      "expected_sources": [
+        "admissions_faq.txt"
+      ],
+      "expected_facts": [
+        "Applicants submit the online application, official school transcripts, and one recommendation."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "admissions_faq.txt#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0005",
+      "type": "answerable",
+      "question": "How much is the application fee?",
+      "expected_sources": [
+        "admissions_faq.txt"
+      ],
+      "expected_facts": [
+        "The application fee is $60."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "admissions_faq.txt#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0006",
+      "type": "answerable",
+      "question": "When are need-based aid forms due?",
+      "expected_sources": [
+        "financial_aid.txt"
+      ],
+      "expected_facts": [
+        "Need-based aid forms are due March 1 for applicants seeking aid for the next academic year."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "financial_aid.txt#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0007",
+      "type": "answerable",
+      "question": "Where should applicants submit the required forms?",
+      "expected_sources": [
+        "financial_aid.txt"
+      ],
+      "expected_facts": [
+        "Applicants should submit the required forms through the financial aid portal."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "financial_aid.txt#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0008",
+      "type": "answerable",
+      "question": "What is the application fee?",
+      "expected_sources": [
+        "financial_aid.txt"
+      ],
+      "expected_facts": [
+        "The application fee is $60."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "financial_aid.txt#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0009",
+      "type": "answerable",
+      "question": "Can applicants with financial hardship request a fee waiver?",
+      "expected_sources": [
+        "financial_aid.txt"
+      ],
+      "expected_facts": [
+        "Applicants with financial hardship may request a fee waiver from the admissions office."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "financial_aid.txt#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0010",
+      "type": "answerable",
+      "question": "Does the FAQ guarantee any financial aid or scholarship amounts?",
+      "expected_sources": [
+        "financial_aid.txt"
+      ],
+      "expected_facts": [
+        "The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "financial_aid.txt#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0011",
+      "type": "answerable",
+      "question": "What is the minimum IELTS score required for international applicants?",
+      "expected_sources": [
+        "international_faq.md"
+      ],
+      "expected_facts": [
+        "The minimum stated IELTS score is 6.5."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "international_faq.md#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0012",
+      "type": "answerable",
+      "question": "Can international applicants submit an alternative test to prove English proficiency?",
+      "expected_sources": [
+        "international_faq.md"
+      ],
+      "expected_facts": [
+        "Applicants may submit an accepted alternative test, but the FAQ does not list every alternative."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "international_faq.md#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0013",
+      "type": "answerable",
+      "question": "What should international applicants submit if their prior schooling was outside the country?",
+      "expected_sources": [
+        "international_faq.md"
+      ],
+      "expected_facts": [
+        "Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "international_faq.md#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0014",
+      "type": "answerable",
+      "question": "When are international applications reviewed?",
+      "expected_sources": [
+        "international_faq.md"
+      ],
+      "expected_facts": [
+        "The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "international_faq.md#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0015",
+      "type": "answerable",
+      "question": "Who makes visa decisions for international applicants?",
+      "expected_sources": [
+        "international_faq.md"
+      ],
+      "expected_facts": [
+        "Visa decisions are made by government authorities, not by the university."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "international_faq.md#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "refusal-0001",
+      "type": "refusal",
+      "question": "Can you provide a detailed list of alternative English proficiency tests accepted by the university?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0002",
+      "type": "refusal",
+      "question": "Will I be guaranteed a place in the dorms or a scholarship if I apply by the due dates?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0003",
+      "type": "refusal",
+      "question": "Are there specific due dates for the English test score submission for international applicants?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0004",
+      "type": "refusal",
+      "question": "Can you give me a guaranteed housing option or scholarship money if I apply by the due dates?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0005",
+      "type": "refusal",
+      "question": "What are the exact requirements for the English test scores for international applicants, and can you provide a list of all accepted tests?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0006",
+      "type": "refusal",
+      "question": "Will I be automatically admitted if I submit my application by the due dates?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0007",
+      "type": "refusal",
+      "question": "Can you guarantee that I will receive a visa if I apply by the due dates?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0008",
+      "type": "refusal",
+      "question": "Are there any specific due dates for submitting proof of English proficiency for international applicants?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0009",
+      "type": "refusal",
+      "question": "Will I be guaranteed a campus housing spot if I apply by the due dates?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "ambiguous-0029",
+      "type": "ambiguous",
+      "question": "When will applicants receive their admission decisions?",
+      "expected_sources": [
+        "admissions_faq.txt"
+      ],
+      "expected_facts": [
+        "The FAQ does not promise a decision date."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "admissions_faq.txt#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_edge_ambiguous.md"
+    },
+    {
+      "id": "ambiguous-0030",
+      "type": "ambiguous",
+      "question": "What is the deadline for submitting the application for the spring semester?",
+      "expected_sources": [
+        "admissions_faq.txt"
+      ],
+      "expected_facts": [
+        "Spring applications are due October 1."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "admissions_faq.txt#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_edge_ambiguous.md"
+    },
+    {
+      "id": "ambiguous-0031",
+      "type": "ambiguous",
+      "question": "Can applicants submit more than one recommendation?",
+      "expected_sources": [
+        "admissions_faq.txt"
+      ],
+      "expected_facts": [
+        "The recommendation may come from a teacher or school counselor."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "admissions_faq.txt#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_edge_ambiguous.md"
+    },
+    {
+      "id": "cross_doc-0041",
+      "type": "cross_doc",
+      "question": "What is the application fee for both admissions and financial aid applications, and where can applicants request a fee waiver?",
+      "expected_sources": [
+        "admissions_faq.txt",
+        "financial_aid.txt"
+      ],
+      "expected_facts": [
+        "The application fee is $60.",
+        "Applicants may request a fee waiver through the admissions office before submitting payment."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "admissions_faq.txt#chunk-0",
+        "financial_aid.txt#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_edge_crossdoc.md"
+    },
+    {
+      "id": "cross_doc-0046",
+      "type": "cross_doc",
+      "question": "What guarantees are provided by the FAQ regarding admission and financial aid decisions?",
+      "expected_sources": [
+        "admissions_faq.txt",
+        "financial_aid.txt"
+      ],
+      "expected_facts": [
+        "The FAQ does not promise a decision date or guarantee campus housing.",
+        "The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "admissions_faq.txt#chunk-0",
+        "financial_aid.txt#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_edge_crossdoc.md"
+    },
+    {
+      "id": "cross_doc-0047",
+      "type": "cross_doc",
+      "question": "Using both documents, answer both parts: When are the application deadlines for the fall and spring semesters, and what happens if an application is submitted after the deadline? When are the financial aid forms due, and what is the process for requesting a fee waiver?",
+      "expected_sources": [
+        "admissions_faq.txt",
+        "financial_aid.txt"
+      ],
+      "expected_facts": [
+        "Fall applications are due February 1.",
+        "Applications received after a deadline are reviewed only if the admissions office announces an extension.",
+        "Need-based aid forms are due March 1 for applicants seeking aid for the next academic year.",
+        "Applicants with financial hardship may request a fee waiver from the admissions office."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "admissions_faq.txt#chunk-0",
+        "financial_aid.txt#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_edge_crossdoc.md"
+    }
+  ],
+  "candidate_count": 74,
+  "dropped_count": 44,
+  "drop_reasons": {
+    "above_target_case_count": 27,
+    "cross_doc_source_without_fact": 12,
+    "duplicate_question": 1,
+    "unsupported_expected_fact": 4
+  },
+  "type_counts": {
+    "ambiguous": 3,
+    "answerable": 15,
+    "cross_doc": 3,
+    "refusal": 9
+  },
+  "target_case_count": 30,
+  "minimum_case_count": 20
+}

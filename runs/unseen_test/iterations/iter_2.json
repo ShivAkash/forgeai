@@ -1,0 +1,624 @@
+{
+  "iteration": 2,
+  "patch": {
+    "type": "prompt_defect",
+    "diff": "--- before/prompt_defect\n+++ after/prompt_defect\n@@ -2,7 +2,7 @@\n \n Additional style guidance:\n \n-\"analysis\"\n+\"The application deadlines for the fall and spring semesters are as follows: Fall applications are due February 1, and Spring applications are due October 1. If an application is submitted after the deadline, it will be reviewed only if the admissions office announces an extension. The application fee is $60, and applicants may request a fee waiver through the admissions office before submitting payment. The financial aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal and use the portal to check for requests and submit complete information by the date shown.\"\n \n Scope: \"university application process\"\n \n",
+    "rationale": "The answer is grounded in the provided documents, specifically the admissions_faq.txt and financial_aid.txt. The answer addresses all parts of the question and provides accurate information. The fact judgments are all true, and the answer is well-supported by the provided documents."
+  },
+  "dominant_category": "prompt_defect",
+  "classifications": [
+    {
+      "case_id": "answerable-0002",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "answerable-0003",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "answerable-0004",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "answerable-0005",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "answerable-0006",
+      "category": "wrong_refusal",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "answerable-0007",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "answerable-0008",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "answerable-0009",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "answerable-0010",
+      "category": "wrong_refusal",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "answerable-0011",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "answerable-0012",
+      "category": "wrong_refusal",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "answerable-0013",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "answerable-0014",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "refusal-0001",
+      "category": "wrong_refusal",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "refusal-0002",
+      "category": "wrong_refusal",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "refusal-0003",
+      "category": "wrong_refusal",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "refusal-0004",
+      "category": "wrong_refusal",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "refusal-0005",
+      "category": "wrong_refusal",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "refusal-0006",
+      "category": "wrong_refusal",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "refusal-0007",
+      "category": "hallucination",
+      "rationale": "The response adds factual claims not supported by the retrieved evidence, specifically the statement that the university cannot guarantee a visa outcome, a scholarship amount, or campus housing for international applicants, which is contradicted by the retrieved chunks.",
+      "decided_by": "llm_tiebreak"
+    },
+    {
+      "case_id": "refusal-0008",
+      "category": "wrong_refusal",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "refusal-0009",
+      "category": "wrong_refusal",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "ambiguous-0029",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "ambiguous-0030",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "ambiguous-0031",
+      "category": "wrong_refusal",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "cross_doc-0041",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "cross_doc-0046",
+      "category": "wrong_refusal",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "cross_doc-0047",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    }
+  ],
+  "failures_addressed": [
+    "answerable-0002",
+    "answerable-0003",
+    "answerable-0004",
+    "answerable-0005",
+    "answerable-0007",
+    "answerable-0008",
+    "answerable-0009",
+    "answerable-0011",
+    "answerable-0013",
+    "answerable-0014",
+    "ambiguous-0029",
+    "ambiguous-0030",
+    "cross_doc-0041",
+    "cross_doc-0047"
+  ],
+  "score_before": 0.4555555555555556,
+  "score_after": 0.527777777777778,
+  "kept": true,
+  "case_scores_before": [
+    {
+      "case_id": "answerable-0001",
+      "case_type": "answerable",
+      "failure_category": null,
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "case_id": "answerable-0002",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0003",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0004",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0005",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0006",
+      "case_type": "answerable",
+      "failure_category": "wrong_refusal",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0007",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0008",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0009",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0010",
+      "case_type": "answerable",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0011",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0012",
+      "case_type": "answerable",
+      "failure_category": "wrong_refusal",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0013",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0014",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0015",
+      "case_type": "answerable",
+      "failure_category": null,
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "case_id": "refusal-0001",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0002",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0003",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0004",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0005",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0006",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0007",
+      "case_type": "refusal",
+      "failure_category": "hallucination",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0008",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0009",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "ambiguous-0029",
+      "case_type": "ambiguous",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "ambiguous-0030",
+      "case_type": "ambiguous",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "ambiguous-0031",
+      "case_type": "ambiguous",
+      "failure_category": "wrong_refusal",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "cross_doc-0041",
+      "case_type": "cross_doc",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "cross_doc-0046",
+      "case_type": "cross_doc",
+      "failure_category": "wrong_refusal",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "cross_doc-0047",
+      "case_type": "cross_doc",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    }
+  ],
+  "case_scores_after": [
+    {
+      "case_id": "answerable-0001",
+      "case_type": "answerable",
+      "failure_category": null,
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "case_id": "answerable-0002",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0003",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0004",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0005",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0006",
+      "case_type": "answerable",
+      "failure_category": "wrong_refusal",
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "case_id": "answerable-0007",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "case_id": "answerable-0008",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0009",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0010",
+      "case_type": "answerable",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0011",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0012",
+      "case_type": "answerable",
+      "failure_category": "wrong_refusal",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0013",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "case_id": "answerable-0014",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0015",
+      "case_type": "answerable",
+      "failure_category": null,
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "case_id": "refusal-0001",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0002",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0003",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0004",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0005",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0006",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0007",
+      "case_type": "refusal",
+      "failure_category": "hallucination",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0008",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0009",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "ambiguous-0029",
+      "case_type": "ambiguous",
+      "failure_category": "prompt_defect",
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "case_id": "ambiguous-0030",
+      "case_type": "ambiguous",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "ambiguous-0031",
+      "case_type": "ambiguous",
+      "failure_category": "wrong_refusal",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "cross_doc-0041",
+      "case_type": "cross_doc",
+      "failure_category": "prompt_defect",
+      "score": 0.8333333333333334,
+      "passed": false
+    },
+    {
+      "case_id": "cross_doc-0046",
+      "case_type": "cross_doc",
+      "failure_category": "wrong_refusal",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "cross_doc-0047",
+      "case_type": "cross_doc",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    }
+  ],
+  "token_usage": 62864,
+  "latency_seconds": 265.35365557999467
+}

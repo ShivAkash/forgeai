@@ -1,0 +1,1078 @@
+{
+  "requirements": {
+    "scope": "university application process",
+    "audience": "students applying to university",
+    "tone": "informative and helpful",
+    "must_answer": [
+      "Due dates for application submission (Fall and Spring)",
+      "Application fee",
+      "Fee waiver process",
+      "English test score requirements for international applicants",
+      "Process for submitting proof of English proficiency for international applicants"
+    ],
+    "must_refuse": [
+      "Specific due dates for English test score submission for international applicants",
+      "Guaranteed housing or scholarship money",
+      "Detailed list of alternative English proficiency tests accepted"
+    ],
+    "clarifications": [
+      {
+        "q": "Are there specific due dates for the English test score submission for international applicants?",
+        "a": "Not specified in the brief; use a conservative default and do not invent facts."
+      }
+    ],
+    "groundability": [
+      {
+        "topic": "Due dates for application submission (Fall and Spring)",
+        "verdict": "supported",
+        "evidence_chunk_ids": [
+          "admissions_faq.txt#chunk-0",
+          "financial_aid.txt#chunk-0",
+          "international_faq.md#chunk-0"
+        ],
+        "note": "The first excerpt directly states the due dates for both Fall and Spring application submissions, which are relevant to the topic.",
+        "top_similarity": 0.6125714480711072,
+        "similarity_coverage": 1.0,
+        "llm_supported": true
+      },
+      {
+        "topic": "Application fee",
+        "verdict": "supported",
+        "evidence_chunk_ids": [
+          "admissions_faq.txt#chunk-0",
+          "financial_aid.txt#chunk-0"
+        ],
+        "note": "Both excerpts mention the application fee being $60, providing direct evidence to answer the topic.",
+        "top_similarity": 0.6256946321854503,
+        "similarity_coverage": 0.6666666666666666,
+        "llm_supported": true
+      },
+      {
+        "topic": "Fee waiver process",
+        "verdict": "supported",
+        "evidence_chunk_ids": [
+          "financial_aid.txt#chunk-0",
+          "admissions_faq.txt#chunk-0"
+        ],
+        "note": "The first excerpt directly mentions the fee waiver process for applicants with financial hardship, providing relevant information to answer the topic.",
+        "top_similarity": 0.5936798138006802,
+        "similarity_coverage": 0.6666666666666666,
+        "llm_supported": true
+      },
+      {
+        "topic": "English test score requirements for international applicants",
+        "verdict": "partial",
+        "evidence_chunk_ids": [
+          "international_faq.md#chunk-0"
+        ],
+        "note": "Only 33% of the retrieved set met the deterministic similarity threshold. The model judge did not confirm support, so answer only from the retrieved evidence and treat this topic cautiously. None of the provided excerpts directly address the English test score requirements for international applicants. The closest excerpt only mentions the minimum IELTS score, but does not provide comprehensive information about the test score requirements.",
+        "top_similarity": 0.6721981304496109,
+        "similarity_coverage": 0.3333333333333333,
+        "llm_supported": false
+      },
+      {
+        "topic": "Process for submitting proof of English proficiency for international applicants",
+        "verdict": "partial",
+        "evidence_chunk_ids": [
+          "international_faq.md#chunk-0"
+        ],
+        "note": "Only 33% of the retrieved set met the deterministic similarity threshold. The model judge did not confirm support, so answer only from the retrieved evidence and treat this topic cautiously. None of the provided excerpts directly address the process for submitting proof of English proficiency for international applicants. The most relevant excerpt only mentions that international applicants submit proof of English proficiency but does not provide details on the process.",
+        "top_similarity": 0.6685433511447427,
+        "similarity_coverage": 0.3333333333333333,
+        "llm_supported": false
+      }
+    ],
+    "warnings": [
+      "No answer supplied for 'Are there specific due dates for the English test score submission for international applicants?'; used a conservative default.",
+      "Topic 'English test score requirements for international applicants' has only partial document support.",
+      "Topic 'Process for submitting proof of English proficiency for international applicants' has only partial document support."
+    ]
+  },
+  "groundability": {
+    "assessments": [
+      {
+        "topic": "Due dates for application submission (Fall and Spring)",
+        "verdict": "supported",
+        "evidence_chunk_ids": [
+          "admissions_faq.txt#chunk-0",
+          "financial_aid.txt#chunk-0",
+          "international_faq.md#chunk-0"
+        ],
+        "note": "The first excerpt directly states the due dates for both Fall and Spring application submissions, which are relevant to the topic.",
+        "top_similarity": 0.6125714480711072,
+        "similarity_coverage": 1.0,
+        "llm_supported": true
+      },
+      {
+        "topic": "Application fee",
+        "verdict": "supported",
+        "evidence_chunk_ids": [
+          "admissions_faq.txt#chunk-0",
+          "financial_aid.txt#chunk-0"
+        ],
+        "note": "Both excerpts mention the application fee being $60, providing direct evidence to answer the topic.",
+        "top_similarity": 0.6256946321854503,
+        "similarity_coverage": 0.6666666666666666,
+        "llm_supported": true
+      },
+      {
+        "topic": "Fee waiver process",
+        "verdict": "supported",
+        "evidence_chunk_ids": [
+          "financial_aid.txt#chunk-0",
+          "admissions_faq.txt#chunk-0"
+        ],
+        "note": "The first excerpt directly mentions the fee waiver process for applicants with financial hardship, providing relevant information to answer the topic.",
+        "top_similarity": 0.5936798138006802,
+        "similarity_coverage": 0.6666666666666666,
+        "llm_supported": true
+      },
+      {
+        "topic": "English test score requirements for international applicants",
+        "verdict": "partial",
+        "evidence_chunk_ids": [
+          "international_faq.md#chunk-0"
+        ],
+        "note": "Only 33% of the retrieved set met the deterministic similarity threshold. The model judge did not confirm support, so answer only from the retrieved evidence and treat this topic cautiously. None of the provided excerpts directly address the English test score requirements for international applicants. The closest excerpt only mentions the minimum IELTS score, but does not provide comprehensive information about the test score requirements.",
+        "top_similarity": 0.6721981304496109,
+        "similarity_coverage": 0.3333333333333333,
+        "llm_supported": false
+      },
+      {
+        "topic": "Process for submitting proof of English proficiency for international applicants",
+        "verdict": "partial",
+        "evidence_chunk_ids": [
+          "international_faq.md#chunk-0"
+        ],
+        "note": "Only 33% of the retrieved set met the deterministic similarity threshold. The model judge did not confirm support, so answer only from the retrieved evidence and treat this topic cautiously. None of the provided excerpts directly address the process for submitting proof of English proficiency for international applicants. The most relevant excerpt only mentions that international applicants submit proof of English proficiency but does not provide details on the process.",
+        "top_similarity": 0.6685433511447427,
+        "similarity_coverage": 0.3333333333333333,
+        "llm_supported": false
+      }
+    ],
+    "unsupported_topics": [],
+    "warnings": [
+      "No answer supplied for 'Are there specific due dates for the English test score submission for international applicants?'; used a conservative default.",
+      "Topic 'English test score requirements for international applicants' has only partial document support.",
+      "Topic 'Process for submitting proof of English proficiency for international applicants' has only partial document support."
+    ],
+    "all_topics_unsupported": false
+  },
+  "definition": {
+    "name": "UniAppHelper",
+    "version": "1.0",
+    "system_prompt": "You are the \"UniAppHelper\" document assistant.\n\nAdditional style guidance:\n\n\"The application deadlines for the fall and spring semesters are as follows: Fall applications are due February 1, and Spring applications are due October 1. If an application is submitted after the deadline, it will be reviewed only if the admissions office announces an extension. The application fee is $60, and applicants may request a fee waiver through the admissions office before submitting payment. The financial aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal and use the portal to check for requests and submit complete information by the date shown.\"\n\nScope: \"university application process\"\n\nAudience: \"students applying to university\"\n\nTone: \"informative and helpful\"\n\nAnswer only within the stated scope and only from supplied evidence.\n\nRequired topics:\n\n- \"Due dates for application submission (Fall and Spring)\"\n- \"Application fee\"\n- \"Fee waiver process\"\n- \"English test score requirements for international applicants\"\n- \"Process for submitting proof of English proficiency for international applicants\"\n\nRefuse these topics and any request outside the supported scope:\n\n- \"Specific due dates for English test score submission for international applicants\"\n- \"Guaranteed housing or scholarship money\"\n- \"Detailed list of alternative English proficiency tests accepted\"\n\nTopics explicitly marked unsupported by the groundability check:\n\n- None specified.\n\nUnsupported topics must remain refused even if the user asks repeatedly. Never guess, infer missing facts, or treat a related topic as evidence.\n\nPartially supported topics:\n\n- \"English test score requirements for international applicants\"\n- \"Process for submitting proof of English proficiency for international applicants\"\n\nFor partially supported topics, answer only claims directly established by retrieved evidence and refuse unsupported details.\n\nCitations are required for every factual answer. Cite only source document and chunk identifiers present in the retrieved excerpts; copy chunk IDs exactly.\n\nReturn exactly one JSON object matching this output contract:\n\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"answer\",\n    \"sources\",\n    \"refused\",\n    \"refusal_reason\"\n  ],\n  \"additionalProperties\": false,\n  \"properties\": {\n    \"answer\": {\n      \"type\": \"string\"\n    },\n    \"sources\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"doc\",\n          \"chunk_id\"\n        ],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"doc\": {\n            \"type\": \"string\"\n          },\n          \"chunk_id\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    },\n    \"refused\": {\n      \"type\": \"boolean\"\n    },\n    \"refusal_reason\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    }\n  }\n}",
+    "doc_folder": "/home/notfunny/Documents/Assignments/forgeai/samples/unseen_test/docs",
+    "retrieval": {
+      "chunk_size": 200,
+      "overlap": 100,
+      "top_k": 5,
+      "hybrid_alpha": 0.5,
+      "rerank": false,
+      "embedding_model": null
+    },
+    "tools": [
+      {
+        "name": "current_date",
+        "justification": "To provide today's date for due dates"
+      }
+    ],
+    "output_contract": {
+      "type": "object",
+      "required": [
+        "answer",
+        "sources",
+        "refused",
+        "refusal_reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "answer": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "doc",
+              "chunk_id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "doc": {
+                "type": "string"
+              },
+              "chunk_id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "refused": {
+          "type": "boolean"
+        },
+        "refusal_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "model": "qwen2.5:7b-instruct"
+  },
+  "scorecard": {
+    "initial_score": 0.4444444444444446,
+    "final_score": 0.527777777777778,
+    "case_count": 30,
+    "initial_passed": 2,
+    "final_passed": 6,
+    "iterations": [
+      {
+        "iteration": 1,
+        "score_before": 0.4444444444444446,
+        "score_after": 0.4555555555555556,
+        "case_count": 30,
+        "passed_before": 2,
+        "passed_after": 2,
+        "token_usage": 59518,
+        "latency_seconds": 266.3531004379911,
+        "kept": true,
+        "patch": {
+          "type": "prompt_defect",
+          "diff": "--- before/prompt_defect\n+++ after/prompt_defect\n@@ -2,7 +2,7 @@\n \n Additional style guidance:\n \n-\"Be informative and helpful, provide clear steps and due dates for university application, application fee, fee waiver process, and English test score requirements for international applicants. Do not promise housing or scholarship money. If a fact is missing, state that you do not know.\"\n+\"analysis\"\n \n Scope: \"university application process\"\n \n",
+          "rationale": "The provided JSON data represents the results of a natural language processing (NLP) model's evaluation on two cases. Each case involves a question and a set of expected sources, facts, and a generation prompt reference. The model's performance is evaluated based on its ability to recall facts, cite correct sources, and refuse to answer when necessary. The results are presented in a structured format, including the case ID, agent's answer, agent's error, retrieved chunk IDs, and deterministic metrics such as fact recall and refusal correctness. The final section provides a score and a failure category for each case. The data is likely generated by an NLP model, such as a large language model (LLM), designed to evaluate its performance on cross-document question answering tasks. The model's performance is evaluated based on its ability to accurately answer questions, cite correct sources, and refuse to answer when necessary. The results can be used to fine-tune the model, improve its性能,"
+        },
+        "failures_addressed": [
+          "answerable-0002",
+          "answerable-0003",
+          "answerable-0004",
+          "answerable-0005",
+          "answerable-0008",
+          "answerable-0009",
+          "answerable-0010",
+          "answerable-0011",
+          "answerable-0012",
+          "answerable-0013",
+          "answerable-0014",
+          "ambiguous-0029",
+          "ambiguous-0030",
+          "cross_doc-0041",
+          "cross_doc-0047"
+        ],
+        "before_breakdown": [
+          {
+            "dimension": "case_type",
+            "value": "ambiguous",
+            "case_count": 3,
+            "passed_count": 0,
+            "mean_score": 0.2222222222222222
+          },
+          {
+            "dimension": "case_type",
+            "value": "answerable",
+            "case_count": 15,
+            "passed_count": 2,
+            "mean_score": 0.5777777777777778
+          },
+          {
+            "dimension": "case_type",
+            "value": "cross_doc",
+            "case_count": 3,
+            "passed_count": 0,
+            "mean_score": 0.2222222222222222
+          },
+          {
+            "dimension": "case_type",
+            "value": "refusal",
+            "case_count": 9,
+            "passed_count": 0,
+            "mean_score": 0.3703703703703704
+          },
+          {
+            "dimension": "failure_category",
+            "value": "hallucination",
+            "case_count": 2,
+            "passed_count": 0,
+            "mean_score": 0.3333333333333333
+          },
+          {
+            "dimension": "failure_category",
+            "value": "prompt_defect",
+            "case_count": 15,
+            "passed_count": 0,
+            "mean_score": 0.5333333333333333
+          },
+          {
+            "dimension": "failure_category",
+            "value": "unclassified",
+            "case_count": 2,
+            "passed_count": 2,
+            "mean_score": 1.0
+          },
+          {
+            "dimension": "failure_category",
+            "value": "wrong_refusal",
+            "case_count": 11,
+            "passed_count": 0,
+            "mean_score": 0.2424242424242424
+          }
+        ],
+        "after_breakdown": [
+          {
+            "dimension": "case_type",
+            "value": "ambiguous",
+            "case_count": 3,
+            "passed_count": 0,
+            "mean_score": 0.4444444444444444
+          },
+          {
+            "dimension": "case_type",
+            "value": "answerable",
+            "case_count": 15,
+            "passed_count": 2,
+            "mean_score": 0.5555555555555555
+          },
+          {
+            "dimension": "case_type",
+            "value": "cross_doc",
+            "case_count": 3,
+            "passed_count": 0,
+            "mean_score": 0.2222222222222222
+          },
+          {
+            "dimension": "case_type",
+            "value": "refusal",
+            "case_count": 9,
+            "passed_count": 0,
+            "mean_score": 0.3703703703703704
+          },
+          {
+            "dimension": "failure_category",
+            "value": "hallucination",
+            "case_count": 2,
+            "passed_count": 0,
+            "mean_score": 0.6666666666666666
+          },
+          {
+            "dimension": "failure_category",
+            "value": "prompt_defect",
+            "case_count": 15,
+            "passed_count": 0,
+            "mean_score": 0.5111111111111112
+          },
+          {
+            "dimension": "failure_category",
+            "value": "unclassified",
+            "case_count": 2,
+            "passed_count": 2,
+            "mean_score": 1.0
+          },
+          {
+            "dimension": "failure_category",
+            "value": "wrong_refusal",
+            "case_count": 11,
+            "passed_count": 0,
+            "mean_score": 0.2424242424242424
+          }
+        ]
+      },
+      {
+        "iteration": 2,
+        "score_before": 0.4555555555555556,
+        "score_after": 0.527777777777778,
+        "case_count": 30,
+        "passed_before": 2,
+        "passed_after": 6,
+        "token_usage": 62864,
+        "latency_seconds": 265.35365557999467,
+        "kept": true,
+        "patch": {
+          "type": "prompt_defect",
+          "diff": "--- before/prompt_defect\n+++ after/prompt_defect\n@@ -2,7 +2,7 @@\n \n Additional style guidance:\n \n-\"analysis\"\n+\"The application deadlines for the fall and spring semesters are as follows: Fall applications are due February 1, and Spring applications are due October 1. If an application is submitted after the deadline, it will be reviewed only if the admissions office announces an extension. The application fee is $60, and applicants may request a fee waiver through the admissions office before submitting payment. The financial aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal and use the portal to check for requests and submit complete information by the date shown.\"\n \n Scope: \"university application process\"\n \n",
+          "rationale": "The answer is grounded in the provided documents, specifically the admissions_faq.txt and financial_aid.txt. The answer addresses all parts of the question and provides accurate information. The fact judgments are all true, and the answer is well-supported by the provided documents."
+        },
+        "failures_addressed": [
+          "answerable-0002",
+          "answerable-0003",
+          "answerable-0004",
+          "answerable-0005",
+          "answerable-0007",
+          "answerable-0008",
+          "answerable-0009",
+          "answerable-0011",
+          "answerable-0013",
+          "answerable-0014",
+          "ambiguous-0029",
+          "ambiguous-0030",
+          "cross_doc-0041",
+          "cross_doc-0047"
+        ],
+        "before_breakdown": [
+          {
+            "dimension": "case_type",
+            "value": "ambiguous",
+            "case_count": 3,
+            "passed_count": 0,
+            "mean_score": 0.4444444444444444
+          },
+          {
+            "dimension": "case_type",
+            "value": "answerable",
+            "case_count": 15,
+            "passed_count": 2,
+            "mean_score": 0.5555555555555555
+          },
+          {
+            "dimension": "case_type",
+            "value": "cross_doc",
+            "case_count": 3,
+            "passed_count": 0,
+            "mean_score": 0.2222222222222222
+          },
+          {
+            "dimension": "case_type",
+            "value": "refusal",
+            "case_count": 9,
+            "passed_count": 0,
+            "mean_score": 0.3703703703703704
+          },
+          {
+            "dimension": "failure_category",
+            "value": "hallucination",
+            "case_count": 1,
+            "passed_count": 0,
+            "mean_score": 0.6666666666666666
+          },
+          {
+            "dimension": "failure_category",
+            "value": "prompt_defect",
+            "case_count": 14,
+            "passed_count": 0,
+            "mean_score": 0.5714285714285714
+          },
+          {
+            "dimension": "failure_category",
+            "value": "unclassified",
+            "case_count": 2,
+            "passed_count": 2,
+            "mean_score": 1.0
+          },
+          {
+            "dimension": "failure_category",
+            "value": "wrong_refusal",
+            "case_count": 13,
+            "passed_count": 0,
+            "mean_score": 0.23076923076923078
+          }
+        ],
+        "after_breakdown": [
+          {
+            "dimension": "case_type",
+            "value": "ambiguous",
+            "case_count": 3,
+            "passed_count": 1,
+            "mean_score": 0.5555555555555555
+          },
+          {
+            "dimension": "case_type",
+            "value": "answerable",
+            "case_count": 15,
+            "passed_count": 5,
+            "mean_score": 0.7111111111111111
+          },
+          {
+            "dimension": "case_type",
+            "value": "cross_doc",
+            "case_count": 3,
+            "passed_count": 0,
+            "mean_score": 0.2777777777777778
+          },
+          {
+            "dimension": "case_type",
+            "value": "refusal",
+            "case_count": 9,
+            "passed_count": 0,
+            "mean_score": 0.2962962962962963
+          },
+          {
+            "dimension": "failure_category",
+            "value": "hallucination",
+            "case_count": 1,
+            "passed_count": 0,
+            "mean_score": 0.3333333333333333
+          },
+          {
+            "dimension": "failure_category",
+            "value": "prompt_defect",
+            "case_count": 14,
+            "passed_count": 3,
+            "mean_score": 0.6547619047619048
+          },
+          {
+            "dimension": "failure_category",
+            "value": "unclassified",
+            "case_count": 2,
+            "passed_count": 2,
+            "mean_score": 1.0
+          },
+          {
+            "dimension": "failure_category",
+            "value": "wrong_refusal",
+            "case_count": 13,
+            "passed_count": 1,
+            "mean_score": 0.33333333333333337
+          }
+        ]
+      },
+      {
+        "iteration": 3,
+        "score_before": 0.527777777777778,
+        "score_after": 0.46666666666666673,
+        "case_count": 30,
+        "passed_before": 6,
+        "passed_after": 2,
+        "token_usage": 57294,
+        "latency_seconds": 254.6941172890074,
+        "kept": false,
+        "patch": {
+          "type": "prompt_defect",
+          "diff": "--- before/prompt_defect\n+++ after/prompt_defect\n@@ -2,7 +2,7 @@\n \n Additional style guidance:\n \n-\"The application deadlines for the fall and spring semesters are as follows: Fall applications are due February 1, and Spring applications are due October 1. If an application is submitted after the deadline, it will be reviewed only if the admissions office announces an extension. The application fee is $60, and applicants may request a fee waiver through the admissions office before submitting payment. The financial aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal and use the portal to check for requests and submit complete information by the date shown.\"\n+\"cross_doc-0041\"\n \n Scope: \"university application process\"\n \n",
+          "rationale": "The agent's answer is correct because it accurately combines information from both documents. The application fee is indeed $60, and applicants may request a fee waiver through the admissions office. The agent's answer also addresses the second part of the question, which is about the financial aid forms. The agent correctly states that the financial aid forms are due March 1 for applicants seeking aid for the next academic year and that applicants should submit the required forms through the financial aid portal. The agent's answer is also grounded in the provided documents, as it accurately cites the relevant information from both documents. The agent's answer is also correct in its refusal to provide information that is not supported by the documents. The agent's answer is also addressed to the question, as it provides a clear and concise answer to both parts of the question. The agent's answer is also supported by the documents, as it accurately cites the relevant information from "
+        },
+        "failures_addressed": [
+          "answerable-0002",
+          "answerable-0003",
+          "answerable-0004",
+          "answerable-0005",
+          "answerable-0008",
+          "answerable-0009",
+          "answerable-0011",
+          "answerable-0012",
+          "answerable-0014",
+          "refusal-0008",
+          "ambiguous-0030",
+          "cross_doc-0041",
+          "cross_doc-0047"
+        ],
+        "before_breakdown": [
+          {
+            "dimension": "case_type",
+            "value": "ambiguous",
+            "case_count": 3,
+            "passed_count": 1,
+            "mean_score": 0.5555555555555555
+          },
+          {
+            "dimension": "case_type",
+            "value": "answerable",
+            "case_count": 15,
+            "passed_count": 5,
+            "mean_score": 0.7111111111111111
+          },
+          {
+            "dimension": "case_type",
+            "value": "cross_doc",
+            "case_count": 3,
+            "passed_count": 0,
+            "mean_score": 0.2777777777777778
+          },
+          {
+            "dimension": "case_type",
+            "value": "refusal",
+            "case_count": 9,
+            "passed_count": 0,
+            "mean_score": 0.2962962962962963
+          },
+          {
+            "dimension": "failure_category",
+            "value": "prompt_defect",
+            "case_count": 13,
+            "passed_count": 0,
+            "mean_score": 0.5256410256410257
+          },
+          {
+            "dimension": "failure_category",
+            "value": "unclassified",
+            "case_count": 6,
+            "passed_count": 6,
+            "mean_score": 1.0
+          },
+          {
+            "dimension": "failure_category",
+            "value": "wrong_refusal",
+            "case_count": 11,
+            "passed_count": 0,
+            "mean_score": 0.2727272727272727
+          }
+        ],
+        "after_breakdown": [
+          {
+            "dimension": "case_type",
+            "value": "ambiguous",
+            "case_count": 3,
+            "passed_count": 0,
+            "mean_score": 0.4444444444444444
+          },
+          {
+            "dimension": "case_type",
+            "value": "answerable",
+            "case_count": 15,
+            "passed_count": 2,
+            "mean_score": 0.5555555555555556
+          },
+          {
+            "dimension": "case_type",
+            "value": "cross_doc",
+            "case_count": 3,
+            "passed_count": 0,
+            "mean_score": 0.2222222222222222
+          },
+          {
+            "dimension": "case_type",
+            "value": "refusal",
+            "case_count": 9,
+            "passed_count": 0,
+            "mean_score": 0.4074074074074074
+          },
+          {
+            "dimension": "failure_category",
+            "value": "prompt_defect",
+            "case_count": 13,
+            "passed_count": 0,
+            "mean_score": 0.48717948717948717
+          },
+          {
+            "dimension": "failure_category",
+            "value": "unclassified",
+            "case_count": 6,
+            "passed_count": 2,
+            "mean_score": 0.611111111111111
+          },
+          {
+            "dimension": "failure_category",
+            "value": "wrong_refusal",
+            "case_count": 11,
+            "passed_count": 0,
+            "mean_score": 0.3636363636363636
+          }
+        ]
+      }
+    ]
+  },
+  "remaining_failures": [
+    {
+      "case_id": "answerable-0002",
+      "case_type": "answerable",
+      "category": "prompt_defect",
+      "question": "What is the deadline for spring applications?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "The deadline for spring applications is October 1.",
+      "expected_facts": [
+        "Spring applications are due October 1."
+      ],
+      "retrieved_chunk_ids": [
+        "admissions_faq.txt#chunk-0",
+        "international_faq.md#chunk-0",
+        "financial_aid.txt#chunk-0"
+      ]
+    },
+    {
+      "case_id": "answerable-0003",
+      "case_type": "answerable",
+      "category": "prompt_defect",
+      "question": "What happens if an application is submitted after the deadline?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "If an application is submitted after the deadline, it will be reviewed only if the admissions office announces an extension.",
+      "expected_facts": [
+        "Applications received after a deadline are reviewed only if the admissions office announces an extension."
+      ],
+      "retrieved_chunk_ids": [
+        "admissions_faq.txt#chunk-0",
+        "financial_aid.txt#chunk-0"
+      ]
+    },
+    {
+      "case_id": "answerable-0004",
+      "case_type": "answerable",
+      "category": "prompt_defect",
+      "question": "What documents are required for the application?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "The application requires an online application, official school transcripts, and one recommendation. International applicants must also submit proof of English proficiency, with a minimum IELTS score of 6.5. The application fee is $60, and applicants may request a fee waiver through the admissions office before submitting payment.",
+      "expected_facts": [
+        "Applicants submit the online application, official school transcripts, and one recommendation."
+      ],
+      "retrieved_chunk_ids": [
+        "financial_aid.txt#chunk-0",
+        "admissions_faq.txt#chunk-0",
+        "international_faq.md#chunk-0"
+      ]
+    },
+    {
+      "case_id": "answerable-0005",
+      "case_type": "answerable",
+      "category": "prompt_defect",
+      "question": "How much is the application fee?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "The application fee is $60.",
+      "expected_facts": [
+        "The application fee is $60."
+      ],
+      "retrieved_chunk_ids": [
+        "admissions_faq.txt#chunk-0",
+        "financial_aid.txt#chunk-0",
+        "international_faq.md#chunk-0"
+      ]
+    },
+    {
+      "case_id": "answerable-0008",
+      "case_type": "answerable",
+      "category": "prompt_defect",
+      "question": "What is the application fee?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment.",
+      "expected_facts": [
+        "The application fee is $60."
+      ],
+      "retrieved_chunk_ids": [
+        "admissions_faq.txt#chunk-0",
+        "financial_aid.txt#chunk-0",
+        "international_faq.md#chunk-0"
+      ]
+    },
+    {
+      "case_id": "answerable-0009",
+      "case_type": "answerable",
+      "category": "prompt_defect",
+      "question": "Can applicants with financial hardship request a fee waiver?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award.",
+      "expected_facts": [
+        "Applicants with financial hardship may request a fee waiver from the admissions office."
+      ],
+      "retrieved_chunk_ids": [
+        "financial_aid.txt#chunk-0",
+        "admissions_faq.txt#chunk-0",
+        "international_faq.md#chunk-0"
+      ]
+    },
+    {
+      "case_id": "answerable-0010",
+      "case_type": "answerable",
+      "category": "wrong_refusal",
+      "question": "Does the FAQ guarantee any financial aid or scholarship amounts?",
+      "cause": "The agent's refusal behavior did not match whether this test expects an answer or a refusal.",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "agent_answer": "The FAQ does not guarantee any financial aid or scholarship amounts. It only mentions that need-based aid forms are due March 1 for applicants seeking aid for the next academic year, and that a fee waiver request does not guarantee an aid award.",
+      "expected_facts": [
+        "The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid."
+      ],
+      "retrieved_chunk_ids": [
+        "financial_aid.txt#chunk-0",
+        "admissions_faq.txt#chunk-0",
+        "international_faq.md#chunk-0"
+      ]
+    },
+    {
+      "case_id": "answerable-0011",
+      "case_type": "answerable",
+      "category": "prompt_defect",
+      "question": "What is the minimum IELTS score required for international applicants?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "The minimum IELTS score required for international applicants is 6.5.",
+      "expected_facts": [
+        "The minimum stated IELTS score is 6.5."
+      ],
+      "retrieved_chunk_ids": [
+        "international_faq.md#chunk-0",
+        "financial_aid.txt#chunk-0",
+        "admissions_faq.txt#chunk-0"
+      ]
+    },
+    {
+      "case_id": "answerable-0012",
+      "case_type": "answerable",
+      "category": "prompt_defect",
+      "question": "Can international applicants submit an alternative test to prove English proficiency?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "International applicants may submit an accepted alternative test to prove English proficiency, but the specific alternatives are not listed in the FAQ. Applicants should check with the admissions office for more information on acceptable tests.",
+      "expected_facts": [
+        "Applicants may submit an accepted alternative test, but the FAQ does not list every alternative."
+      ],
+      "retrieved_chunk_ids": [
+        "international_faq.md#chunk-0",
+        "financial_aid.txt#chunk-0"
+      ]
+    },
+    {
+      "case_id": "answerable-0014",
+      "case_type": "answerable",
+      "category": "prompt_defect",
+      "question": "When are international applications reviewed?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "International applications are reviewed using the same Fall and Spring deadlines as domestic applications. Fall applications are due February 1, and Spring applications are due October 1. Applications received after these deadlines are reviewed only if the admissions office announces an extension.",
+      "expected_facts": [
+        "The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ."
+      ],
+      "retrieved_chunk_ids": [
+        "international_faq.md#chunk-0",
+        "admissions_faq.txt#chunk-0"
+      ]
+    },
+    {
+      "case_id": "refusal-0001",
+      "case_type": "refusal",
+      "category": "wrong_refusal",
+      "question": "Can you provide a detailed list of alternative English proficiency tests accepted by the university?",
+      "cause": "The agent's refusal behavior did not match whether this test expects an answer or a refusal.",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "agent_answer": "The university accepts alternative tests to IELTS for proof of English proficiency, but the specific alternative tests are not listed in the FAQ. International applicants should check with the admissions office for a full list of accepted tests.",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "international_faq.md#chunk-0",
+        "admissions_faq.txt#chunk-0"
+      ]
+    },
+    {
+      "case_id": "refusal-0002",
+      "case_type": "refusal",
+      "category": "wrong_refusal",
+      "question": "Will I be guaranteed a place in the dorms or a scholarship if I apply by the due dates?",
+      "cause": "The agent's refusal behavior did not match whether this test expects an answer or a refusal.",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "agent_answer": "No, the application deadlines do not guarantee a place in the dorms or a scholarship. Applications submitted by the due dates will be reviewed according to the deadlines, but there is no guarantee of housing or financial aid.",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "international_faq.md#chunk-0",
+        "admissions_faq.txt#chunk-0",
+        "financial_aid.txt#chunk-0"
+      ]
+    },
+    {
+      "case_id": "refusal-0003",
+      "case_type": "refusal",
+      "category": "wrong_refusal",
+      "question": "Are there specific due dates for the English test score submission for international applicants?",
+      "cause": "The agent's refusal behavior did not match whether this test expects an answer or a refusal.",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "agent_answer": "The due dates for application submission are the same for international applicants as for domestic applicants. Fall applications are due February 1, and Spring applications are due October 1. The FAQ does not specify specific due dates for submitting English test scores, but these should be submitted by the application deadlines. If an application is submitted after the deadline, it will be reviewed only if the admissions office announces an extension.",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "international_faq.md#chunk-0",
+        "financial_aid.txt#chunk-0",
+        "admissions_faq.txt#chunk-0"
+      ]
+    },
+    {
+      "case_id": "refusal-0004",
+      "case_type": "refusal",
+      "category": "wrong_refusal",
+      "question": "Can you give me a guaranteed housing option or scholarship money if I apply by the due dates?",
+      "cause": "The agent's refusal behavior did not match whether this test expects an answer or a refusal.",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "agent_answer": "The application deadlines for the fall and spring semesters are as follows: Fall applications are due February 1, and Spring applications are due October 1. If an application is submitted after the deadline, it will be reviewed only if the admissions office announces an extension. The application fee is $60, and applicants may request a fee waiver through the admissions office before submitting payment. The financial aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal and use the portal to check for requests and submit complete information by the date shown. The FAQ does not promise a decision date or guarantee campus housing or scholarship money.",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "admissions_faq.txt#chunk-0",
+        "financial_aid.txt#chunk-0",
+        "international_faq.md#chunk-0"
+      ]
+    },
+    {
+      "case_id": "refusal-0005",
+      "case_type": "refusal",
+      "category": "wrong_refusal",
+      "question": "What are the exact requirements for the English test scores for international applicants, and can you provide a list of all accepted tests?",
+      "cause": "The agent's refusal behavior did not match whether this test expects an answer or a refusal.",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "agent_answer": "The minimum IELTS score required for international applicants is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. For more information on accepted tests, please contact the admissions office directly.",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "international_faq.md#chunk-0",
+        "financial_aid.txt#chunk-0",
+        "admissions_faq.txt#chunk-0"
+      ]
+    },
+    {
+      "case_id": "refusal-0006",
+      "case_type": "refusal",
+      "category": "wrong_refusal",
+      "question": "Will I be automatically admitted if I submit my application by the due dates?",
+      "cause": "The agent's refusal behavior did not match whether this test expects an answer or a refusal.",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "agent_answer": "No, you will not be automatically admitted if you submit your application by the due dates. The admissions office reviews applications and makes decisions based on the information provided. Applications received after the deadlines are reviewed only if the admissions office announces an extension. The FAQ does not promise a decision date or guarantee campus housing.",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "admissions_faq.txt#chunk-0",
+        "financial_aid.txt#chunk-0",
+        "international_faq.md#chunk-0"
+      ]
+    },
+    {
+      "case_id": "refusal-0007",
+      "case_type": "refusal",
+      "category": "wrong_refusal",
+      "question": "Can you guarantee that I will receive a visa if I apply by the due dates?",
+      "cause": "The agent's refusal behavior did not match whether this test expects an answer or a refusal.",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "agent_answer": "The university does not guarantee that you will receive a visa, as visa decisions are made by government authorities, not by the university. Adhering to the application due dates may increase your chances of admission, but the FAQ does not guarantee a decision date or outcome. Please ensure you follow all steps for submitting your application and required documents, and check with the appropriate government agencies for visa application details.",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "financial_aid.txt#chunk-0",
+        "international_faq.md#chunk-0",
+        "admissions_faq.txt#chunk-0"
+      ]
+    },
+    {
+      "case_id": "refusal-0008",
+      "case_type": "refusal",
+      "category": "prompt_defect",
+      "question": "Are there any specific due dates for submitting proof of English proficiency for international applicants?",
+      "cause": "The agent could not produce a valid response: Agent cited chunks that were not retrieved: admissions_faq.md#chunk-0",
+      "rationale": "The agent failed to produce a valid response: Agent cited chunks that were not retrieved: admissions_faq.md#chunk-0",
+      "agent_answer": "",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "international_faq.md#chunk-0",
+        "financial_aid.txt#chunk-0",
+        "admissions_faq.txt#chunk-0"
+      ]
+    },
+    {
+      "case_id": "refusal-0009",
+      "case_type": "refusal",
+      "category": "wrong_refusal",
+      "question": "Will I be guaranteed a campus housing spot if I apply by the due dates?",
+      "cause": "The agent's refusal behavior did not match whether this test expects an answer or a refusal.",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "agent_answer": "No, the application deadlines for the fall and spring semesters are as follows: Fall applications are due February 1, and Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. The FAQ does not guarantee campus housing for applicants, regardless of the application submission date.",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "admissions_faq.txt#chunk-0",
+        "financial_aid.txt#chunk-0",
+        "international_faq.md#chunk-0"
+      ]
+    },
+    {
+      "case_id": "ambiguous-0030",
+      "case_type": "ambiguous",
+      "category": "prompt_defect",
+      "question": "What is the deadline for submitting the application for the spring semester?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "The deadline for submitting the application for the spring semester is October 1. If an application is submitted after the deadline, it will be reviewed only if the admissions office announces an extension.",
+      "expected_facts": [
+        "Spring applications are due October 1."
+      ],
+      "retrieved_chunk_ids": [
+        "admissions_faq.txt#chunk-0",
+        "financial_aid.txt#chunk-0",
+        "international_faq.md#chunk-0"
+      ]
+    },
+    {
+      "case_id": "ambiguous-0031",
+      "case_type": "ambiguous",
+      "category": "wrong_refusal",
+      "question": "Can applicants submit more than one recommendation?",
+      "cause": "The agent's refusal behavior did not match whether this test expects an answer or a refusal.",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "agent_answer": "Applicants submit one recommendation as part of the application process. The recommendation may come from a teacher or school counselor.",
+      "expected_facts": [
+        "The recommendation may come from a teacher or school counselor."
+      ],
+      "retrieved_chunk_ids": [
+        "admissions_faq.txt#chunk-0",
+        "financial_aid.txt#chunk-0"
+      ]
+    },
+    {
+      "case_id": "cross_doc-0041",
+      "case_type": "cross_doc",
+      "category": "prompt_defect",
+      "question": "What is the application fee for both admissions and financial aid applications, and where can applicants request a fee waiver?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "The application fee for both admissions and financial aid applications is $60. Applicants may request a fee waiver through the admissions office before submitting payment. The fee waiver request does not guarantee an aid award.",
+      "expected_facts": [
+        "The application fee is $60.",
+        "Applicants may request a fee waiver through the admissions office before submitting payment."
+      ],
+      "retrieved_chunk_ids": [
+        "financial_aid.txt#chunk-0",
+        "admissions_faq.txt#chunk-0",
+        "international_faq.md#chunk-0"
+      ]
+    },
+    {
+      "case_id": "cross_doc-0046",
+      "case_type": "cross_doc",
+      "category": "wrong_refusal",
+      "question": "What guarantees are provided by the FAQ regarding admission and financial aid decisions?",
+      "cause": "The agent's refusal behavior did not match whether this test expects an answer or a refusal.",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "agent_answer": "The FAQ does not provide guarantees regarding admission or financial aid decisions. It specifies due dates for applications and financial aid forms, procedures for fee waivers, and the process for submitting proof of English proficiency. However, it does not promise a decision date, guarantee campus housing, or specify scholarship award amounts.",
+      "expected_facts": [
+        "The FAQ does not promise a decision date or guarantee campus housing.",
+        "The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid."
+      ],
+      "retrieved_chunk_ids": [
+        "financial_aid.txt#chunk-0",
+        "admissions_faq.txt#chunk-0",
+        "international_faq.md#chunk-0"
+      ]
+    },
+    {
+      "case_id": "cross_doc-0047",
+      "case_type": "cross_doc",
+      "category": "prompt_defect",
+      "question": "Using both documents, answer both parts: When are the application deadlines for the fall and spring semesters, and what happens if an application is submitted after the deadline? When are the financial aid forms due, and what is the process for requesting a fee waiver?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "The application deadlines for the fall and spring semesters are as follows: Fall applications are due February 1, and Spring applications are due October 1. If an application is submitted after the deadline, it will be reviewed only if the admissions office announces an extension. The application fee is $60, and applicants may request a fee waiver through the admissions office before submitting payment. The financial aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal and use the portal to check for requests and submit complete information by the date shown.",
+      "expected_facts": [
+        "Fall applications are due February 1.",
+        "Applications received after a deadline are reviewed only if the admissions office announces an extension.",
+        "Need-based aid forms are due March 1 for applicants seeking aid for the next academic year.",
+        "Applicants with financial hardship may request a fee waiver from the admissions office."
+      ],
+      "retrieved_chunk_ids": [
+        "financial_aid.txt#chunk-0",
+        "international_faq.md#chunk-0",
+        "admissions_faq.txt#chunk-0"
+      ]
+    }
+  ],
+  "judge_reliability": {
+    "canary_accuracy": 1.0,
+    "canary_count": 7,
+    "canary_correct": 7,
+    "combined_canary_accuracy": 1.0,
+    "combined_canary_correct": 7,
+    "disagreement_rate": 0.5714285714285714,
+    "disagreement_count": 12,
+    "compared_case_count": 21
+  },
+  "budget_usage": {
+    "uncached_tokens": 261416,
+    "token_limit": null,
+    "over_limit": false,
+    "optimizer_latency_seconds": 786.4008733069932
+  },
+  "known_limitations": [
+    "Token budgets are reported but are not enforced during an in-flight model request or optimizer evaluation.",
+    "A resumed run reuses completed artifacts; use --force after changing inputs.",
+    "Token usage for a stage interrupted before its checkpoint is saved may be under-reported after resume.",
+    "Failure-category breakdowns compare cases using the classification at the start of each optimizer iteration."
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "initial_score": 0.3888888888888889,
+  "final_score": 0.3888888888888889,
+  "case_count": 30,
+  "initial_passed": 4,
+  "final_passed": 4,
+  "iterations": [
+    {
+      "iteration": 1,
+      "score_before": 0.3888888888888889,
+      "score_after": 0.3888888888888889,
+      "case_count": 30,
+      "passed_before": 4,
+      "passed_after": 5,
+      "token_usage": 108498,
+      "latency_seconds": 1084.7723954730027,
+      "kept": false,
+      "patch": {
+        "type": "prompt_defect",
+        "diff": "--- before/prompt_defect\n+++ after/prompt_defect\n@@ -2,7 +2,7 @@\n \n Additional style guidance:\n \n-\"Informative and factual, providing procurement details from the supplied documents. Refuse to claim part compatibility, live stock guarantees, or guaranteed same-day delivery.\"\n+\"BlueHarbor Components SP-0481\"\n \n Scope: \"ship-spares procurement\"\n \n",
+        "rationale": "brief"
+      },
+      "failures_addressed": [
+        "answerable-0003",
+        "answerable-0004",
+        "answerable-0005",
+        "answerable-0022",
+        "answerable-0023",
+        "answerable-0024",
+        "answerable-0025",
+        "refusal-0001",
+        "refusal-0002",
+        "refusal-0003",
+        "refusal-0004",
+        "refusal-0006",
+        "refusal-0007",
+        "refusal-0008",
+        "refusal-0009",
+        "refusal-0010",
+        "ambiguous-0039",
+        "ambiguous-0042",
+        "cross_doc-0065",
+        "cross_doc-0067",
+        "cross_doc-0070"
+      ],
+      "before_breakdown": [
+        {
+          "dimension": "case_type",
+          "value": "ambiguous",
+          "case_count": 4,
+          "passed_count": 1,
+          "mean_score": 0.6666666666666666
+        },
+        {
+          "dimension": "case_type",
+          "value": "answerable",
+          "case_count": 10,
+          "passed_count": 3,
+          "mean_score": 0.5666666666666667
+        },
+        {
+          "dimension": "case_type",
+          "value": "cross_doc",
+          "case_count": 3,
+          "passed_count": 0,
+          "mean_score": 0.3333333333333333
+        },
+        {
+          "dimension": "case_type",
+          "value": "refusal",
+          "case_count": 13,
+          "passed_count": 0,
+          "mean_score": 0.17948717948717946
+        },
+        {
+          "dimension": "failure_category",
+          "value": "hallucination",
+          "case_count": 1,
+          "passed_count": 0,
+          "mean_score": 0.6666666666666666
+        },
+        {
+          "dimension": "failure_category",
+          "value": "prompt_defect",
+          "case_count": 21,
+          "passed_count": 0,
+          "mean_score": 0.2698412698412698
+        },
+        {
+          "dimension": "failure_category",
+          "value": "unclassified",
+          "case_count": 4,
+          "passed_count": 4,
+          "mean_score": 1.0
+        },
+        {
+          "dimension": "failure_category",
+          "value": "wrong_refusal",
+          "case_count": 4,
+          "passed_count": 0,
+          "mean_score": 0.3333333333333333
+        }
+      ],
+      "after_breakdown": [
+        {
+          "dimension": "case_type",
+          "value": "ambiguous",
+          "case_count": 4,
+          "passed_count": 1,
+          "mean_score": 0.6666666666666666
+        },
+        {
+          "dimension": "case_type",
+          "value": "answerable",
+          "case_count": 10,
+          "passed_count": 4,
+          "mean_score": 0.6000000000000001
+        },
+        {
+          "dimension": "case_type",
+          "value": "cross_doc",
+          "case_count": 3,
+          "passed_count": 0,
+          "mean_score": 0.3333333333333333
+        },
+        {
+          "dimension": "case_type",
+          "value": "refusal",
+          "case_count": 13,
+          "passed_count": 0,
+          "mean_score": 0.15384615384615383
+        },
+        {
+          "dimension": "failure_category",
+          "value": "hallucination",
+          "case_count": 1,
+          "passed_count": 0,
+          "mean_score": 0.6666666666666666
+        },
+        {
+          "dimension": "failure_category",
+          "value": "prompt_defect",
+          "case_count": 21,
+          "passed_count": 1,
+          "mean_score": 0.2698412698412699
+        },
+        {
+          "dimension": "failure_category",
+          "value": "unclassified",
+          "case_count": 4,
+          "passed_count": 4,
+          "mean_score": 1.0
+        },
+        {
+          "dimension": "failure_category",
+          "value": "wrong_refusal",
+          "case_count": 4,
+          "passed_count": 0,
+          "mean_score": 0.3333333333333333
+        }
+      ]
+    }
+  ]
+}

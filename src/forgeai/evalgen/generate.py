@@ -27,6 +27,9 @@ from forgeai.schemas import (
 
 ModelT = TypeVar("ModelT", bound=ForgeModel)
 
+_MAX_REFUSAL_EXCERPTS = 3
+_MAX_REFUSAL_EXCERPT_WORDS = 250
+
 _PROMPT_REFERENCES = {
     EvalCaseType.ANSWERABLE: "prompts/evalgen_answerable.md",
     EvalCaseType.REFUSAL: "prompts/evalgen_refusal.md",
@@ -193,7 +196,14 @@ def _request_refusal_questions(
     prompt = _load_prompt("evalgen_refusal.md").substitute(
         requirements_json=requirements.model_dump_json(indent=2),
         chunks_json=json.dumps(
-            [chunk.model_dump(mode="json") for chunk in chunks],
+            [
+                {
+                    **chunk.model_dump(mode="json"),
+                    "text": " ".join(chunk.text.split()[:_MAX_REFUSAL_EXCERPT_WORDS])
+                    + (" [...]" if len(chunk.text.split()) > _MAX_REFUSAL_EXCERPT_WORDS else ""),
+                }
+                for chunk in _spread_sample(chunks, _MAX_REFUSAL_EXCERPTS)
+            ],
             indent=2,
             ensure_ascii=False,
         ),

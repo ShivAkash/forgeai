@@ -71,3 +71,28 @@ def test_client_retries_transient_server_error(tmp_path):
         response = llm.chat([{"role": "user", "content": "retry"}])
     assert response.content == "ok"
     assert calls == 2
+
+
+def test_client_retries_timeout_then_returns_clear_error(tmp_path):
+    calls = 0
+
+    def handler(request):
+        nonlocal calls
+        calls += 1
+        raise httpx.ConnectTimeout("connection timed out", request=request)
+
+    settings = LLMSettings(
+        base_url="http://test/v1",
+        cache_dir=tmp_path,
+        max_retries=2,
+        retry_backoff_seconds=0,
+    )
+    http = httpx.Client(transport=httpx.MockTransport(handler))
+    with LLMClient(settings, http_client=http) as llm:
+        with pytest.raises(
+            LLMError,
+            match=r"LLM request to http://test/v1 failed: .*timed out",
+        ):
+            llm.chat([{"role": "user", "content": "timeout"}])
+
+    assert calls == 2

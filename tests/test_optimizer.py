@@ -283,6 +283,37 @@ def test_optimizer_keeps_improving_patch_and_persists_iteration_log(tmp_path):
     assert persisted.patch.diff == report.iterations[0].patch.diff
 
 
+def test_optimizer_stops_cleanly_when_patch_strategy_is_exhausted(tmp_path):
+    evalset = EvalSetReport(cases=[_CASE], candidate_count=1, dropped_count=0)
+    llm = FixtureLLM()
+
+    def evaluator(definition):
+        patched = (
+            "Do not refuse in-scope questions when retrieved evidence answers them."
+            in definition.system_prompt
+        )
+        return _evaluation(
+            _result(
+                score=0.8 if patched else 0.2,
+                passed=False,
+                chunks=[_SOURCE],
+                refusal_correct=False,
+            )
+        )
+
+    report = optimize_agent(
+        _definition(),
+        evalset,
+        evaluator,
+        llm,  # type: ignore[arg-type]
+        tmp_path,
+    )
+
+    assert len(report.iterations) == 1
+    assert report.iterations[0].kept
+    assert report.stop_reason == "no_patch_available"
+
+
 def test_optimizer_records_tokens_used_by_patch_llm(tmp_path):
     evalset = EvalSetReport(cases=[_CASE], candidate_count=1, dropped_count=0)
     llm = FixtureLLM(

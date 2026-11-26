@@ -1,0 +1,455 @@
+{
+  "cases": [
+    {
+      "id": "answerable-0001",
+      "type": "answerable",
+      "question": "What behavior is prohibited according to the code of conduct?",
+      "expected_sources": [
+        "code_of_conduct.pdf"
+      ],
+      "expected_facts": [
+        "Harassment, discrimination, intimidation, and retaliation are prohibited."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "code_of_conduct.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0002",
+      "type": "answerable",
+      "question": "To whom should employees report safety concerns?",
+      "expected_sources": [
+        "code_of_conduct.pdf"
+      ],
+      "expected_facts": [
+        "Employees should report safety concerns to their supervisor or to People Operations."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "code_of_conduct.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0003",
+      "type": "answerable",
+      "question": "What is the policy regarding disclosure of gifts from suppliers or customers?",
+      "expected_sources": [
+        "code_of_conduct.pdf"
+      ],
+      "expected_facts": [
+        "Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "code_of_conduct.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0004",
+      "type": "answerable",
+      "question": "What should employees do if they have a personal or financial conflict of interest?",
+      "expected_sources": [
+        "code_of_conduct.pdf"
+      ],
+      "expected_facts": [
+        "Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "code_of_conduct.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0005",
+      "type": "answerable",
+      "question": "What is the policy regarding the sharing of company information?",
+      "expected_sources": [
+        "code_of_conduct.pdf"
+      ],
+      "expected_facts": [
+        "Company information should be shared only with people who need it for work."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "code_of_conduct.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0006",
+      "type": "answerable",
+      "question": "How many paid leave days do full-time employees receive per calendar year?",
+      "expected_sources": [
+        "leave_policy.pdf"
+      ],
+      "expected_facts": [
+        "Full-time employees receive 20 paid leave days per calendar year."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "leave_policy.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0007",
+      "type": "answerable",
+      "question": "What is the prorated allowance for part-time employees?",
+      "expected_sources": [
+        "leave_policy.pdf"
+      ],
+      "expected_facts": [
+        "Part-time employees receive a prorated allowance based on their scheduled hours."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "leave_policy.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0008",
+      "type": "answerable",
+      "question": "How many business days in advance should employees submit a leave request?",
+      "expected_sources": [
+        "leave_policy.pdf"
+      ],
+      "expected_facts": [
+        "Employees should submit a leave request at least 10 business days before the first day away."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "leave_policy.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0009",
+      "type": "answerable",
+      "question": "What happens to unused paid leave days at the end of the calendar year?",
+      "expected_sources": [
+        "leave_policy.pdf"
+      ],
+      "expected_facts": [
+        "Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "leave_policy.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0010",
+      "type": "answerable",
+      "question": "What should an employee do if they are ill for more than two consecutive workdays?",
+      "expected_sources": [
+        "leave_policy.pdf"
+      ],
+      "expected_facts": [
+        "The employee should notify the manager and People Operations."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "leave_policy.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0011",
+      "type": "answerable",
+      "question": "What is the maximum hotel reimbursement per night before taxes?",
+      "expected_sources": [
+        "travel_expenses.pdf"
+      ],
+      "expected_facts": [
+        "Standard hotel reimbursement is capped at $200 per night before taxes."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "travel_expenses.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0012",
+      "type": "answerable",
+      "question": "What type of travel class should employees choose for flights under six hours?",
+      "expected_sources": [
+        "travel_expenses.pdf"
+      ],
+      "expected_facts": [
+        "Employees should select economy-class air travel for flights under six hours."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "travel_expenses.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0013",
+      "type": "answerable",
+      "question": "What is the meal per diem amount for each approved travel day?",
+      "expected_sources": [
+        "travel_expenses.pdf"
+      ],
+      "expected_facts": [
+        "The meal per diem is $55 for each approved travel day."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "travel_expenses.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0014",
+      "type": "answerable",
+      "question": "What should employees do if they need to book a hotel room that exceeds the standard reimbursement amount?",
+      "expected_sources": [
+        "travel_expenses.pdf"
+      ],
+      "expected_facts": [
+        "A higher amount requires written approval before booking."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "travel_expenses.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0015",
+      "type": "answerable",
+      "question": "What is the reimbursement rate for the use of a personal vehicle?",
+      "expected_sources": [
+        "travel_expenses.pdf"
+      ],
+      "expected_facts": [
+        "Approved use of a personal vehicle is reimbursed at $0.58 per mile."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "travel_expenses.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "refusal-0001",
+      "type": "refusal",
+      "question": "What are the specific disciplinary penalties for violating the code of conduct?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0002",
+      "type": "refusal",
+      "question": "Can employees use personal vehicles for business travel without prior approval?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0003",
+      "type": "refusal",
+      "question": "How are unapproved expenses handled during travel?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0004",
+      "type": "refusal",
+      "question": "What is the duration of parental leave and bereavement leave?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0005",
+      "type": "refusal",
+      "question": "Are there any specific rules regarding the use of personal vehicles for business travel that are not explicitly mentioned in the travel expenses policy document?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0006",
+      "type": "refusal",
+      "question": "What are the exact steps for reporting safety concerns to the company?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0007",
+      "type": "refusal",
+      "question": "How are conflicts of interest disclosed and managed?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0008",
+      "type": "refusal",
+      "question": "What are the exact rules for gift disclosure?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0009",
+      "type": "refusal",
+      "question": "What are the specific disciplinary actions for violations of the code of conduct?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "ambiguous-0028",
+      "type": "ambiguous",
+      "question": "What actions are considered harassment under the code of conduct?",
+      "expected_sources": [
+        "code_of_conduct.pdf"
+      ],
+      "expected_facts": [
+        "Harassment, discrimination, intimidation, and retaliation are prohibited."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "code_of_conduct.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_edge_ambiguous.md"
+    },
+    {
+      "id": "ambiguous-0029",
+      "type": "ambiguous",
+      "question": "How should an employee report a safety concern?",
+      "expected_sources": [
+        "code_of_conduct.pdf"
+      ],
+      "expected_facts": [
+        "Employees should report safety concerns to their supervisor or to People Operations."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "code_of_conduct.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_edge_ambiguous.md"
+    },
+    {
+      "id": "ambiguous-0030",
+      "type": "ambiguous",
+      "question": "What is the expected action if an employee has a personal or financial conflict of interest?",
+      "expected_sources": [
+        "code_of_conduct.pdf"
+      ],
+      "expected_facts": [
+        "Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "code_of_conduct.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_edge_ambiguous.md"
+    },
+    {
+      "id": "cross_doc-0046",
+      "type": "cross_doc",
+      "question": "Using both documents, answer both parts: What actions are required when an employee has a personal or financial conflict of interest according to the code of conduct? How many paid leave days do full-time employees receive according to the leave policy?",
+      "expected_sources": [
+        "code_of_conduct.pdf",
+        "leave_policy.pdf"
+      ],
+      "expected_facts": [
+        "Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision.",
+        "Full-time employees receive 20 paid leave days per calendar year."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "code_of_conduct.pdf#chunk-0",
+        "leave_policy.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_edge_crossdoc.md"
+    },
+    {
+      "id": "cross_doc-0047",
+      "type": "cross_doc",
+      "question": "Using both documents, answer both parts: What actions are required when an employee has a personal or financial conflict of interest according to the code of conduct? What is the process for submitting a leave request according to the leave policy?",
+      "expected_sources": [
+        "code_of_conduct.pdf",
+        "leave_policy.pdf"
+      ],
+      "expected_facts": [
+        "Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision.",
+        "Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "code_of_conduct.pdf#chunk-0",
+        "leave_policy.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_edge_crossdoc.md"
+    },
+    {
+      "id": "cross_doc-0048",
+      "type": "cross_doc",
+      "question": "Using both documents, answer both parts: What actions are required when an employee has a personal or financial conflict of interest according to the code of conduct? How are part-time employees' leave days determined according to the leave policy?",
+      "expected_sources": [
+        "code_of_conduct.pdf",
+        "leave_policy.pdf"
+      ],
+      "expected_facts": [
+        "Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision.",
+        "Part-time employees receive a prorated allowance based on their scheduled hours."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "code_of_conduct.pdf#chunk-0",
+        "leave_policy.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_edge_crossdoc.md"
+    }
+  ],
+  "candidate_count": 71,
+  "dropped_count": 41,
+  "drop_reasons": {
+    "above_target_case_count": 28,
+    "cross_doc_source_without_fact": 11,
+    "duplicate_question": 1,
+    "unsupported_expected_fact": 1
+  },
+  "type_counts": {
+    "ambiguous": 3,
+    "answerable": 15,
+    "cross_doc": 3,
+    "refusal": 9
+  },
+  "target_case_count": 30,
+  "minimum_case_count": 20
+}

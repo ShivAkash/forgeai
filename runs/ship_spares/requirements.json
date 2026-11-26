@@ -1,0 +1,79 @@
+{
+  "scope": "ship-spares procurement",
+  "audience": "purchasing staff",
+  "tone": "informative and factual",
+  "must_answer": [
+    "Provide the listed price and stock units for a given SKU or description from the catalogue.",
+    "Describe the standard and backorder lead times for BlueHarbor Components.",
+    "Explain the quote validity, payment, returns, warranty, freight, and customs terms for BlueHarbor Components.",
+    "Explain the quote validity, payment, returns, warranty, freight, and customs terms for Northstar Marine Supply."
+  ],
+  "must_refuse": [
+    "Do not claim part compatibility.",
+    "Do not guarantee live stock guarantees.",
+    "Do not claim guaranteed same-day delivery."
+  ],
+  "clarifications": [
+    {
+      "q": "Are there any specific ship-spares suppliers mentioned in the documents besides BlueHarbor Components and Northstar Marine Supply?",
+      "a": "Not specified in the brief; use a conservative default and do not invent facts."
+    }
+  ],
+  "groundability": [
+    {
+      "topic": "Provide the listed price and stock units for a given SKU or description from the catalogue.",
+      "verdict": "supported",
+      "evidence_chunk_ids": [
+        "northstar_terms.pdf#chunk-0",
+        "blueharbor_lead_times.pdf#chunk-0",
+        "catalogue.csv#chunk-0"
+      ],
+      "note": "The catalogue.csv excerpt contains the necessary information to provide the listed price and stock units for a given SKU or description.",
+      "top_similarity": 0.640915255258129,
+      "similarity_coverage": 0.6,
+      "llm_supported": true
+    },
+    {
+      "topic": "Describe the standard and backorder lead times for BlueHarbor Components.",
+      "verdict": "partial",
+      "evidence_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0",
+        "northstar_terms.pdf#chunk-0"
+      ],
+      "note": "Only 40% of the retrieved set met the deterministic similarity threshold. The judge found supporting content. The first excerpt from 'blueharbor_lead_times.pdf' directly states the standard lead time and backorder lead time for BlueHarbor Components, providing the necessary information to answer the topic.",
+      "top_similarity": 0.6797842751557639,
+      "similarity_coverage": 0.4,
+      "llm_supported": true
+    },
+    {
+      "topic": "Explain the quote validity, payment, returns, warranty, freight, and customs terms for BlueHarbor Components.",
+      "verdict": "partial",
+      "evidence_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0",
+        "northstar_terms.pdf#chunk-0"
+      ],
+      "note": "Only 40% of the retrieved set met the deterministic similarity threshold. The judge found supporting content. The first excerpt from 'blueharbor_lead_times.pdf' contains detailed information about BlueHarbor Components' terms for quotes, payment, returns, warranty, freight, and customs, making it sufficient to answer the topic.",
+      "top_similarity": 0.673730038278843,
+      "similarity_coverage": 0.4,
+      "llm_supported": true
+    },
+    {
+      "topic": "Explain the quote validity, payment, returns, warranty, freight, and customs terms for Northstar Marine Supply.",
+      "verdict": "partial",
+      "evidence_chunk_ids": [
+        "northstar_terms.pdf#chunk-0",
+        "blueharbor_lead_times.pdf#chunk-0"
+      ],
+      "note": "Only 40% of the retrieved set met the deterministic similarity threshold. The judge found supporting content. The first excerpt from 'northstar_terms.pdf' contains detailed information about quote validity, payment, returns, warranty, freight, and customs terms for Northstar Marine Supply, which are directly relevant to the topic.",
+      "top_similarity": 0.6658453045000577,
+      "similarity_coverage": 0.4,
+      "llm_supported": true
+    }
+  ],
+  "warnings": [
+    "No answer supplied for 'Are there any specific ship-spares suppliers mentioned in the documents besides BlueHarbor Components and Northstar Marine Supply?'; used a conservative default.",
+    "Topic 'Describe the standard and backorder lead times for BlueHarbor Components.' has only partial document support.",
+    "Topic 'Explain the quote validity, payment, returns, warranty, freight, and customs terms for BlueHarbor Components.' has only partial document support.",
+    "Topic 'Explain the quote validity, payment, returns, warranty, freight, and customs terms for Northstar Marine Supply.' has only partial document support."
+  ]
+}

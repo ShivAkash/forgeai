@@ -213,16 +213,28 @@ def test_system_prompt_encodes_scope_refusals_unsupported_topics_and_citations(t
     )
     llm = GeneratorLLM([])
 
-    definition = generate_agent(brief, requirements, digest, llm)  # type: ignore[arg-type]
-
-    prompt = definition.system_prompt
+    requirements.groundability.append(
+        Groundability(
+            topic="Partially supported leave details",
+            verdict=GroundabilityVerdict.PARTIAL,
+        )
+    )
+    definition_with_partial = generate_agent(
+        brief,
+        requirements,
+        digest,
+        llm,  # type: ignore[arg-type]
+    )
+    prompt = definition_with_partial.system_prompt
     assert json.dumps(requirements.scope) in prompt
     assert json.dumps(requirements.tone) in prompt
     assert json.dumps("Unrelated topics") in prompt
     assert json.dumps("Unsupported medical advice") in prompt
+    assert json.dumps("Partially supported leave details") in prompt
+    assert "answer only claims directly established by retrieved evidence" in prompt
     assert "Citations are required" in prompt
     assert "Return exactly one JSON object" in prompt
-    assert definition.output_contract["required"] == [
+    assert definition_with_partial.output_contract["required"] == [
         "answer",
         "sources",
         "refused",

@@ -12,5 +12,5 @@ Return strict JSON with exactly this shape:
 Requirements:
 ${requirements_json}
 
-Sampled document chunks:
+Representative document excerpts:
 ${chunks_json}

@@ -1,0 +1,35 @@
+{
+  "documents": [
+    {
+      "filename": "blueharbor_lead_times.pdf",
+      "type": "pdf",
+      "page_or_row_count": 1,
+      "headings": [
+        "BLUEHARBOR COMPONENTS - LEAD TIMES AND SHIPPING"
+      ],
+      "sampled_chunks": [
+        "blueharbor_lead_times.pdf#chunk-0: [Page 1] BLUEHARBOR COMPONENTS - LEAD TIMES AND SHIPPING Standard BlueHarbor orders take 5 business days after written order acceptance. The delivery estimate starts after confirmation, not when a quote is requested. A backordered item takes 15 to 20 business days after BlueHarbor confirms a restock date. The supplier will provide an updated estimate when the restock date changes. Expedited service may be available only after supplier confirmation. No universal same-day delivery promise is made, and an expedited request is not confirmed until BlueHarbor responds in writing. Freight is charged per shipment. For international orders, the buyer is responsible for customs fees and import charges. Carrier transit times may differ from the supplier's processing lead time. Quotes are valid for 30 calendar days and payment is due net 30 days. New, unused parts may be returned within 15 days after delivery. Warranty coverage lasts 12 months after delivery and excludes misuse."
+      ]
+    },
+    {
+      "filename": "catalogue.csv",
+      "type": "csv",
+      "page_or_row_count": 550,
+      "headings": [],
+      "sampled_chunks": [
+        "catalogue.csv#chunk-0: sku | description | category | unit_price_usd | stock_units | standard_lead_time_business_days | supplier SP-0001 | Replacement marine pump assembly, marine grade, model series 01 | fluid systems | 9.23 | 7 | 5 | Northstar Marine Supply SP-0002 | Replacement bilge pump assembly, marine grade, model series 02 | fluid systems | 10.96 | 14 | 5 | BlueHarbor Components SP-0003 | Replacement deck valve assembly, marine grade, model series 03 | deck hardware | 12.69 | 21 | 5 | Northstar Marine Supply SP-0004 | Replacement drive belt assembly, marine grade, model series 04 | engine components | 14.42 | 28 | 5 | BlueHarbor Components SP-0005 | Replacement shaft seal assembly, marine grade, model series 05 | engine components | 16.15 | 35 | 5 | Northstar Marine Supply SP-0006 | Replacement navigation lamp assembly, marine grade, model series 06 | electrical | 17.88 | 1 | 5 | BlueHarbor Components SP-0007 | Replacement circuit breaker assembly, marine grade, model series 07 | electrical | 19.61 | 8 | 5 | Northstar Marine Supply SP-0008 | Replacement cooling impeller assembly, marine grade, model series 08 | engine components | 21.34 | 15 | 5 | BlueHarbor Components SP-0009 | Replacement hose coupling assembly, marine grade, model series 09 | fluid systems | 23.07 | 22 | 5 | Northstar Marine Supply SP-0010 | Replacement anchor roller assembly, marine grade, model series 10 | deck hardware | 24.80 | 29 | 5 | BlueHarbor Components SP-0011 | Replacement marine pump assembly, marine grade, model series 11 | fluid systems | 26.53 | 36 | 5 | Northstar Marine Supply SP-0012 | Replacement bilge pump assembly, marine grade, model series 12 | fluid systems | 28.26 | 2 | 5 | BlueHarbor Components SP-0013 | Replacement deck valve assembly, marine grade, model series 01 | deck hardware | 29.99 | 9 | 5 | Northstar Marine Supply SP-0014 | Replacement drive belt assembly, marine grade, model series 02 | engine components | 31.72 | 16 | 5 | BlueHarbor Components SP-0015 | Replacement shaft seal assembly, marine grade, model series 03 | engine components | 33.45 | 23 | 5 | Northstar Marine Supply SP-0016 | Replacement navigation lamp assembly, marine grade, model series 04 | electrical | 35.18 | 30 | 5 | BlueHarbor Components SP-0017 | Replacement circuit breaker assembly, marine grade, model series 05 | electrical | 36.91 | 37 | 5 | Northstar Marine Supply SP-0018 | Replacement cooling impeller assembly, marine grade, model series 06 | engine components | 38.64 | 3 | 5 | BlueHarbor Components SP-0019 | Replacement hose coupling assembly, marine grade, model series 07 | fluid systems | 40.37 | 10 | 5 | Northstar Marine Supply SP-0020 | Replacement anchor roller assembly, marine grade, model series 08 | deck hardware | 42.10 | 17 | 5 | BlueHarbor Components SP-0021 | Replacement marine pump assembly, marine grade, model series 09 | fluid systems | 43.83 | 24 | 5 | Northstar Marine Supply SP-0022 | Replacement bilge pump assembly, marine grade, model series 10 | fluid systems | 45.56 | 31 | 5 | BlueHarbor Components SP-0023 | Replacement deck valve assembly, marine grade, model series 11 | deck hardware | 47.29 | 38 | 5 | Northstar Marine Supply SP-0024 | Replacement drive belt assembly, marine grade, model series 12 | engine components | 49.02 | 4 | 5 | BlueHarbor Components SP-0025 | Replacement shaft seal assembly, marine grade, model series 01 | engine components | 50.75 | 11 | 5 | Northstar Marine Supply SP-0026 | Replacement navigation lamp assembly, marine grade, model series 02 | electrical | 52.48 | 18 | 5 | BlueHarbor Components SP-0027 | Replacement circuit breaker assembly, marine grade, model series 03 | electrical | 54.21 | 25 | 5 | Northstar Marine Supply SP-0028 | Replacement cooling impeller assembly, marine grade, model series 04 | engine components | 55.94 | 32 | 5 | BlueHarbor Components SP-0029 | Replacement hose coupling assembly, marine grade, model series 05 | fluid systems | 57.67 | 39 | 5 | Northstar Marine Su"
+      ]
+    },
+    {
+      "filename": "northstar_terms.pdf",
+      "type": "pdf",
+      "page_or_row_count": 1,
+      "headings": [
+        "NORTHSTAR MARINE SUPPLY - ORDER TERMS"
+      ],
+      "sampled_chunks": [
+        "northstar_terms.pdf#chunk-0: [Page 1] NORTHSTAR MARINE SUPPLY - ORDER TERMS Northstar standard orders take 5 business days after order acceptance. An order is accepted when Northstar sends written confirmation. Processing time does not include carrier transit. Quotes remain valid for 30 calendar days from issue. Payment is due net 30 days from invoice. Freight is charged per shipment and appears as a separate line on the invoice. New, unused items may be returned within 15 days after delivery with the original packaging. Items installed, altered, or damaged through misuse are not eligible for return. The product warranty lasts 12 months after delivery and covers manufacturing defects under normal use. Misuse and unauthorized modification are excluded. The terms do not guarantee same-day delivery for any item."
+      ]
+    }
+  ]
+}

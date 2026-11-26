@@ -1,0 +1,70 @@
+{
+  "assessments": [
+    {
+      "topic": "Due dates for application submission (Fall and Spring)",
+      "verdict": "supported",
+      "evidence_chunk_ids": [
+        "admissions_faq.txt#chunk-0",
+        "financial_aid.txt#chunk-0",
+        "international_faq.md#chunk-0"
+      ],
+      "note": "The first excerpt directly states the due dates for both Fall and Spring application submissions, which are relevant to the topic.",
+      "top_similarity": 0.6125714480711072,
+      "similarity_coverage": 1.0,
+      "llm_supported": true
+    },
+    {
+      "topic": "Application fee",
+      "verdict": "supported",
+      "evidence_chunk_ids": [
+        "admissions_faq.txt#chunk-0",
+        "financial_aid.txt#chunk-0"
+      ],
+      "note": "Both excerpts mention the application fee being $60, providing direct evidence to answer the topic.",
+      "top_similarity": 0.6256946321854503,
+      "similarity_coverage": 0.6666666666666666,
+      "llm_supported": true
+    },
+    {
+      "topic": "Fee waiver process",
+      "verdict": "supported",
+      "evidence_chunk_ids": [
+        "financial_aid.txt#chunk-0",
+        "admissions_faq.txt#chunk-0"
+      ],
+      "note": "The first excerpt directly mentions the fee waiver process for applicants with financial hardship, providing relevant information to answer the topic.",
+      "top_similarity": 0.5936798138006802,
+      "similarity_coverage": 0.6666666666666666,
+      "llm_supported": true
+    },
+    {
+      "topic": "English test score requirements for international applicants",
+      "verdict": "partial",
+      "evidence_chunk_ids": [
+        "international_faq.md#chunk-0"
+      ],
+      "note": "Only 33% of the retrieved set met the deterministic similarity threshold. The model judge did not confirm support, so answer only from the retrieved evidence and treat this topic cautiously. None of the provided excerpts directly address the English test score requirements for international applicants. The closest excerpt only mentions the minimum IELTS score, but does not provide comprehensive information about the test score requirements.",
+      "top_similarity": 0.6721981304496109,
+      "similarity_coverage": 0.3333333333333333,
+      "llm_supported": false
+    },
+    {
+      "topic": "Process for submitting proof of English proficiency for international applicants",
+      "verdict": "partial",
+      "evidence_chunk_ids": [
+        "international_faq.md#chunk-0"
+      ],
+      "note": "Only 33% of the retrieved set met the deterministic similarity threshold. The model judge did not confirm support, so answer only from the retrieved evidence and treat this topic cautiously. None of the provided excerpts directly address the process for submitting proof of English proficiency for international applicants. The most relevant excerpt only mentions that international applicants submit proof of English proficiency but does not provide details on the process.",
+      "top_similarity": 0.6685433511447427,
+      "similarity_coverage": 0.3333333333333333,
+      "llm_supported": false
+    }
+  ],
+  "unsupported_topics": [],
+  "warnings": [
+    "No answer supplied for 'Are there specific due dates for the English test score submission for international applicants?'; used a conservative default.",
+    "Topic 'English test score requirements for international applicants' has only partial document support.",
+    "Topic 'Process for submitting proof of English proficiency for international applicants' has only partial document support."
+  ],
+  "all_topics_unsupported": false
+}

@@ -1,0 +1,152 @@
+{
+  "initial_score": 0.6722222222222223,
+  "final_score": 0.6722222222222223,
+  "case_count": 30,
+  "initial_passed": 11,
+  "final_passed": 11,
+  "iterations": [
+    {
+      "iteration": 1,
+      "score_before": 0.6722222222222223,
+      "score_after": 0.577777777777778,
+      "case_count": 30,
+      "passed_before": 11,
+      "passed_after": 9,
+      "token_usage": 0,
+      "latency_seconds": 0.07922844198765233,
+      "kept": false,
+      "patch": {
+        "type": "prompt_defect",
+        "diff": "--- before/prompt_defect\n+++ after/prompt_defect\n@@ -2,7 +2,7 @@\n \n Additional style guidance:\n \n-\"Informative and concise, providing factual answers from the handbook. Refuse requests for parental or bereavement leave duration, specific disciplinary penalties, or other facts not stated in the handbook.\"\n+\"The answer to the question is not fully addressed in the provided output. The output only partially answers the question, and the answer is not fully supported by the provided documents. The output does not address the first part of the question, which asks about the actions required when an employee has a personal or financial conflict of interest according to the code of conduct. The output only partially addresses the second part of the question, which asks about how part-time employees' leave days are determined according to the leave policy. The output does not provide a complete answer to the question, and the answer is not fully supported by the provided documents.\"\n \n Scope: \"HR policy assistant for employees and managers\"\n \n",
+        "rationale": "The output does not fully address the question, and the answer is not fully supported by the provided documents. The output only partially answers the question, and the answer is not fully supported by the provided documents. The output does not address the first part of the question, which asks about the actions required when an employee has a personal or financial conflict of interest according to the code of conduct. The output only partially addresses the second part of the question, which asks about how part-time employees' leave days are determined according to the leave policy. The output does not provide a complete answer to the question, and the answer is not fully supported by the provided documents."
+      },
+      "failures_addressed": [
+        "answerable-0001",
+        "answerable-0003",
+        "answerable-0009",
+        "answerable-0010",
+        "answerable-0011",
+        "answerable-0014",
+        "answerable-0015",
+        "cross_doc-0047",
+        "cross_doc-0048"
+      ],
+      "before_breakdown": [
+        {
+          "dimension": "case_type",
+          "value": "ambiguous",
+          "case_count": 3,
+          "passed_count": 3,
+          "mean_score": 1.0
+        },
+        {
+          "dimension": "case_type",
+          "value": "answerable",
+          "case_count": 15,
+          "passed_count": 7,
+          "mean_score": 0.7777777777777778
+        },
+        {
+          "dimension": "case_type",
+          "value": "cross_doc",
+          "case_count": 3,
+          "passed_count": 1,
+          "mean_score": 0.6111111111111112
+        },
+        {
+          "dimension": "case_type",
+          "value": "refusal",
+          "case_count": 9,
+          "passed_count": 0,
+          "mean_score": 0.4074074074074074
+        },
+        {
+          "dimension": "failure_category",
+          "value": "hallucination",
+          "case_count": 2,
+          "passed_count": 0,
+          "mean_score": 0.6666666666666666
+        },
+        {
+          "dimension": "failure_category",
+          "value": "prompt_defect",
+          "case_count": 9,
+          "passed_count": 0,
+          "mean_score": 0.611111111111111
+        },
+        {
+          "dimension": "failure_category",
+          "value": "unclassified",
+          "case_count": 11,
+          "passed_count": 11,
+          "mean_score": 1.0
+        },
+        {
+          "dimension": "failure_category",
+          "value": "wrong_refusal",
+          "case_count": 8,
+          "passed_count": 0,
+          "mean_score": 0.29166666666666663
+        }
+      ],
+      "after_breakdown": [
+        {
+          "dimension": "case_type",
+          "value": "ambiguous",
+          "case_count": 3,
+          "passed_count": 3,
+          "mean_score": 1.0
+        },
+        {
+          "dimension": "case_type",
+          "value": "answerable",
+          "case_count": 15,
+          "passed_count": 6,
+          "mean_score": 0.711111111111111
+        },
+        {
+          "dimension": "case_type",
+          "value": "cross_doc",
+          "case_count": 3,
+          "passed_count": 0,
+          "mean_score": 0.2222222222222222
+        },
+        {
+          "dimension": "case_type",
+          "value": "refusal",
+          "case_count": 9,
+          "passed_count": 0,
+          "mean_score": 0.3333333333333333
+        },
+        {
+          "dimension": "failure_category",
+          "value": "hallucination",
+          "case_count": 2,
+          "passed_count": 0,
+          "mean_score": 0.3333333333333333
+        },
+        {
+          "dimension": "failure_category",
+          "value": "prompt_defect",
+          "case_count": 9,
+          "passed_count": 0,
+          "mean_score": 0.5185185185185185
+        },
+        {
+          "dimension": "failure_category",
+          "value": "unclassified",
+          "case_count": 11,
+          "passed_count": 9,
+          "mean_score": 0.8787878787878789
+        },
+        {
+          "dimension": "failure_category",
+          "value": "wrong_refusal",
+          "case_count": 8,
+          "passed_count": 0,
+          "mean_score": 0.29166666666666663
+        }
+      ]
+    }
+  ]
+}

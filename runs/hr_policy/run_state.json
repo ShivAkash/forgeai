@@ -1,0 +1,12 @@
+{
+  "uncached_tokens": 0,
+  "completed_stages": [
+    "digest",
+    "intake",
+    "groundability",
+    "generate",
+    "evalgen",
+    "optimize",
+    "report"
+  ]
+}

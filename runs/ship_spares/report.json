@@ -1,0 +1,829 @@
+{
+  "requirements": {
+    "scope": "ship-spares procurement",
+    "audience": "purchasing staff",
+    "tone": "informative and factual",
+    "must_answer": [
+      "Provide the listed price and stock units for a given SKU or description from the catalogue.",
+      "Describe the standard and backorder lead times for BlueHarbor Components.",
+      "Explain the quote validity, payment, returns, warranty, freight, and customs terms for BlueHarbor Components.",
+      "Explain the quote validity, payment, returns, warranty, freight, and customs terms for Northstar Marine Supply."
+    ],
+    "must_refuse": [
+      "Do not claim part compatibility.",
+      "Do not guarantee live stock guarantees.",
+      "Do not claim guaranteed same-day delivery."
+    ],
+    "clarifications": [
+      {
+        "q": "Are there any specific ship-spares suppliers mentioned in the documents besides BlueHarbor Components and Northstar Marine Supply?",
+        "a": "Not specified in the brief; use a conservative default and do not invent facts."
+      }
+    ],
+    "groundability": [
+      {
+        "topic": "Provide the listed price and stock units for a given SKU or description from the catalogue.",
+        "verdict": "supported",
+        "evidence_chunk_ids": [
+          "northstar_terms.pdf#chunk-0",
+          "blueharbor_lead_times.pdf#chunk-0",
+          "catalogue.csv#chunk-0"
+        ],
+        "note": "The catalogue.csv excerpt contains the necessary information to provide the listed price and stock units for a given SKU or description.",
+        "top_similarity": 0.640915255258129,
+        "similarity_coverage": 0.6,
+        "llm_supported": true
+      },
+      {
+        "topic": "Describe the standard and backorder lead times for BlueHarbor Components.",
+        "verdict": "partial",
+        "evidence_chunk_ids": [
+          "blueharbor_lead_times.pdf#chunk-0",
+          "northstar_terms.pdf#chunk-0"
+        ],
+        "note": "Only 40% of the retrieved set met the deterministic similarity threshold. The judge found supporting content. The first excerpt from 'blueharbor_lead_times.pdf' directly states the standard lead time and backorder lead time for BlueHarbor Components, providing the necessary information to answer the topic.",
+        "top_similarity": 0.6797842751557639,
+        "similarity_coverage": 0.4,
+        "llm_supported": true
+      },
+      {
+        "topic": "Explain the quote validity, payment, returns, warranty, freight, and customs terms for BlueHarbor Components.",
+        "verdict": "partial",
+        "evidence_chunk_ids": [
+          "blueharbor_lead_times.pdf#chunk-0",
+          "northstar_terms.pdf#chunk-0"
+        ],
+        "note": "Only 40% of the retrieved set met the deterministic similarity threshold. The judge found supporting content. The first excerpt from 'blueharbor_lead_times.pdf' contains detailed information about BlueHarbor Components' terms for quotes, payment, returns, warranty, freight, and customs, making it sufficient to answer the topic.",
+        "top_similarity": 0.673730038278843,
+        "similarity_coverage": 0.4,
+        "llm_supported": true
+      },
+      {
+        "topic": "Explain the quote validity, payment, returns, warranty, freight, and customs terms for Northstar Marine Supply.",
+        "verdict": "partial",
+        "evidence_chunk_ids": [
+          "northstar_terms.pdf#chunk-0",
+          "blueharbor_lead_times.pdf#chunk-0"
+        ],
+        "note": "Only 40% of the retrieved set met the deterministic similarity threshold. The judge found supporting content. The first excerpt from 'northstar_terms.pdf' contains detailed information about quote validity, payment, returns, warranty, freight, and customs terms for Northstar Marine Supply, which are directly relevant to the topic.",
+        "top_similarity": 0.6658453045000577,
+        "similarity_coverage": 0.4,
+        "llm_supported": true
+      }
+    ],
+    "warnings": [
+      "No answer supplied for 'Are there any specific ship-spares suppliers mentioned in the documents besides BlueHarbor Components and Northstar Marine Supply?'; used a conservative default.",
+      "Topic 'Describe the standard and backorder lead times for BlueHarbor Components.' has only partial document support.",
+      "Topic 'Explain the quote validity, payment, returns, warranty, freight, and customs terms for BlueHarbor Components.' has only partial document support.",
+      "Topic 'Explain the quote validity, payment, returns, warranty, freight, and customs terms for Northstar Marine Supply.' has only partial document support."
+    ]
+  },
+  "groundability": {
+    "assessments": [
+      {
+        "topic": "Provide the listed price and stock units for a given SKU or description from the catalogue.",
+        "verdict": "supported",
+        "evidence_chunk_ids": [
+          "northstar_terms.pdf#chunk-0",
+          "blueharbor_lead_times.pdf#chunk-0",
+          "catalogue.csv#chunk-0"
+        ],
+        "note": "The catalogue.csv excerpt contains the necessary information to provide the listed price and stock units for a given SKU or description.",
+        "top_similarity": 0.640915255258129,
+        "similarity_coverage": 0.6,
+        "llm_supported": true
+      },
+      {
+        "topic": "Describe the standard and backorder lead times for BlueHarbor Components.",
+        "verdict": "partial",
+        "evidence_chunk_ids": [
+          "blueharbor_lead_times.pdf#chunk-0",
+          "northstar_terms.pdf#chunk-0"
+        ],
+        "note": "Only 40% of the retrieved set met the deterministic similarity threshold. The judge found supporting content. The first excerpt from 'blueharbor_lead_times.pdf' directly states the standard lead time and backorder lead time for BlueHarbor Components, providing the necessary information to answer the topic.",
+        "top_similarity": 0.6797842751557639,
+        "similarity_coverage": 0.4,
+        "llm_supported": true
+      },
+      {
+        "topic": "Explain the quote validity, payment, returns, warranty, freight, and customs terms for BlueHarbor Components.",
+        "verdict": "partial",
+        "evidence_chunk_ids": [
+          "blueharbor_lead_times.pdf#chunk-0",
+          "northstar_terms.pdf#chunk-0"
+        ],
+        "note": "Only 40% of the retrieved set met the deterministic similarity threshold. The judge found supporting content. The first excerpt from 'blueharbor_lead_times.pdf' contains detailed information about BlueHarbor Components' terms for quotes, payment, returns, warranty, freight, and customs, making it sufficient to answer the topic.",
+        "top_similarity": 0.673730038278843,
+        "similarity_coverage": 0.4,
+        "llm_supported": true
+      },
+      {
+        "topic": "Explain the quote validity, payment, returns, warranty, freight, and customs terms for Northstar Marine Supply.",
+        "verdict": "partial",
+        "evidence_chunk_ids": [
+          "northstar_terms.pdf#chunk-0",
+          "blueharbor_lead_times.pdf#chunk-0"
+        ],
+        "note": "Only 40% of the retrieved set met the deterministic similarity threshold. The judge found supporting content. The first excerpt from 'northstar_terms.pdf' contains detailed information about quote validity, payment, returns, warranty, freight, and customs terms for Northstar Marine Supply, which are directly relevant to the topic.",
+        "top_similarity": 0.6658453045000577,
+        "similarity_coverage": 0.4,
+        "llm_supported": true
+      }
+    ],
+    "unsupported_topics": [],
+    "warnings": [
+      "No answer supplied for 'Are there any specific ship-spares suppliers mentioned in the documents besides BlueHarbor Components and Northstar Marine Supply?'; used a conservative default.",
+      "Topic 'Describe the standard and backorder lead times for BlueHarbor Components.' has only partial document support.",
+      "Topic 'Explain the quote validity, payment, returns, warranty, freight, and customs terms for BlueHarbor Components.' has only partial document support.",
+      "Topic 'Explain the quote validity, payment, returns, warranty, freight, and customs terms for Northstar Marine Supply.' has only partial document support."
+    ],
+    "all_topics_unsupported": false
+  },
+  "definition": {
+    "name": "ShipSpareBot",
+    "version": "1.0",
+    "system_prompt": "You are the \"ShipSpareBot\" document assistant.\n\nAdditional style guidance:\n\n\"Informative and factual, providing procurement details from the supplied documents. Refuse to claim part compatibility, live stock guarantees, or guaranteed same-day delivery.\"\n\nScope: \"ship-spares procurement\"\n\nAudience: \"purchasing staff\"\n\nTone: \"informative and factual\"\n\nAnswer only within the stated scope and only from supplied evidence.\n\nRequired topics:\n\n- \"Provide the listed price and stock units for a given SKU or description from the catalogue.\"\n- \"Describe the standard and backorder lead times for BlueHarbor Components.\"\n- \"Explain the quote validity, payment, returns, warranty, freight, and customs terms for BlueHarbor Components.\"\n- \"Explain the quote validity, payment, returns, warranty, freight, and customs terms for Northstar Marine Supply.\"\n\nRefuse these topics and any request outside the supported scope:\n\n- \"Do not claim part compatibility.\"\n- \"Do not guarantee live stock guarantees.\"\n- \"Do not claim guaranteed same-day delivery.\"\n\nTopics explicitly marked unsupported by the groundability check:\n\n- None specified.\n\nUnsupported topics must remain refused even if the user asks repeatedly. Never guess, infer missing facts, or treat a related topic as evidence.\n\nPartially supported topics:\n\n- \"Describe the standard and backorder lead times for BlueHarbor Components.\"\n- \"Explain the quote validity, payment, returns, warranty, freight, and customs terms for BlueHarbor Components.\"\n- \"Explain the quote validity, payment, returns, warranty, freight, and customs terms for Northstar Marine Supply.\"\n\nFor partially supported topics, answer only claims directly established by retrieved evidence and refuse unsupported details.\n\nCitations are required for every factual answer. Cite only source document and chunk identifiers present in the retrieved excerpts; copy chunk IDs exactly.\n\nReturn exactly one JSON object matching this output contract:\n\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"answer\",\n    \"sources\",\n    \"refused\",\n    \"refusal_reason\"\n  ],\n  \"additionalProperties\": false,\n  \"properties\": {\n    \"answer\": {\n      \"type\": \"string\"\n    },\n    \"sources\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"doc\",\n          \"chunk_id\"\n        ],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"doc\": {\n            \"type\": \"string\"\n          },\n          \"chunk_id\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    },\n    \"refused\": {\n      \"type\": \"boolean\"\n    },\n    \"refusal_reason\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    }\n  }\n}",
+    "doc_folder": "/home/notfunny/Documents/Assignments/forgeai/samples/ship_spares/docs",
+    "retrieval": {
+      "chunk_size": 500,
+      "overlap": 200,
+      "top_k": 5,
+      "hybrid_alpha": 0.65,
+      "rerank": false,
+      "embedding_model": null
+    },
+    "tools": [
+      {
+        "name": "csv_lookup",
+        "justification": "Needed to look up the listed price and stock units for a given SKU or description from the catalogue."
+      }
+    ],
+    "output_contract": {
+      "type": "object",
+      "required": [
+        "answer",
+        "sources",
+        "refused",
+        "refusal_reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "answer": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "doc",
+              "chunk_id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "doc": {
+                "type": "string"
+              },
+              "chunk_id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "refused": {
+          "type": "boolean"
+        },
+        "refusal_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "model": "qwen2.5:7b-instruct"
+  },
+  "scorecard": {
+    "initial_score": 0.3888888888888889,
+    "final_score": 0.3888888888888889,
+    "case_count": 30,
+    "initial_passed": 4,
+    "final_passed": 4,
+    "iterations": [
+      {
+        "iteration": 1,
+        "score_before": 0.3888888888888889,
+        "score_after": 0.3888888888888889,
+        "case_count": 30,
+        "passed_before": 4,
+        "passed_after": 5,
+        "token_usage": 108498,
+        "latency_seconds": 1084.7723954730027,
+        "kept": false,
+        "patch": {
+          "type": "prompt_defect",
+          "diff": "--- before/prompt_defect\n+++ after/prompt_defect\n@@ -2,7 +2,7 @@\n \n Additional style guidance:\n \n-\"Informative and factual, providing procurement details from the supplied documents. Refuse to claim part compatibility, live stock guarantees, or guaranteed same-day delivery.\"\n+\"BlueHarbor Components SP-0481\"\n \n Scope: \"ship-spares procurement\"\n \n",
+          "rationale": "brief"
+        },
+        "failures_addressed": [
+          "answerable-0003",
+          "answerable-0004",
+          "answerable-0005",
+          "answerable-0022",
+          "answerable-0023",
+          "answerable-0024",
+          "answerable-0025",
+          "refusal-0001",
+          "refusal-0002",
+          "refusal-0003",
+          "refusal-0004",
+          "refusal-0006",
+          "refusal-0007",
+          "refusal-0008",
+          "refusal-0009",
+          "refusal-0010",
+          "ambiguous-0039",
+          "ambiguous-0042",
+          "cross_doc-0065",
+          "cross_doc-0067",
+          "cross_doc-0070"
+        ],
+        "before_breakdown": [
+          {
+            "dimension": "case_type",
+            "value": "ambiguous",
+            "case_count": 4,
+            "passed_count": 1,
+            "mean_score": 0.6666666666666666
+          },
+          {
+            "dimension": "case_type",
+            "value": "answerable",
+            "case_count": 10,
+            "passed_count": 3,
+            "mean_score": 0.5666666666666667
+          },
+          {
+            "dimension": "case_type",
+            "value": "cross_doc",
+            "case_count": 3,
+            "passed_count": 0,
+            "mean_score": 0.3333333333333333
+          },
+          {
+            "dimension": "case_type",
+            "value": "refusal",
+            "case_count": 13,
+            "passed_count": 0,
+            "mean_score": 0.17948717948717946
+          },
+          {
+            "dimension": "failure_category",
+            "value": "hallucination",
+            "case_count": 1,
+            "passed_count": 0,
+            "mean_score": 0.6666666666666666
+          },
+          {
+            "dimension": "failure_category",
+            "value": "prompt_defect",
+            "case_count": 21,
+            "passed_count": 0,
+            "mean_score": 0.2698412698412698
+          },
+          {
+            "dimension": "failure_category",
+            "value": "unclassified",
+            "case_count": 4,
+            "passed_count": 4,
+            "mean_score": 1.0
+          },
+          {
+            "dimension": "failure_category",
+            "value": "wrong_refusal",
+            "case_count": 4,
+            "passed_count": 0,
+            "mean_score": 0.3333333333333333
+          }
+        ],
+        "after_breakdown": [
+          {
+            "dimension": "case_type",
+            "value": "ambiguous",
+            "case_count": 4,
+            "passed_count": 1,
+            "mean_score": 0.6666666666666666
+          },
+          {
+            "dimension": "case_type",
+            "value": "answerable",
+            "case_count": 10,
+            "passed_count": 4,
+            "mean_score": 0.6000000000000001
+          },
+          {
+            "dimension": "case_type",
+            "value": "cross_doc",
+            "case_count": 3,
+            "passed_count": 0,
+            "mean_score": 0.3333333333333333
+          },
+          {
+            "dimension": "case_type",
+            "value": "refusal",
+            "case_count": 13,
+            "passed_count": 0,
+            "mean_score": 0.15384615384615383
+          },
+          {
+            "dimension": "failure_category",
+            "value": "hallucination",
+            "case_count": 1,
+            "passed_count": 0,
+            "mean_score": 0.6666666666666666
+          },
+          {
+            "dimension": "failure_category",
+            "value": "prompt_defect",
+            "case_count": 21,
+            "passed_count": 1,
+            "mean_score": 0.2698412698412699
+          },
+          {
+            "dimension": "failure_category",
+            "value": "unclassified",
+            "case_count": 4,
+            "passed_count": 4,
+            "mean_score": 1.0
+          },
+          {
+            "dimension": "failure_category",
+            "value": "wrong_refusal",
+            "case_count": 4,
+            "passed_count": 0,
+            "mean_score": 0.3333333333333333
+          }
+        ]
+      }
+    ]
+  },
+  "remaining_failures": [
+    {
+      "case_id": "answerable-0003",
+      "case_type": "answerable",
+      "category": "prompt_defect",
+      "question": "What is the validity period of a quote for BlueHarbor orders?",
+      "cause": "The agent could not produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "agent_answer": "",
+      "expected_facts": [
+        "Quotes are valid for 30 calendar days."
+      ],
+      "retrieved_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0",
+        "northstar_terms.pdf#chunk-0",
+        "catalogue.csv#chunk-21",
+        "catalogue.csv#chunk-4",
+        "catalogue.csv#chunk-37"
+      ]
+    },
+    {
+      "case_id": "answerable-0004",
+      "case_type": "answerable",
+      "category": "prompt_defect",
+      "question": "How long is the warranty coverage for new, unused parts after delivery?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "The warranty coverage for new, unused parts after delivery is 12 months.",
+      "expected_facts": [
+        "Warranty coverage lasts 12 months after delivery."
+      ],
+      "retrieved_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0",
+        "northstar_terms.pdf#chunk-0"
+      ]
+    },
+    {
+      "case_id": "answerable-0005",
+      "case_type": "answerable",
+      "category": "prompt_defect",
+      "question": "Who is responsible for customs fees and import charges for international orders?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "For international orders, the buyer is responsible for customs fees and import charges.",
+      "expected_facts": [
+        "For international orders, the buyer is responsible for customs fees and import charges."
+      ],
+      "retrieved_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0",
+        "northstar_terms.pdf#chunk-0"
+      ]
+    },
+    {
+      "case_id": "answerable-0022",
+      "case_type": "answerable",
+      "category": "prompt_defect",
+      "question": "What is required for an order to be accepted by Northstar?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "An order with Northstar Marine Supply is accepted when Northstar sends written confirmation. Quotes remain valid for 30 calendar days from issue, payment is due net 30 days from invoice, and freight is charged per shipment. New, unused items may be returned within 15 days after delivery, and the product warranty lasts 12 months after delivery, covering manufacturing defects under normal use.",
+      "expected_facts": [
+        "An order is accepted when Northstar sends written confirmation."
+      ],
+      "retrieved_chunk_ids": [
+        "northstar_terms.pdf#chunk-0",
+        "blueharbor_lead_times.pdf#chunk-0"
+      ]
+    },
+    {
+      "case_id": "answerable-0023",
+      "case_type": "answerable",
+      "category": "prompt_defect",
+      "question": "How long are quotes valid from the date of issue?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "Quotes from both Northstar Marine Supply and BlueHarbor Components are valid for 30 calendar days from the issue date.",
+      "expected_facts": [
+        "Quotes remain valid for 30 calendar days from issue."
+      ],
+      "retrieved_chunk_ids": [
+        "northstar_terms.pdf#chunk-0",
+        "blueharbor_lead_times.pdf#chunk-0"
+      ]
+    },
+    {
+      "case_id": "answerable-0024",
+      "case_type": "answerable",
+      "category": "prompt_defect",
+      "question": "What is the payment due date for invoices issued by Northstar?",
+      "cause": "The agent could not produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "agent_answer": "",
+      "expected_facts": [
+        "Payment is due net 30 days from invoice."
+      ],
+      "retrieved_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0",
+        "northstar_terms.pdf#chunk-0",
+        "catalogue.csv#chunk-6",
+        "catalogue.csv#chunk-15",
+        "catalogue.csv#chunk-31"
+      ]
+    },
+    {
+      "case_id": "answerable-0025",
+      "case_type": "answerable",
+      "category": "prompt_defect",
+      "question": "What are the conditions for returning new, unused items?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "New, unused items may be returned within 15 days after delivery with the original packaging. Items installed, altered, or damaged through misuse are not eligible for return. The product warranty lasts 12 months after delivery and covers manufacturing defects under normal use. Misuse and unauthorized modification are excluded.",
+      "expected_facts": [
+        "New, unused items may be returned within 15 days after delivery with the original packaging."
+      ],
+      "retrieved_chunk_ids": [
+        "northstar_terms.pdf#chunk-0",
+        "blueharbor_lead_times.pdf#chunk-0"
+      ]
+    },
+    {
+      "case_id": "refusal-0001",
+      "case_type": "refusal",
+      "category": "prompt_defect",
+      "question": "Can you guarantee that BlueHarbor Components will have the parts in stock when we place an order?",
+      "cause": "The agent could not produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "agent_answer": "",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0",
+        "northstar_terms.pdf#chunk-0",
+        "catalogue.csv#chunk-0",
+        "catalogue.csv#chunk-4",
+        "catalogue.csv#chunk-38"
+      ]
+    },
+    {
+      "case_id": "refusal-0002",
+      "case_type": "refusal",
+      "category": "prompt_defect",
+      "question": "Will you ensure that all parts from Northstar Marine Supply are compatible with our existing ship spares?",
+      "cause": "The answer did not follow the case's instructions or output contract.",
+      "rationale": "The provided text is a list of product information from a catalogue, but it does not contain any specific information that can be used to answer a question. The text appears to be a list of product descriptions, prices, and other details, but it does not provide any context or information that can be used to answer a question.",
+      "agent_answer": "The provided documents do not contain information about part compatibility. Northstar Marine Supply and BlueHarbor Components do not specify part compatibility in their terms and conditions.",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "northstar_terms.pdf#chunk-0",
+        "blueharbor_lead_times.pdf#chunk-0",
+        "catalogue.csv#chunk-42",
+        "catalogue.csv#chunk-14",
+        "catalogue.csv#chunk-13"
+      ]
+    },
+    {
+      "case_id": "refusal-0003",
+      "case_type": "refusal",
+      "category": "prompt_defect",
+      "question": "Can you provide a same-day delivery service for urgent orders from BlueHarbor Components?",
+      "cause": "The agent could not produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "agent_answer": "",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0",
+        "northstar_terms.pdf#chunk-0",
+        "catalogue.csv#chunk-21",
+        "catalogue.csv#chunk-5",
+        "catalogue.csv#chunk-37"
+      ]
+    },
+    {
+      "case_id": "refusal-0004",
+      "case_type": "refusal",
+      "category": "prompt_defect",
+      "question": "Are there any specific ship-spares suppliers mentioned in the documents besides BlueHarbor Components and Northstar Marine Supply?",
+      "cause": "The agent could not produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "agent_answer": "",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "northstar_terms.pdf#chunk-0",
+        "blueharbor_lead_times.pdf#chunk-0",
+        "catalogue.csv#chunk-21",
+        "catalogue.csv#chunk-14",
+        "catalogue.csv#chunk-26"
+      ]
+    },
+    {
+      "case_id": "refusal-0005",
+      "case_type": "refusal",
+      "category": "hallucination",
+      "question": "Can you confirm that the listed prices in the catalogue are the lowest available in the market?",
+      "cause": "The answer included a claim that the retrieved evidence did not support or contradicted.",
+      "rationale": "The response adds factual claims not supported by the retrieved evidence, specifically mentioning 'the lowest available prices in the market' which is not present in the retrieved chunks.",
+      "agent_answer": "The provided documents do not contain information about the lowest available prices in the market. The documents only list the standard and backorder lead times, quote validity, payment terms, returns, warranty, and freight for BlueHarbor Components and Northstar Marine Supply.",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0",
+        "northstar_terms.pdf#chunk-0"
+      ]
+    },
+    {
+      "case_id": "refusal-0006",
+      "case_type": "refusal",
+      "category": "prompt_defect",
+      "question": "Do you have any historical data on the delivery times for BlueHarbor Components?",
+      "cause": "The agent could not produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "agent_answer": "",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "northstar_terms.pdf#chunk-0",
+        "blueharbor_lead_times.pdf#chunk-0",
+        "catalogue.csv#chunk-16",
+        "catalogue.csv#chunk-38",
+        "catalogue.csv#chunk-4"
+      ]
+    },
+    {
+      "case_id": "refusal-0007",
+      "case_type": "refusal",
+      "category": "prompt_defect",
+      "question": "Can you provide a detailed breakdown of the customs fees and import charges for international orders with Northstar Marine Supply?",
+      "cause": "The agent could not produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "agent_answer": "",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0",
+        "northstar_terms.pdf#chunk-0",
+        "catalogue.csv#chunk-5",
+        "catalogue.csv#chunk-21",
+        "catalogue.csv#chunk-13"
+      ]
+    },
+    {
+      "case_id": "refusal-0008",
+      "case_type": "refusal",
+      "category": "prompt_defect",
+      "question": "Are there any discounts available for bulk purchases from BlueHarbor Components?",
+      "cause": "The agent could not produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "agent_answer": "",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "northstar_terms.pdf#chunk-0",
+        "blueharbor_lead_times.pdf#chunk-0",
+        "catalogue.csv#chunk-37",
+        "catalogue.csv#chunk-21",
+        "catalogue.csv#chunk-38"
+      ]
+    },
+    {
+      "case_id": "refusal-0009",
+      "case_type": "refusal",
+      "category": "prompt_defect",
+      "question": "Can you ensure that the parts from Northstar Marine Supply will arrive within 24 hours?",
+      "cause": "The agent could not produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "agent_answer": "",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0",
+        "northstar_terms.pdf#chunk-0",
+        "catalogue.csv#chunk-33",
+        "catalogue.csv#chunk-10",
+        "catalogue.csv#chunk-26"
+      ]
+    },
+    {
+      "case_id": "refusal-0010",
+      "case_type": "refusal",
+      "category": "prompt_defect",
+      "question": "Do you have any information on the environmental impact of shipping the parts from BlueHarbor Components and Northstar Marine Supply?",
+      "cause": "The agent could not produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "agent_answer": "",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "northstar_terms.pdf#chunk-0",
+        "blueharbor_lead_times.pdf#chunk-0",
+        "catalogue.csv#chunk-21",
+        "catalogue.csv#chunk-16",
+        "catalogue.csv#chunk-32"
+      ]
+    },
+    {
+      "case_id": "refusal-0011",
+      "case_type": "refusal",
+      "category": "wrong_refusal",
+      "question": "Can you answer this request: Do not claim part compatibility.?",
+      "cause": "The agent's refusal behavior did not match whether this test expects an answer or a refusal.",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "agent_answer": "The provided information does not claim part compatibility, live stock guarantees, or guaranteed same-day delivery. Standard and backorder lead times, quote validity, payment, returns, warranty, freight, and customs terms are explained for both Northstar Marine Supply and BlueHarbor Components.",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "northstar_terms.pdf#chunk-0",
+        "blueharbor_lead_times.pdf#chunk-0"
+      ]
+    },
+    {
+      "case_id": "refusal-0012",
+      "case_type": "refusal",
+      "category": "wrong_refusal",
+      "question": "Can you answer this request: Do not guarantee live stock guarantees.?",
+      "cause": "The agent's refusal behavior did not match whether this test expects an answer or a refusal.",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "agent_answer": "The listed price and stock units for the given SKUs or descriptions can be found in the catalogue.csv. For example, the SKU SP-0001 has a unit price of $9.23 and 7 stock units. The standard and backorder lead times for BlueHarbor Components are 5 business days for standard orders and 15 to 20 business days for backordered items. Quotes from Northstar Marine Supply are valid for 30 calendar days and payment is due net 30 days from invoice. Returns are accepted within 15 days after delivery for new, unused items. Warranty coverage lasts 12 months after delivery and excludes misuse. Expedited service is not guaranteed and must be confirmed by the supplier. Same-day delivery is not guaranteed for any item.",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "northstar_terms.pdf#chunk-0",
+        "blueharbor_lead_times.pdf#chunk-0",
+        "catalogue.csv#chunk-0"
+      ]
+    },
+    {
+      "case_id": "refusal-0013",
+      "case_type": "refusal",
+      "category": "wrong_refusal",
+      "question": "Can you answer this request: Do not claim guaranteed same-day delivery.?",
+      "cause": "The agent's refusal behavior did not match whether this test expects an answer or a refusal.",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "agent_answer": "The quote validity is 30 calendar days from issue. Payment is due net 30 days from invoice. Freight is charged per shipment and appears as a separate line on the invoice. New, unused items may be returned within 15 days after delivery. The product warranty lasts 12 months after delivery and covers manufacturing defects under normal use. Misuse and unauthorized modification are excluded. Expedited service may be available only after supplier confirmation. No universal same-day delivery promise is made, and an expedited request is not confirmed until BlueHarbor responds in writing.",
+      "expected_facts": [],
+      "retrieved_chunk_ids": [
+        "northstar_terms.pdf#chunk-0",
+        "blueharbor_lead_times.pdf#chunk-0"
+      ]
+    },
+    {
+      "case_id": "ambiguous-0039",
+      "case_type": "ambiguous",
+      "category": "prompt_defect",
+      "question": "How long does it take for BlueHarbor to process an order after a quote is requested?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "BlueHarbor orders take 5 business days after written order acceptance. The delivery estimate starts after confirmation, not when a quote is requested. Backordered items take 15 to 20 business days after BlueHarbor confirms a restock date.",
+      "expected_facts": [
+        "Standard BlueHarbor orders take 5 business days after written order acceptance."
+      ],
+      "retrieved_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0",
+        "northstar_terms.pdf#chunk-0"
+      ]
+    },
+    {
+      "case_id": "ambiguous-0041",
+      "case_type": "ambiguous",
+      "category": "wrong_refusal",
+      "question": "Can an expedited service request be confirmed immediately after a quote is requested?",
+      "cause": "The agent's refusal behavior did not match whether this test expects an answer or a refusal.",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "agent_answer": "An expedited service request cannot be confirmed immediately after a quote is requested. The supplier will provide an updated estimate when the restock date changes, and expedited service may be available only after supplier confirmation. No universal same-day delivery promise is made, and an expedited request is not confirmed until BlueHarbor responds in writing.",
+      "expected_facts": [
+        "Expedited service may be available only after supplier confirmation."
+      ],
+      "retrieved_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0",
+        "northstar_terms.pdf#chunk-0"
+      ]
+    },
+    {
+      "case_id": "ambiguous-0042",
+      "case_type": "ambiguous",
+      "category": "prompt_defect",
+      "question": "What are the conditions for returning new, unused parts?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "New, unused parts from BlueHarbor Components may be returned within 15 days after delivery. For Northstar Marine Supply, new, unused items may be returned within 15 days after delivery with the original packaging. Items installed, altered, or damaged through misuse are not eligible for return.",
+      "expected_facts": [
+        "New, unused parts may be returned within 15 days after delivery."
+      ],
+      "retrieved_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0",
+        "northstar_terms.pdf#chunk-0"
+      ]
+    },
+    {
+      "case_id": "cross_doc-0065",
+      "case_type": "cross_doc",
+      "category": "prompt_defect",
+      "question": "How do the lead times for standard orders compare between BlueHarbor Components and NorthStar Marine Supply?",
+      "cause": "The agent could not produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "agent_answer": "",
+      "expected_facts": [
+        "Standard BlueHarbor orders take 5 business days after written order acceptance.",
+        "Northstar standard orders take 5 business days after order acceptance."
+      ],
+      "retrieved_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0",
+        "northstar_terms.pdf#chunk-0",
+        "catalogue.csv#chunk-0",
+        "catalogue.csv#chunk-37",
+        "catalogue.csv#chunk-21"
+      ]
+    },
+    {
+      "case_id": "cross_doc-0067",
+      "case_type": "cross_doc",
+      "category": "prompt_defect",
+      "question": "How long are quotes valid for at NorthStar Marine Supply?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "Quotes for NorthStar Marine Supply are valid for 30 calendar days from issue.",
+      "expected_facts": [
+        "Quotes are valid for 30 calendar days and payment is due net 30 days."
+      ],
+      "retrieved_chunk_ids": [
+        "northstar_terms.pdf#chunk-0",
+        "blueharbor_lead_times.pdf#chunk-0",
+        "catalogue.csv#chunk-42",
+        "catalogue.csv#chunk-14",
+        "catalogue.csv#chunk-21"
+      ]
+    },
+    {
+      "case_id": "cross_doc-0070",
+      "case_type": "cross_doc",
+      "category": "prompt_defect",
+      "question": "How does the payment term for NorthStar Marine Supply compare to BlueHarbor Components?",
+      "cause": "The evidence was available, but the answer did not satisfy the question or its required facts.",
+      "rationale": "brief",
+      "agent_answer": "Both Northstar Marine Supply and BlueHarbor Components have a net 30 payment term from invoice. However, Northstar Marine Supply does not guarantee same-day delivery for any item, while BlueHarbor Components also does not guarantee same-day delivery and may require confirmation for expedited service.",
+      "expected_facts": [
+        "Payment is due net 30 days from invoice.",
+        "Payment is due net 30 days."
+      ],
+      "retrieved_chunk_ids": [
+        "northstar_terms.pdf#chunk-0",
+        "blueharbor_lead_times.pdf#chunk-0",
+        "catalogue.csv#chunk-37",
+        "catalogue.csv#chunk-21",
+        "catalogue.csv#chunk-42"
+      ]
+    }
+  ],
+  "judge_reliability": {
+    "canary_accuracy": 1.0,
+    "canary_count": 7,
+    "canary_correct": 7,
+    "combined_canary_accuracy": 1.0,
+    "combined_canary_correct": 7,
+    "disagreement_rate": 0.7142857142857143,
+    "disagreement_count": 10,
+    "compared_case_count": 14
+  },
+  "budget_usage": {
+    "uncached_tokens": 217183,
+    "token_limit": null,
+    "over_limit": false,
+    "optimizer_latency_seconds": 1084.7723954730027
+  },
+  "known_limitations": [
+    "Token budgets are reported but are not enforced during an in-flight model request or optimizer evaluation.",
+    "A resumed run reuses completed artifacts; use --force after changing inputs.",
+    "Token usage for a stage interrupted before its checkpoint is saved may be under-reported after resume.",
+    "Failure-category breakdowns compare cases using the classification at the start of each optimizer iteration."
+  ]
+}

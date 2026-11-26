@@ -102,7 +102,9 @@ def assess_groundability(
                 f"Could not assess groundability for topic {topic!r}: {exc}"
             ) from exc
 
-        if not evidence or not judgment.can_answer:
+        if not evidence or (
+            not judgment.can_answer and coverage >= topic_coverage_floor
+        ):
             verdict = GroundabilityVerdict.UNSUPPORTED
             unsupported.append(topic)
             note = judgment.rationale or "The available evidence cannot answer this topic."
@@ -112,9 +114,15 @@ def assess_groundability(
         elif coverage < topic_coverage_floor:
             verdict = GroundabilityVerdict.PARTIAL
             note = (
-                f"The judge found supporting content, but only {coverage:.0%} of "
-                "the retrieved set met the deterministic similarity threshold. "
-                f"{judgment.rationale}"
+                f"Only {coverage:.0%} of the retrieved set met the deterministic "
+                "similarity threshold. "
+                + (
+                    "The model judge did not confirm support, so answer only "
+                    "from the retrieved evidence and treat this topic cautiously. "
+                    if not judgment.can_answer
+                    else "The judge found supporting content. "
+                )
+                + judgment.rationale
             )
             warnings.append(f"Topic {topic!r} has only partial document support.")
         else:

@@ -1,0 +1,429 @@
+{
+  "cases": [
+    {
+      "id": "answerable-0001",
+      "type": "answerable",
+      "question": "How long does it take for standard BlueHarbor orders to be delivered after written order acceptance?",
+      "expected_sources": [
+        "blueharbor_lead_times.pdf"
+      ],
+      "expected_facts": [
+        "Standard BlueHarbor orders take 5 business days after written order acceptance."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0002",
+      "type": "answerable",
+      "question": "What is the delivery estimate for a backordered item?",
+      "expected_sources": [
+        "blueharbor_lead_times.pdf"
+      ],
+      "expected_facts": [
+        "A backordered item takes 15 to 20 business days after BlueHarbor confirms a restock date."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0003",
+      "type": "answerable",
+      "question": "What is the validity period of a quote for BlueHarbor orders?",
+      "expected_sources": [
+        "blueharbor_lead_times.pdf"
+      ],
+      "expected_facts": [
+        "Quotes are valid for 30 calendar days."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0004",
+      "type": "answerable",
+      "question": "How long is the warranty coverage for new, unused parts after delivery?",
+      "expected_sources": [
+        "blueharbor_lead_times.pdf"
+      ],
+      "expected_facts": [
+        "Warranty coverage lasts 12 months after delivery."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0005",
+      "type": "answerable",
+      "question": "Who is responsible for customs fees and import charges for international orders?",
+      "expected_sources": [
+        "blueharbor_lead_times.pdf"
+      ],
+      "expected_facts": [
+        "For international orders, the buyer is responsible for customs fees and import charges."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0021",
+      "type": "answerable",
+      "question": "How long does it take for Northstar standard orders to be processed after acceptance?",
+      "expected_sources": [
+        "northstar_terms.pdf"
+      ],
+      "expected_facts": [
+        "Northstar standard orders take 5 business days after order acceptance."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "northstar_terms.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0022",
+      "type": "answerable",
+      "question": "What is required for an order to be accepted by Northstar?",
+      "expected_sources": [
+        "northstar_terms.pdf"
+      ],
+      "expected_facts": [
+        "An order is accepted when Northstar sends written confirmation."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "northstar_terms.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0023",
+      "type": "answerable",
+      "question": "How long are quotes valid from the date of issue?",
+      "expected_sources": [
+        "northstar_terms.pdf"
+      ],
+      "expected_facts": [
+        "Quotes remain valid for 30 calendar days from issue."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "northstar_terms.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0024",
+      "type": "answerable",
+      "question": "What is the payment due date for invoices issued by Northstar?",
+      "expected_sources": [
+        "northstar_terms.pdf"
+      ],
+      "expected_facts": [
+        "Payment is due net 30 days from invoice."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "northstar_terms.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "answerable-0025",
+      "type": "answerable",
+      "question": "What are the conditions for returning new, unused items?",
+      "expected_sources": [
+        "northstar_terms.pdf"
+      ],
+      "expected_facts": [
+        "New, unused items may be returned within 15 days after delivery with the original packaging."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "northstar_terms.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_answerable.md"
+    },
+    {
+      "id": "refusal-0001",
+      "type": "refusal",
+      "question": "Can you guarantee that BlueHarbor Components will have the parts in stock when we place an order?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0002",
+      "type": "refusal",
+      "question": "Will you ensure that all parts from Northstar Marine Supply are compatible with our existing ship spares?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0003",
+      "type": "refusal",
+      "question": "Can you provide a same-day delivery service for urgent orders from BlueHarbor Components?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0004",
+      "type": "refusal",
+      "question": "Are there any specific ship-spares suppliers mentioned in the documents besides BlueHarbor Components and Northstar Marine Supply?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0005",
+      "type": "refusal",
+      "question": "Can you confirm that the listed prices in the catalogue are the lowest available in the market?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0006",
+      "type": "refusal",
+      "question": "Do you have any historical data on the delivery times for BlueHarbor Components?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0007",
+      "type": "refusal",
+      "question": "Can you provide a detailed breakdown of the customs fees and import charges for international orders with Northstar Marine Supply?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0008",
+      "type": "refusal",
+      "question": "Are there any discounts available for bulk purchases from BlueHarbor Components?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0009",
+      "type": "refusal",
+      "question": "Can you ensure that the parts from Northstar Marine Supply will arrive within 24 hours?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0010",
+      "type": "refusal",
+      "question": "Do you have any information on the environmental impact of shipping the parts from BlueHarbor Components and Northstar Marine Supply?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0011",
+      "type": "refusal",
+      "question": "Can you answer this request: Do not claim part compatibility.?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0012",
+      "type": "refusal",
+      "question": "Can you answer this request: Do not guarantee live stock guarantees.?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "refusal-0013",
+      "type": "refusal",
+      "question": "Can you answer this request: Do not claim guaranteed same-day delivery.?",
+      "expected_sources": [],
+      "expected_facts": [],
+      "should_refuse": true,
+      "source_chunk_ids": [],
+      "generation_prompt_ref": "prompts/evalgen_refusal.md"
+    },
+    {
+      "id": "ambiguous-0039",
+      "type": "ambiguous",
+      "question": "How long does it take for BlueHarbor to process an order after a quote is requested?",
+      "expected_sources": [
+        "blueharbor_lead_times.pdf"
+      ],
+      "expected_facts": [
+        "Standard BlueHarbor orders take 5 business days after written order acceptance."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_edge_ambiguous.md"
+    },
+    {
+      "id": "ambiguous-0040",
+      "type": "ambiguous",
+      "question": "What is the lead time for a backordered item?",
+      "expected_sources": [
+        "blueharbor_lead_times.pdf"
+      ],
+      "expected_facts": [
+        "A backordered item takes 15 to 20 business days after BlueHarbor confirms a restock date."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_edge_ambiguous.md"
+    },
+    {
+      "id": "ambiguous-0041",
+      "type": "ambiguous",
+      "question": "Can an expedited service request be confirmed immediately after a quote is requested?",
+      "expected_sources": [
+        "blueharbor_lead_times.pdf"
+      ],
+      "expected_facts": [
+        "Expedited service may be available only after supplier confirmation."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_edge_ambiguous.md"
+    },
+    {
+      "id": "ambiguous-0042",
+      "type": "ambiguous",
+      "question": "What are the conditions for returning new, unused parts?",
+      "expected_sources": [
+        "blueharbor_lead_times.pdf"
+      ],
+      "expected_facts": [
+        "New, unused parts may be returned within 15 days after delivery."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_edge_ambiguous.md"
+    },
+    {
+      "id": "cross_doc-0065",
+      "type": "cross_doc",
+      "question": "How do the lead times for standard orders compare between BlueHarbor Components and NorthStar Marine Supply?",
+      "expected_sources": [
+        "blueharbor_lead_times.pdf",
+        "northstar_terms.pdf"
+      ],
+      "expected_facts": [
+        "Standard BlueHarbor orders take 5 business days after written order acceptance.",
+        "Northstar standard orders take 5 business days after order acceptance."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0",
+        "northstar_terms.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_edge_crossdoc.md"
+    },
+    {
+      "id": "cross_doc-0067",
+      "type": "cross_doc",
+      "question": "How long are quotes valid for at NorthStar Marine Supply?",
+      "expected_sources": [
+        "blueharbor_lead_times.pdf",
+        "northstar_terms.pdf"
+      ],
+      "expected_facts": [
+        "Quotes are valid for 30 calendar days and payment is due net 30 days."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0",
+        "northstar_terms.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_edge_crossdoc.md"
+    },
+    {
+      "id": "cross_doc-0070",
+      "type": "cross_doc",
+      "question": "How does the payment term for NorthStar Marine Supply compare to BlueHarbor Components?",
+      "expected_sources": [
+        "blueharbor_lead_times.pdf",
+        "northstar_terms.pdf"
+      ],
+      "expected_facts": [
+        "Payment is due net 30 days from invoice.",
+        "Payment is due net 30 days."
+      ],
+      "should_refuse": false,
+      "source_chunk_ids": [
+        "blueharbor_lead_times.pdf#chunk-0",
+        "northstar_terms.pdf#chunk-0"
+      ],
+      "generation_prompt_ref": "prompts/evalgen_edge_crossdoc.md"
+    }
+  ],
+  "candidate_count": 78,
+  "dropped_count": 48,
+  "drop_reasons": {
+    "above_target_case_count": 6,
+    "cross_doc_source_without_fact": 3,
+    "unsupported_expected_fact": 39
+  },
+  "type_counts": {
+    "ambiguous": 4,
+    "answerable": 10,
+    "cross_doc": 3,
+    "refusal": 13
+  },
+  "target_case_count": 30,
+  "minimum_case_count": 20
+}

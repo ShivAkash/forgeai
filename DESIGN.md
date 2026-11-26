@@ -69,3 +69,30 @@
 - `forgeai eval` aliases the existing layered judge command; `forgeai chat`
   uses the same runner library, and `forgeai report` displays the saved report
   without making additional model calls.
+
+## Phase 8: Demo corpora and unseen-input hardening
+
+- The three synthetic corpora are regenerated deterministically by
+  `scripts/synthesize_phase8_demos.py`; their source facts and deliberate gaps
+  are documented in `prompts/synth_docs_*.md`. The local PDF writer keeps
+  regeneration independent of an external PDF-generation package.
+- The HR and ship-spares runs use `config/phase8_demo.yaml`, which selects the
+  deterministic hashing embedder to avoid model downloads during demo setup.
+  Their run artifacts and reports are stored under `runs/hr_policy/` and
+  `runs/ship_spares/`; the admissions corpus is kept separately under
+  `samples/unseen_test/` to check generalization to a third domain.
+- Refusal-question generation sends at most three representative document
+  excerpts, capped at 250 words each. The explicit `must_refuse` requirements
+  remain complete; bounding only the supporting excerpts keeps this request
+  within the context available to small local models.
+- PDFs with no extractable text are skipped with a warning when other readable
+  documents are available. PDFs with a small but non-empty text layer are kept
+  and warned about, so low-text source material remains visible to the user.
+- Sparse evidence combined with a negative model judgment is reported as
+  partial support, rather than automatically suppressing a topic that has a
+  relevant retrieved source. The report warning preserves the disagreement for
+  human review; no-evidence and high-coverage negative judgments remain
+  unsupported.
+- The synthetic corpora intentionally omit selected HR and supplier facts.
+  Unsupported topics remain refusal cases; demo scores are recorded as
+  evaluated and are not tuned to a target percentage.

@@ -216,6 +216,11 @@ def _build_system_prompt(
         for item in requirements.groundability
         if item.verdict == GroundabilityVerdict.UNSUPPORTED
     ]
+    partial = [
+        item.topic
+        for item in requirements.groundability
+        if item.verdict == GroundabilityVerdict.PARTIAL
+    ]
     output_schema = json.dumps(_output_contract_schema(), indent=2, ensure_ascii=False)
     sections = [
         f"You are the {json.dumps(name, ensure_ascii=False)} document assistant.",
@@ -233,6 +238,10 @@ def _build_system_prompt(
         _format_list(unsupported),
         "Unsupported topics must remain refused even if the user asks repeatedly. "
         "Never guess, infer missing facts, or treat a related topic as evidence.",
+        "Partially supported topics:",
+        _format_list(partial),
+        "For partially supported topics, answer only claims directly established "
+        "by retrieved evidence and refuse unsupported details.",
         "Citations are required for every factual answer. Cite only source document "
         "and chunk identifiers present in the retrieved excerpts; copy chunk IDs exactly.",
         "Return exactly one JSON object matching this output contract:",

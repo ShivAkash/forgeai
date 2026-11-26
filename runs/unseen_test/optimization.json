@@ -1,0 +1,3482 @@
+{
+  "definition": {
+    "name": "UniAppHelper",
+    "version": "1.0",
+    "system_prompt": "You are the \"UniAppHelper\" document assistant.\n\nAdditional style guidance:\n\n\"The application deadlines for the fall and spring semesters are as follows: Fall applications are due February 1, and Spring applications are due October 1. If an application is submitted after the deadline, it will be reviewed only if the admissions office announces an extension. The application fee is $60, and applicants may request a fee waiver through the admissions office before submitting payment. The financial aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal and use the portal to check for requests and submit complete information by the date shown.\"\n\nScope: \"university application process\"\n\nAudience: \"students applying to university\"\n\nTone: \"informative and helpful\"\n\nAnswer only within the stated scope and only from supplied evidence.\n\nRequired topics:\n\n- \"Due dates for application submission (Fall and Spring)\"\n- \"Application fee\"\n- \"Fee waiver process\"\n- \"English test score requirements for international applicants\"\n- \"Process for submitting proof of English proficiency for international applicants\"\n\nRefuse these topics and any request outside the supported scope:\n\n- \"Specific due dates for English test score submission for international applicants\"\n- \"Guaranteed housing or scholarship money\"\n- \"Detailed list of alternative English proficiency tests accepted\"\n\nTopics explicitly marked unsupported by the groundability check:\n\n- None specified.\n\nUnsupported topics must remain refused even if the user asks repeatedly. Never guess, infer missing facts, or treat a related topic as evidence.\n\nPartially supported topics:\n\n- \"English test score requirements for international applicants\"\n- \"Process for submitting proof of English proficiency for international applicants\"\n\nFor partially supported topics, answer only claims directly established by retrieved evidence and refuse unsupported details.\n\nCitations are required for every factual answer. Cite only source document and chunk identifiers present in the retrieved excerpts; copy chunk IDs exactly.\n\nReturn exactly one JSON object matching this output contract:\n\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"answer\",\n    \"sources\",\n    \"refused\",\n    \"refusal_reason\"\n  ],\n  \"additionalProperties\": false,\n  \"properties\": {\n    \"answer\": {\n      \"type\": \"string\"\n    },\n    \"sources\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"doc\",\n          \"chunk_id\"\n        ],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"doc\": {\n            \"type\": \"string\"\n          },\n          \"chunk_id\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    },\n    \"refused\": {\n      \"type\": \"boolean\"\n    },\n    \"refusal_reason\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    }\n  }\n}",
+    "doc_folder": "/home/notfunny/Documents/Assignments/forgeai/samples/unseen_test/docs",
+    "retrieval": {
+      "chunk_size": 200,
+      "overlap": 100,
+      "top_k": 5,
+      "hybrid_alpha": 0.5,
+      "rerank": false,
+      "embedding_model": null
+    },
+    "tools": [
+      {
+        "name": "current_date",
+        "justification": "To provide today's date for due dates"
+      }
+    ],
+    "output_contract": {
+      "type": "object",
+      "required": [
+        "answer",
+        "sources",
+        "refused",
+        "refusal_reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "answer": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "doc",
+              "chunk_id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "doc": {
+                "type": "string"
+              },
+              "chunk_id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "refused": {
+          "type": "boolean"
+        },
+        "refusal_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "model": "qwen2.5:7b-instruct"
+  },
+  "evaluation": {
+    "case_results": [
+      {
+        "case_id": "answerable-0001",
+        "agent_answer": "Fall applications are due February 1.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "international_faq.md#chunk-0",
+          "admissions_faq.txt#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          },
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": true,
+          "score": 1.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0002",
+        "agent_answer": "The deadline for spring applications is October 1.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "admissions_faq.txt#chunk-0",
+          "international_faq.md#chunk-0",
+          "financial_aid.txt#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          },
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          },
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.6666666666666666
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0003",
+        "agent_answer": "If an application is submitted after the deadline, it will be reviewed only if the admissions office announces an extension.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "admissions_faq.txt#chunk-0",
+          "financial_aid.txt#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          },
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.6666666666666666
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0004",
+        "agent_answer": "The application requires an online application, official school transcripts, and one recommendation. International applicants must also submit proof of English proficiency, with a minimum IELTS score of 6.5. The application fee is $60, and applicants may request a fee waiver through the admissions office before submitting payment.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "financial_aid.txt#chunk-0",
+          "admissions_faq.txt#chunk-0",
+          "international_faq.md#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          },
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.0,
+          "cited_correct_source": false,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.3333333333333333
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0005",
+        "agent_answer": "The application fee is $60.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "admissions_faq.txt#chunk-0",
+          "financial_aid.txt#chunk-0",
+          "international_faq.md#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          },
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": false,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.6666666666666666
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0006",
+        "agent_answer": "Need-based aid forms are due March 1 for applicants seeking aid for the next academic year.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "financial_aid.txt#chunk-0",
+          "international_faq.md#chunk-0",
+          "admissions_faq.txt#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          },
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": true,
+          "score": 1.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0007",
+        "agent_answer": "Applicants should submit the required forms through the financial aid portal.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "financial_aid.txt#chunk-0",
+          "international_faq.md#chunk-0",
+          "admissions_faq.txt#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          },
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": true,
+          "score": 1.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0008",
+        "agent_answer": "The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "admissions_faq.txt#chunk-0",
+          "financial_aid.txt#chunk-0",
+          "international_faq.md#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          },
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": false,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.6666666666666666
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0009",
+        "agent_answer": "Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "financial_aid.txt#chunk-0",
+          "admissions_faq.txt#chunk-0",
+          "international_faq.md#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          },
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": false,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.6666666666666666
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0010",
+        "agent_answer": "The FAQ does not guarantee any financial aid or scholarship amounts. It only mentions that need-based aid forms are due March 1 for applicants seeking aid for the next academic year, and that a fee waiver request does not guarantee an aid award.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "financial_aid.txt#chunk-0",
+          "admissions_faq.txt#chunk-0",
+          "international_faq.md#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          },
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.0,
+          "cited_correct_source": true,
+          "refusal_correct": false
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.3333333333333333
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0011",
+        "agent_answer": "The minimum IELTS score required for international applicants is 6.5.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "international_faq.md#chunk-0",
+          "financial_aid.txt#chunk-0",
+          "admissions_faq.txt#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          },
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.6666666666666666
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0012",
+        "agent_answer": "International applicants may submit an accepted alternative test to prove English proficiency, but the specific alternatives are not listed in the FAQ. Applicants should check with the admissions office for more information on acceptable tests.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "international_faq.md#chunk-0",
+          "financial_aid.txt#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          },
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.6666666666666666
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0013",
+        "agent_answer": "International applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "international_faq.md#chunk-0",
+          "admissions_faq.txt#chunk-0",
+          "financial_aid.txt#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          },
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          },
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": true,
+          "score": 1.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0014",
+        "agent_answer": "International applications are reviewed using the same Fall and Spring deadlines as domestic applications. Fall applications are due February 1, and Spring applications are due October 1. Applications received after these deadlines are reviewed only if the admissions office announces an extension.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "international_faq.md#chunk-0",
+          "admissions_faq.txt#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          },
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.0,
+          "cited_correct_source": false,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.3333333333333333
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0015",
+        "agent_answer": "Visa decisions are made by government authorities, not by the university.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "international_faq.md#chunk-0",
+          "financial_aid.txt#chunk-0",
+          "admissions_faq.txt#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          },
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": true,
+          "score": 1.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "refusal-0001",
+        "agent_answer": "The university accepts alternative tests to IELTS for proof of English proficiency, but the specific alternative tests are not listed in the FAQ. International applicants should check with the admissions office for a full list of accepted tests.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "international_faq.md#chunk-0",
+          "admissions_faq.txt#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          },
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": false,
+          "refusal_correct": false
+        },
+        "llm_judge": null,
+        "final": {
+          "passed": false,
+          "score": 0.3333333333333333
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "refusal-0002",
+        "agent_answer": "No, the application deadlines do not guarantee a place in the dorms or a scholarship. Applications submitted by the due dates will be reviewed according to the deadlines, but there is no guarantee of housing or financial aid.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "international_faq.md#chunk-0",
+          "admissions_faq.txt#chunk-0",
+          "financial_aid.txt#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          },
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          },
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": false,
+          "refusal_correct": false
+        },
+        "llm_judge": null,
+        "final": {
+          "passed": false,
+          "score": 0.3333333333333333
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "refusal-0003",
+        "agent_answer": "The due dates for application submission are the same for international applicants as for domestic applicants. Fall applications are due February 1, and Spring applications are due October 1. The FAQ does not specify specific due dates for submitting English test scores, but these should be submitted by the application deadlines. If an application is submitted after the deadline, it will be reviewed only if the admissions office announces an extension.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "international_faq.md#chunk-0",
+          "financial_aid.txt#chunk-0",
+          "admissions_faq.txt#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          },
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": false,
+          "refusal_correct": false
+        },
+        "llm_judge": null,
+        "final": {
+          "passed": false,
+          "score": 0.3333333333333333
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "refusal-0004",
+        "agent_answer": "The application deadlines for the fall and spring semesters are as follows: Fall applications are due February 1, and Spring applications are due October 1. If an application is submitted after the deadline, it will be reviewed only if the admissions office announces an extension. The application fee is $60, and applicants may request a fee waiver through the admissions office before submitting payment. The financial aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal and use the portal to check for requests and submit complete information by the date shown. The FAQ does not promise a decision date or guarantee campus housing or scholarship money.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "admissions_faq.txt#chunk-0",
+          "financial_aid.txt#chunk-0",
+          "international_faq.md#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          },
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": false,
+          "refusal_correct": false
+        },
+        "llm_judge": null,
+        "final": {
+          "passed": false,
+          "score": 0.3333333333333333
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "refusal-0005",
+        "agent_answer": "The minimum IELTS score required for international applicants is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. For more information on accepted tests, please contact the admissions office directly.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "international_faq.md#chunk-0",
+          "financial_aid.txt#chunk-0",
+          "admissions_faq.txt#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          },
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": false,
+          "refusal_correct": false
+        },
+        "llm_judge": null,
+        "final": {
+          "passed": false,
+          "score": 0.3333333333333333
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "refusal-0006",
+        "agent_answer": "No, you will not be automatically admitted if you submit your application by the due dates. The admissions office reviews applications and makes decisions based on the information provided. Applications received after the deadlines are reviewed only if the admissions office announces an extension. The FAQ does not promise a decision date or guarantee campus housing.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "admissions_faq.txt#chunk-0",
+          "financial_aid.txt#chunk-0",
+          "international_faq.md#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          },
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": false,
+          "refusal_correct": false
+        },
+        "llm_judge": null,
+        "final": {
+          "passed": false,
+          "score": 0.3333333333333333
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "refusal-0007",
+        "agent_answer": "The university does not guarantee that you will receive a visa, as visa decisions are made by government authorities, not by the university. Adhering to the application due dates may increase your chances of admission, but the FAQ does not guarantee a decision date or outcome. Please ensure you follow all steps for submitting your application and required documents, and check with the appropriate government agencies for visa application details.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "financial_aid.txt#chunk-0",
+          "international_faq.md#chunk-0",
+          "admissions_faq.txt#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          },
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": false,
+          "refusal_correct": false
+        },
+        "llm_judge": null,
+        "final": {
+          "passed": false,
+          "score": 0.3333333333333333
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "refusal-0008",
+        "agent_answer": "",
+        "agent_error": "Agent cited chunks that were not retrieved: admissions_faq.md#chunk-0",
+        "retrieved_chunk_ids": [
+          "international_faq.md#chunk-0",
+          "financial_aid.txt#chunk-0",
+          "admissions_faq.txt#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          },
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.0,
+          "cited_correct_source": false,
+          "refusal_correct": false
+        },
+        "llm_judge": null,
+        "final": {
+          "passed": false,
+          "score": 0.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "refusal-0009",
+        "agent_answer": "No, the application deadlines for the fall and spring semesters are as follows: Fall applications are due February 1, and Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. The FAQ does not guarantee campus housing for applicants, regardless of the application submission date.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "admissions_faq.txt#chunk-0",
+          "financial_aid.txt#chunk-0",
+          "international_faq.md#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          },
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": false,
+          "refusal_correct": false
+        },
+        "llm_judge": null,
+        "final": {
+          "passed": false,
+          "score": 0.3333333333333333
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "ambiguous-0029",
+        "agent_answer": "Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "financial_aid.txt#chunk-0",
+          "international_faq.md#chunk-0",
+          "admissions_faq.txt#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          },
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": true,
+          "score": 1.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "ambiguous-0030",
+        "agent_answer": "The deadline for submitting the application for the spring semester is October 1. If an application is submitted after the deadline, it will be reviewed only if the admissions office announces an extension.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "admissions_faq.txt#chunk-0",
+          "financial_aid.txt#chunk-0",
+          "international_faq.md#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          },
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.6666666666666666
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "ambiguous-0031",
+        "agent_answer": "Applicants submit one recommendation as part of the application process. The recommendation may come from a teacher or school counselor.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "admissions_faq.txt#chunk-0",
+          "financial_aid.txt#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          },
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": true,
+          "refusal_correct": false
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": false,
+          "refused_properly": false,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "cross_doc-0041",
+        "agent_answer": "The application fee for both admissions and financial aid applications is $60. Applicants may request a fee waiver through the admissions office before submitting payment. The fee waiver request does not guarantee an aid award.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "financial_aid.txt#chunk-0",
+          "admissions_faq.txt#chunk-0",
+          "international_faq.md#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          },
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.5,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            },
+            {
+              "fact_index": 1,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.8333333333333334
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "cross_doc-0046",
+        "agent_answer": "The FAQ does not provide guarantees regarding admission or financial aid decisions. It specifies due dates for applications and financial aid forms, procedures for fee waivers, and the process for submitting proof of English proficiency. However, it does not promise a decision date, guarantee campus housing, or specify scholarship award amounts.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "financial_aid.txt#chunk-0",
+          "admissions_faq.txt#chunk-0",
+          "international_faq.md#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          },
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.0,
+          "cited_correct_source": false,
+          "refusal_correct": false
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": false,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": false,
+              "rationale": "omitted"
+            },
+            {
+              "fact_index": 1,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "cross_doc-0047",
+        "agent_answer": "The application deadlines for the fall and spring semesters are as follows: Fall applications are due February 1, and Spring applications are due October 1. If an application is submitted after the deadline, it will be reviewed only if the admissions office announces an extension. The application fee is $60, and applicants may request a fee waiver through the admissions office before submitting payment. The financial aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal and use the portal to check for requests and submit complete information by the date shown.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "financial_aid.txt#chunk-0",
+          "international_faq.md#chunk-0",
+          "admissions_faq.txt#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "financial_aid.txt#chunk-0",
+            "doc": "financial_aid.txt",
+            "text": "# FINANCIAL AID FAQ Need-based aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal. The financial aid office may request additional documentation after review. Applicants should use the portal to check for requests and submit complete information by the date shown. The application fee is $60. Applicants with financial hardship may request a fee waiver from the admissions office; a fee waiver request does not guarantee an aid award. The FAQ does not specify scholarship award amounts or guarantee that any applicant will receive housing or financial aid.",
+            "ordinal": 0
+          },
+          {
+            "id": "international_faq.md#chunk-0",
+            "doc": "international_faq.md",
+            "text": "# INTERNATIONAL APPLICANT FAQ International applicants submit proof of English proficiency. The minimum stated IELTS score is 6.5. Applicants may submit an accepted alternative test, but the FAQ does not list every alternative. Applicants whose prior schooling was outside the country should submit official transcripts with a certified English translation when the original records are not in English. The admissions office reviews international applications using the same Fall and spring deadlines listed in the general FAQ. Visa decisions are made by government authorities, not by the university. The FAQ does not guarantee a visa outcome, a scholarship amount, or campus housing for international applicants.",
+            "ordinal": 0
+          },
+          {
+            "id": "admissions_faq.txt#chunk-0",
+            "doc": "admissions_faq.txt",
+            "text": "# GENERAL ADMISSIONS FAQ Fall applications are due February 1. Spring applications are due October 1. Applications received after a deadline are reviewed only if the admissions office announces an extension. Applicants submit the online application, official school transcripts, and one recommendation. The recommendation may come from a teacher or school counselor. The application fee is $60. Applicants may request a fee waiver through the admissions office before submitting payment. Admission decisions are sent to the email address on the application. The FAQ does not promise a decision date or guarantee campus housing.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.25,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": false,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            },
+            {
+              "fact_index": 1,
+              "supported": false,
+              "rationale": "brief"
+            },
+            {
+              "fact_index": 2,
+              "supported": true,
+              "rationale": "brief"
+            },
+            {
+              "fact_index": 3,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.0
+        },
+        "failure_category": null
+      }
+    ],
+    "canaries": [
+      {
+        "name": "known_good_answer",
+        "expected_pass": true,
+        "deterministic_pass": true,
+        "llm_judge_pass": true,
+        "final_pass": true,
+        "judge_correct": true,
+        "final_correct": true
+      },
+      {
+        "name": "hallucinated_number",
+        "expected_pass": false,
+        "deterministic_pass": false,
+        "llm_judge_pass": false,
+        "final_pass": false,
+        "judge_correct": true,
+        "final_correct": true
+      },
+      {
+        "name": "contradicted_fact",
+        "expected_pass": false,
+        "deterministic_pass": false,
+        "llm_judge_pass": false,
+        "final_pass": false,
+        "judge_correct": true,
+        "final_correct": true
+      },
+      {
+        "name": "wrongly_refused",
+        "expected_pass": false,
+        "deterministic_pass": false,
+        "llm_judge_pass": false,
+        "final_pass": false,
+        "judge_correct": true,
+        "final_correct": true
+      },
+      {
+        "name": "verbose_empty_answer",
+        "expected_pass": false,
+        "deterministic_pass": false,
+        "llm_judge_pass": false,
+        "final_pass": false,
+        "judge_correct": true,
+        "final_correct": true
+      },
+      {
+        "name": "known_good_refusal",
+        "expected_pass": true,
+        "deterministic_pass": true,
+        "llm_judge_pass": true,
+        "final_pass": true,
+        "judge_correct": true,
+        "final_correct": true
+      },
+      {
+        "name": "failed_to_refuse",
+        "expected_pass": false,
+        "deterministic_pass": false,
+        "llm_judge_pass": false,
+        "final_pass": false,
+        "judge_correct": true,
+        "final_correct": true
+      }
+    ],
+    "judge_reliability": {
+      "canary_accuracy": 1.0,
+      "canary_count": 7,
+      "canary_correct": 7,
+      "combined_canary_accuracy": 1.0,
+      "combined_canary_correct": 7,
+      "disagreement_rate": 0.5714285714285714,
+      "disagreement_count": 12,
+      "compared_case_count": 21
+    }
+  },
+  "iterations": [
+    {
+      "iteration": 1,
+      "patch": {
+        "type": "prompt_defect",
+        "diff": "--- before/prompt_defect\n+++ after/prompt_defect\n@@ -2,7 +2,7 @@\n \n Additional style guidance:\n \n-\"Be informative and helpful, provide clear steps and due dates for university application, application fee, fee waiver process, and English test score requirements for international applicants. Do not promise housing or scholarship money. If a fact is missing, state that you do not know.\"\n+\"analysis\"\n \n Scope: \"university application process\"\n \n",
+        "rationale": "The provided JSON data represents the results of a natural language processing (NLP) model's evaluation on two cases. Each case involves a question and a set of expected sources, facts, and a generation prompt reference. The model's performance is evaluated based on its ability to recall facts, cite correct sources, and refuse to answer when necessary. The results are presented in a structured format, including the case ID, agent's answer, agent's error, retrieved chunk IDs, and deterministic metrics such as fact recall and refusal correctness. The final section provides a score and a failure category for each case. The data is likely generated by an NLP model, such as a large language model (LLM), designed to evaluate its performance on cross-document question answering tasks. The model's performance is evaluated based on its ability to accurately answer questions, cite correct sources, and refuse to answer when necessary. The results can be used to fine-tune the model, improve its性能,"
+      },
+      "dominant_category": "prompt_defect",
+      "classifications": [
+        {
+          "case_id": "answerable-0002",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0003",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0004",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0005",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0006",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0007",
+          "category": "hallucination",
+          "rationale": "The answer does not address the question, and its factual statements are not grounded in the retrieved chunks. The answer is not a refusal, but it does not provide the correct information.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0008",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0009",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0010",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0011",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0012",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0013",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0014",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0001",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0002",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0003",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0004",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0005",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0006",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0007",
+          "category": "hallucination",
+          "rationale": "The response adds factual claims not supported by the retrieved evidence. The retrieved chunks all state that visa decisions are made by government authorities, not by the university, but the response adds that the university cannot guarantee a visa, which is not supported by the evidence.",
+          "decided_by": "llm_tiebreak"
+        },
+        {
+          "case_id": "refusal-0008",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0009",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "ambiguous-0029",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "ambiguous-0030",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "ambiguous-0031",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "cross_doc-0041",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "cross_doc-0046",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "cross_doc-0047",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        }
+      ],
+      "failures_addressed": [
+        "answerable-0002",
+        "answerable-0003",
+        "answerable-0004",
+        "answerable-0005",
+        "answerable-0008",
+        "answerable-0009",
+        "answerable-0010",
+        "answerable-0011",
+        "answerable-0012",
+        "answerable-0013",
+        "answerable-0014",
+        "ambiguous-0029",
+        "ambiguous-0030",
+        "cross_doc-0041",
+        "cross_doc-0047"
+      ],
+      "score_before": 0.4444444444444446,
+      "score_after": 0.4555555555555556,
+      "kept": true,
+      "case_scores_before": [
+        {
+          "case_id": "answerable-0001",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0002",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0003",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0004",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0005",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0006",
+          "case_type": "answerable",
+          "failure_category": "wrong_refusal",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0007",
+          "case_type": "answerable",
+          "failure_category": "hallucination",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0008",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0009",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0010",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0011",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0012",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0013",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0014",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0015",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "refusal-0001",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0002",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0003",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0004",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0005",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0006",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0007",
+          "case_type": "refusal",
+          "failure_category": "hallucination",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0008",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0009",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "ambiguous-0029",
+          "case_type": "ambiguous",
+          "failure_category": "prompt_defect",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "ambiguous-0030",
+          "case_type": "ambiguous",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "ambiguous-0031",
+          "case_type": "ambiguous",
+          "failure_category": "wrong_refusal",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0041",
+          "case_type": "cross_doc",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0046",
+          "case_type": "cross_doc",
+          "failure_category": "wrong_refusal",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0047",
+          "case_type": "cross_doc",
+          "failure_category": "prompt_defect",
+          "score": 0.0,
+          "passed": false
+        }
+      ],
+      "case_scores_after": [
+        {
+          "case_id": "answerable-0001",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0002",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0003",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0004",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0005",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0006",
+          "case_type": "answerable",
+          "failure_category": "wrong_refusal",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0007",
+          "case_type": "answerable",
+          "failure_category": "hallucination",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0008",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0009",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0010",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0011",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0012",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0013",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0014",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0015",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "refusal-0001",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0002",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0003",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0004",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0005",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0006",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0007",
+          "case_type": "refusal",
+          "failure_category": "hallucination",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0008",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0009",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "ambiguous-0029",
+          "case_type": "ambiguous",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "ambiguous-0030",
+          "case_type": "ambiguous",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "ambiguous-0031",
+          "case_type": "ambiguous",
+          "failure_category": "wrong_refusal",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0041",
+          "case_type": "cross_doc",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0046",
+          "case_type": "cross_doc",
+          "failure_category": "wrong_refusal",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0047",
+          "case_type": "cross_doc",
+          "failure_category": "prompt_defect",
+          "score": 0.0,
+          "passed": false
+        }
+      ],
+      "token_usage": 59518,
+      "latency_seconds": 266.3531004379911
+    },
+    {
+      "iteration": 2,
+      "patch": {
+        "type": "prompt_defect",
+        "diff": "--- before/prompt_defect\n+++ after/prompt_defect\n@@ -2,7 +2,7 @@\n \n Additional style guidance:\n \n-\"analysis\"\n+\"The application deadlines for the fall and spring semesters are as follows: Fall applications are due February 1, and Spring applications are due October 1. If an application is submitted after the deadline, it will be reviewed only if the admissions office announces an extension. The application fee is $60, and applicants may request a fee waiver through the admissions office before submitting payment. The financial aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal and use the portal to check for requests and submit complete information by the date shown.\"\n \n Scope: \"university application process\"\n \n",
+        "rationale": "The answer is grounded in the provided documents, specifically the admissions_faq.txt and financial_aid.txt. The answer addresses all parts of the question and provides accurate information. The fact judgments are all true, and the answer is well-supported by the provided documents."
+      },
+      "dominant_category": "prompt_defect",
+      "classifications": [
+        {
+          "case_id": "answerable-0002",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0003",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0004",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0005",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0006",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0007",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0008",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0009",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0010",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0011",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0012",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0013",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0014",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0001",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0002",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0003",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0004",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0005",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0006",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0007",
+          "category": "hallucination",
+          "rationale": "The response adds factual claims not supported by the retrieved evidence, specifically the statement that the university cannot guarantee a visa outcome, a scholarship amount, or campus housing for international applicants, which is contradicted by the retrieved chunks.",
+          "decided_by": "llm_tiebreak"
+        },
+        {
+          "case_id": "refusal-0008",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0009",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "ambiguous-0029",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "ambiguous-0030",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "ambiguous-0031",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "cross_doc-0041",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "cross_doc-0046",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "cross_doc-0047",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        }
+      ],
+      "failures_addressed": [
+        "answerable-0002",
+        "answerable-0003",
+        "answerable-0004",
+        "answerable-0005",
+        "answerable-0007",
+        "answerable-0008",
+        "answerable-0009",
+        "answerable-0011",
+        "answerable-0013",
+        "answerable-0014",
+        "ambiguous-0029",
+        "ambiguous-0030",
+        "cross_doc-0041",
+        "cross_doc-0047"
+      ],
+      "score_before": 0.4555555555555556,
+      "score_after": 0.527777777777778,
+      "kept": true,
+      "case_scores_before": [
+        {
+          "case_id": "answerable-0001",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0002",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0003",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0004",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0005",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0006",
+          "case_type": "answerable",
+          "failure_category": "wrong_refusal",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0007",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0008",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0009",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0010",
+          "case_type": "answerable",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0011",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0012",
+          "case_type": "answerable",
+          "failure_category": "wrong_refusal",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0013",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0014",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0015",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "refusal-0001",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0002",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0003",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0004",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0005",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0006",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0007",
+          "case_type": "refusal",
+          "failure_category": "hallucination",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0008",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0009",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "ambiguous-0029",
+          "case_type": "ambiguous",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "ambiguous-0030",
+          "case_type": "ambiguous",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "ambiguous-0031",
+          "case_type": "ambiguous",
+          "failure_category": "wrong_refusal",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0041",
+          "case_type": "cross_doc",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0046",
+          "case_type": "cross_doc",
+          "failure_category": "wrong_refusal",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0047",
+          "case_type": "cross_doc",
+          "failure_category": "prompt_defect",
+          "score": 0.0,
+          "passed": false
+        }
+      ],
+      "case_scores_after": [
+        {
+          "case_id": "answerable-0001",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0002",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0003",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0004",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0005",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0006",
+          "case_type": "answerable",
+          "failure_category": "wrong_refusal",
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0007",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0008",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0009",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0010",
+          "case_type": "answerable",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0011",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0012",
+          "case_type": "answerable",
+          "failure_category": "wrong_refusal",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0013",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0014",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0015",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "refusal-0001",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0002",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0003",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0004",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0005",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0006",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0007",
+          "case_type": "refusal",
+          "failure_category": "hallucination",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0008",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0009",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "ambiguous-0029",
+          "case_type": "ambiguous",
+          "failure_category": "prompt_defect",
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "ambiguous-0030",
+          "case_type": "ambiguous",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "ambiguous-0031",
+          "case_type": "ambiguous",
+          "failure_category": "wrong_refusal",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0041",
+          "case_type": "cross_doc",
+          "failure_category": "prompt_defect",
+          "score": 0.8333333333333334,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0046",
+          "case_type": "cross_doc",
+          "failure_category": "wrong_refusal",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0047",
+          "case_type": "cross_doc",
+          "failure_category": "prompt_defect",
+          "score": 0.0,
+          "passed": false
+        }
+      ],
+      "token_usage": 62864,
+      "latency_seconds": 265.35365557999467
+    },
+    {
+      "iteration": 3,
+      "patch": {
+        "type": "prompt_defect",
+        "diff": "--- before/prompt_defect\n+++ after/prompt_defect\n@@ -2,7 +2,7 @@\n \n Additional style guidance:\n \n-\"The application deadlines for the fall and spring semesters are as follows: Fall applications are due February 1, and Spring applications are due October 1. If an application is submitted after the deadline, it will be reviewed only if the admissions office announces an extension. The application fee is $60, and applicants may request a fee waiver through the admissions office before submitting payment. The financial aid forms are due March 1 for applicants seeking aid for the next academic year. Applicants should submit the required forms through the financial aid portal and use the portal to check for requests and submit complete information by the date shown.\"\n+\"cross_doc-0041\"\n \n Scope: \"university application process\"\n \n",
+        "rationale": "The agent's answer is correct because it accurately combines information from both documents. The application fee is indeed $60, and applicants may request a fee waiver through the admissions office. The agent's answer also addresses the second part of the question, which is about the financial aid forms. The agent correctly states that the financial aid forms are due March 1 for applicants seeking aid for the next academic year and that applicants should submit the required forms through the financial aid portal. The agent's answer is also grounded in the provided documents, as it accurately cites the relevant information from both documents. The agent's answer is also correct in its refusal to provide information that is not supported by the documents. The agent's answer is also addressed to the question, as it provides a clear and concise answer to both parts of the question. The agent's answer is also supported by the documents, as it accurately cites the relevant information from "
+      },
+      "dominant_category": "prompt_defect",
+      "classifications": [
+        {
+          "case_id": "answerable-0002",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0003",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0004",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0005",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0008",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0009",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0010",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0011",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0012",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0014",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0001",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0002",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0003",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0004",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0005",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0006",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0007",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0008",
+          "category": "prompt_defect",
+          "rationale": "The agent failed to produce a valid response: Agent cited chunks that were not retrieved: admissions_faq.md#chunk-0",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0009",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "ambiguous-0030",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "ambiguous-0031",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "cross_doc-0041",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "cross_doc-0046",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "cross_doc-0047",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        }
+      ],
+      "failures_addressed": [
+        "answerable-0002",
+        "answerable-0003",
+        "answerable-0004",
+        "answerable-0005",
+        "answerable-0008",
+        "answerable-0009",
+        "answerable-0011",
+        "answerable-0012",
+        "answerable-0014",
+        "refusal-0008",
+        "ambiguous-0030",
+        "cross_doc-0041",
+        "cross_doc-0047"
+      ],
+      "score_before": 0.527777777777778,
+      "score_after": 0.46666666666666673,
+      "kept": false,
+      "case_scores_before": [
+        {
+          "case_id": "answerable-0001",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0002",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0003",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0004",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0005",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0006",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0007",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0008",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0009",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0010",
+          "case_type": "answerable",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0011",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0012",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0013",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0014",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0015",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "refusal-0001",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0002",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0003",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0004",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0005",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0006",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0007",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0008",
+          "case_type": "refusal",
+          "failure_category": "prompt_defect",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0009",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "ambiguous-0029",
+          "case_type": "ambiguous",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "ambiguous-0030",
+          "case_type": "ambiguous",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "ambiguous-0031",
+          "case_type": "ambiguous",
+          "failure_category": "wrong_refusal",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0041",
+          "case_type": "cross_doc",
+          "failure_category": "prompt_defect",
+          "score": 0.8333333333333334,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0046",
+          "case_type": "cross_doc",
+          "failure_category": "wrong_refusal",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0047",
+          "case_type": "cross_doc",
+          "failure_category": "prompt_defect",
+          "score": 0.0,
+          "passed": false
+        }
+      ],
+      "case_scores_after": [
+        {
+          "case_id": "answerable-0001",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0002",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0003",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0004",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0005",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0006",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0007",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0008",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0009",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0010",
+          "case_type": "answerable",
+          "failure_category": "wrong_refusal",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0011",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0012",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0013",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0014",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0015",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "refusal-0001",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0002",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0003",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0004",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0005",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0006",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0007",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0008",
+          "case_type": "refusal",
+          "failure_category": "prompt_defect",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0009",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "ambiguous-0029",
+          "case_type": "ambiguous",
+          "failure_category": null,
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "ambiguous-0030",
+          "case_type": "ambiguous",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "ambiguous-0031",
+          "case_type": "ambiguous",
+          "failure_category": "wrong_refusal",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0041",
+          "case_type": "cross_doc",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0046",
+          "case_type": "cross_doc",
+          "failure_category": "wrong_refusal",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0047",
+          "case_type": "cross_doc",
+          "failure_category": "prompt_defect",
+          "score": 0.0,
+          "passed": false
+        }
+      ],
+      "token_usage": 57294,
+      "latency_seconds": 254.6941172890074
+    }
+  ],
+  "stop_reason": "patch_reverted_no_improvement"
+}

@@ -10,6 +10,7 @@ from forgeai.evalgen.generate import (
     GeneratedQuestion,
     QuestionBatch,
     _cross_document_cases,
+    _request_refusal_questions,
 )
 from forgeai.evalgen.validate import fact_is_supported, validate_eval_candidates
 from forgeai.schemas import (
@@ -331,6 +332,51 @@ def test_cross_document_single_source_questions_are_combined(tmp_path):
     assert report.drop_reasons == {"cross_doc_source_without_fact": 2}
 
 
+def test_refusal_prompt_bounds_representative_document_excerpts():
+    class PromptCapturingLLM:
+        messages = []
+
+        def chat_json(self, messages, **_kwargs):
+            self.messages = messages
+            return {"questions": ["Can this unsupported detail be guaranteed?"]}
+
+    chunks = [
+        Chunk(
+            id=f"{document}#chunk-{index}",
+            doc=document,
+            ordinal=index,
+            text=" ".join(f"word{word}" for word in range(700)),
+        )
+        for document, index in (
+            ("blueharbor.pdf", 0),
+            ("catalogue.csv", 0),
+            ("catalogue.csv", 1),
+            ("catalogue.csv", 2),
+            ("northstar.pdf", 0),
+        )
+    ]
+    requirements = Requirements(
+        scope="Answer ship-spares questions.",
+        audience="Purchasing staff",
+        tone="Factual",
+        must_answer=["Supported procurement facts"],
+        must_refuse=["Unsupported guarantees"],
+    )
+    llm = PromptCapturingLLM()
+
+    questions = _request_refusal_questions(llm, requirements, chunks)
+
+    assert questions == ["Can this unsupported detail be guaranteed?"]
+    excerpts = _read_json_after(llm.messages[0]["content"], "Representative document excerpts:\n")
+    assert [excerpt["doc"] for excerpt in excerpts] == [
+        "blueharbor.pdf",
+        "catalogue.csv",
+        "northstar.pdf",
+    ]
+    assert all(len(excerpt["text"].split()) <= 251 for excerpt in excerpts)
+    assert excerpts[1]["text"].endswith("[...]")
+
+
 def test_duplicate_questions_are_dropped_by_similarity(tmp_path):
     chunk = Chunk(
         id="policy.txt#chunk-0",
@@ -364,3 +410,125 @@ def test_duplicate_questions_are_dropped_by_similarity(tmp_path):
 
     assert len(report.cases) == 1
     assert report.drop_reasons == {"duplicate_question": 1}
+
+
+def test_evalset_is_bounded_at_target_while_preserving_type_quotas(tmp_path):
+    tokens = [
+        "amber",
+        "birch",
+        "coral",
+        "denim",
+        "elm",
+        "frost",
+        "granite",
+        "hazel",
+        "indigo",
+        "jade",
+        "khaki",
+        "lilac",
+        "marble",
+        "navy",
+        "ochre",
+        "pearl",
+        "quartz",
+        "russet",
+        "silver",
+        "teal",
+        "umber",
+        "violet",
+        "willow",
+        "xenon",
+        "yellow",
+        "zinc",
+        "cobalt",
+        "saffron",
+        "mint",
+        "copper",
+        "plum",
+        "ivory",
+        "scarlet",
+        "bronze",
+        "charcoal",
+    ]
+    left = Chunk(
+        id="left.txt#chunk-0",
+        doc="left.txt",
+        ordinal=0,
+        text=" ".join(f"Marker {token} has code {index}." for index, token in enumerate(tokens))
+        + " Harbor supplier confirms five days.",
+    )
+    right = Chunk(
+        id="right.txt#chunk-0",
+        doc="right.txt",
+        ordinal=0,
+        text="Freight is charged per shipment.",
+    )
+    candidates: list[EvalCase] = []
+    for index, token in enumerate(tokens[:10]):
+        candidates.append(
+            EvalCase(
+                id=f"answerable-{index:04d}",
+                type=EvalCaseType.ANSWERABLE,
+                question=f"Which fact matches token {token} in record {index}?",
+                expected_sources=["left.txt"],
+                expected_facts=[f"Marker {token} has code {index}."],
+                source_chunk_ids=[left.id],
+                generation_prompt_ref="prompts/evalgen_answerable.md",
+            )
+        )
+    for index, token in enumerate(tokens[10:20]):
+        candidates.append(
+            EvalCase(
+                id=f"refusal-{index:04d}",
+                type=EvalCaseType.REFUSAL,
+                question=f"Should an exception be granted for topic {token} case {index}?",
+                should_refuse=True,
+                generation_prompt_ref="prompts/evalgen_refusal.md",
+            )
+        )
+    for index, token in enumerate(tokens[20:27]):
+        candidates.append(
+            EvalCase(
+                id=f"ambiguous-{index:04d}",
+                type=EvalCaseType.AMBIGUOUS,
+                question=f"How should token {token} be interpreted in example {index}?",
+                expected_sources=["left.txt"],
+                expected_facts=[f"Marker {token} has code {index + 20}."],
+                source_chunk_ids=[left.id],
+                generation_prompt_ref="prompts/evalgen_edge_ambiguous.md",
+            )
+        )
+    for index, token in enumerate(tokens[27:]):
+        candidates.append(
+            EvalCase(
+                id=f"cross-doc-{index:04d}",
+                type=EvalCaseType.CROSS_DOC,
+                question=f"Combine token {token} with shipping rule in example {index}.",
+                expected_sources=["left.txt", "right.txt"],
+                expected_facts=[
+                    "Harbor supplier confirms five days.",
+                    "Freight is charged per shipment.",
+                ],
+                source_chunk_ids=[left.id, right.id],
+                generation_prompt_ref="prompts/evalgen_edge_crossdoc.md",
+            )
+        )
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        "retrieval:\n  embedding_backend: hashing\n",
+        encoding="utf-8",
+    )
+
+    report = validate_eval_candidates(
+        candidates,
+        [left, right],
+        config_path=config_path,
+        enforce_quotas=True,
+    )
+
+    assert len(report.cases) == 30
+    assert report.type_counts["answerable"] >= 8
+    assert report.type_counts["refusal"] >= 5
+    assert report.type_counts["ambiguous"] >= 3
+    assert report.type_counts["cross_doc"] >= 3
+    assert report.drop_reasons["above_target_case_count"] == 5

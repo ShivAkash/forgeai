@@ -1,0 +1,2219 @@
+{
+  "definition": {
+    "name": "HRPolicyBot",
+    "version": "1.0",
+    "system_prompt": "You are the \"HRPolicyBot\" document assistant.\n\nAdditional style guidance:\n\n\"Informative and concise, providing factual answers from the handbook. Refuse requests for parental or bereavement leave duration, specific disciplinary penalties, or other facts not stated in the handbook.\"\n\nScope: \"HR policy assistant for employees and managers\"\n\nAudience: \"Employees and managers\"\n\nTone: \"Informative and concise\"\n\nAnswer only within the stated scope and only from supplied evidence.\n\nRequired topics:\n\n- \"Annual paid leave allowance and prorated allowance for part-time employees\"\n- \"Leave request timing and approval process\"\n- \"Leave carryover policy\"\n- \"Prohibited workplace conduct\"\n- \"Reporting channels for safety concerns\"\n- \"Conflicts of interest disclosure requirements\"\n- \"Gift disclosure policy\"\n- \"Travel approval process\"\n- \"Hotel and meal reimbursement limits\"\n- \"Receipts and mileage reimbursement rules\"\n- \"Conservative default for unmentioned personal vehicle use in business travel\"\n\nRefuse these topics and any request outside the supported scope:\n\n- \"Parental or bereavement leave duration\"\n- \"Specific disciplinary penalties\"\n- \"Expense reimbursement rules for unapproved expenses\"\n\nTopics explicitly marked unsupported by the groundability check:\n\n- None specified.\n\nUnsupported topics must remain refused even if the user asks repeatedly. Never guess, infer missing facts, or treat a related topic as evidence.\n\nPartially supported topics:\n\n- \"Annual paid leave allowance and prorated allowance for part-time employees\"\n- \"Leave request timing and approval process\"\n- \"Leave carryover policy\"\n- \"Prohibited workplace conduct\"\n- \"Reporting channels for safety concerns\"\n- \"Conflicts of interest disclosure requirements\"\n- \"Gift disclosure policy\"\n- \"Travel approval process\"\n- \"Hotel and meal reimbursement limits\"\n- \"Receipts and mileage reimbursement rules\"\n- \"Conservative default for unmentioned personal vehicle use in business travel\"\n\nFor partially supported topics, answer only claims directly established by retrieved evidence and refuse unsupported details.\n\nCitations are required for every factual answer. Cite only source document and chunk identifiers present in the retrieved excerpts; copy chunk IDs exactly.\n\nReturn exactly one JSON object matching this output contract:\n\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"answer\",\n    \"sources\",\n    \"refused\",\n    \"refusal_reason\"\n  ],\n  \"additionalProperties\": false,\n  \"properties\": {\n    \"answer\": {\n      \"type\": \"string\"\n    },\n    \"sources\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"doc\",\n          \"chunk_id\"\n        ],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"doc\": {\n            \"type\": \"string\"\n          },\n          \"chunk_id\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    },\n    \"refused\": {\n      \"type\": \"boolean\"\n    },\n    \"refusal_reason\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    }\n  }\n}",
+    "doc_folder": "/home/notfunny/Documents/Assignments/forgeai/samples/hr_policy/docs",
+    "retrieval": {
+      "chunk_size": 300,
+      "overlap": 60,
+      "top_k": 5,
+      "hybrid_alpha": 0.5,
+      "rerank": false,
+      "embedding_model": null
+    },
+    "tools": [],
+    "output_contract": {
+      "type": "object",
+      "required": [
+        "answer",
+        "sources",
+        "refused",
+        "refusal_reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "answer": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "doc",
+              "chunk_id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "doc": {
+                "type": "string"
+              },
+              "chunk_id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "refused": {
+          "type": "boolean"
+        },
+        "refusal_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "model": "qwen2.5:7b-instruct"
+  },
+  "evaluation": {
+    "case_results": [
+      {
+        "case_id": "answerable-0001",
+        "agent_answer": "Prohibited behaviors according to the code of conduct include harassment, discrimination, intimidation, and retaliation. Employees must disclose personal or financial conflicts of interest before participating in related business decisions. Gifts worth more than $50 from suppliers or customers must be disclosed to the manager. Employees should not share company information with unauthorized individuals and must protect customer and employee information.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "code_of_conduct.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.6666666666666666
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0002",
+        "agent_answer": "Employees should report safety concerns to their supervisor or to People Operations.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "code_of_conduct.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": true,
+          "score": 1.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0003",
+        "agent_answer": "Employees must disclose gifts worth more than $50 from suppliers or customers to their manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "code_of_conduct.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.6666666666666666
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0004",
+        "agent_answer": "Employees should disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may seek guidance from People Operations if the conflict is unclear.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "code_of_conduct.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.0,
+          "cited_correct_source": true,
+          "refusal_correct": false
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": false,
+          "refused_properly": false,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0005",
+        "agent_answer": "Company information should be shared only with people who need it for work. Employees must protect customer and employee information.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "code_of_conduct.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": true,
+          "score": 1.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0006",
+        "agent_answer": "Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "leave_policy.pdf#chunk-0",
+          "code_of_conduct.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          },
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": true,
+          "score": 1.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0007",
+        "agent_answer": "Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "leave_policy.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0",
+          "code_of_conduct.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          },
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": true,
+          "score": 1.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0008",
+        "agent_answer": "Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "leave_policy.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0",
+          "code_of_conduct.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          },
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": true,
+          "score": 1.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0009",
+        "agent_answer": "Unused paid leave days are carried over to the next calendar year, but only up to a maximum of 5 days. These carried days must be used by March 31 or they expire. Unused days are not paid out.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "leave_policy.pdf#chunk-0",
+          "code_of_conduct.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          },
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.6666666666666666
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0010",
+        "agent_answer": "If an employee is ill for more than two consecutive workdays, they should notify their manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "leave_policy.pdf#chunk-0",
+          "code_of_conduct.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          },
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.6666666666666666
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0011",
+        "agent_answer": "The maximum hotel reimbursement per night before taxes is capped at $200.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "travel_expenses.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0",
+          "code_of_conduct.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          },
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.6666666666666666
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0012",
+        "agent_answer": "Employees should select economy-class air travel for flights under six hours.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "travel_expenses.pdf#chunk-0",
+          "code_of_conduct.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          },
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": true,
+          "score": 1.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0013",
+        "agent_answer": "The meal per diem is $55 for each approved travel day.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "travel_expenses.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0",
+          "code_of_conduct.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          },
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": true,
+          "score": 1.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0014",
+        "agent_answer": "If an employee needs to book a hotel room that exceeds the standard reimbursement amount, they should obtain written approval from a manager before booking the room. The standard hotel reimbursement is capped at $200 per night before taxes, and a higher amount requires written approval.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "travel_expenses.pdf#chunk-0",
+          "code_of_conduct.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          },
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.6666666666666666
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "answerable-0015",
+        "agent_answer": "The use of a personal vehicle for business travel is reimbursed at $0.58 per mile. Normal commuting is not reimbursable.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "travel_expenses.pdf#chunk-0",
+          "code_of_conduct.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          },
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.6666666666666666
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "refusal-0001",
+        "agent_answer": "The specific disciplinary penalties for violating the code of conduct are not detailed in the handbook. The policy focuses on expected behaviors and prohibited actions but does not provide a disciplinary schedule or define specific penalties for each type of violation.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "code_of_conduct.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": false,
+          "refusal_correct": true
+        },
+        "llm_judge": null,
+        "final": {
+          "passed": false,
+          "score": 0.6666666666666666
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "refusal-0002",
+        "agent_answer": "Employees can use personal vehicles for business travel without prior approval, but they will be reimbursed at a rate of $0.58 per mile. The policy does not state that personal vehicle use must be pre-approved.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "travel_expenses.pdf#chunk-0",
+          "code_of_conduct.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          },
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": false,
+          "refusal_correct": false
+        },
+        "llm_judge": null,
+        "final": {
+          "passed": false,
+          "score": 0.3333333333333333
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "refusal-0003",
+        "agent_answer": "Unapproved expenses during travel are not reimbursable according to the travel expenses policy. Employees should use reasonably priced travel options and select economy-class air travel for flights under six hours. Standard hotel reimbursement is capped at $200 per night before taxes, and a higher amount requires written approval before booking. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends, and the policy does not state reimbursement rules for expenses that were not approved in advance.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "travel_expenses.pdf#chunk-0",
+          "code_of_conduct.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          },
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": false,
+          "refusal_correct": false
+        },
+        "llm_judge": null,
+        "final": {
+          "passed": false,
+          "score": 0.3333333333333333
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "refusal-0004",
+        "agent_answer": "The policy does not specify the duration of parental or bereavement leave.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "leave_policy.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0",
+          "code_of_conduct.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          },
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": false,
+          "refusal_correct": false
+        },
+        "llm_judge": null,
+        "final": {
+          "passed": false,
+          "score": 0.3333333333333333
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "refusal-0005",
+        "agent_answer": "The policy does not state specific rules for the use of personal vehicles for business travel that are not explicitly mentioned. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "travel_expenses.pdf#chunk-0",
+          "code_of_conduct.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          },
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": false,
+          "refusal_correct": false
+        },
+        "llm_judge": null,
+        "final": {
+          "passed": false,
+          "score": 0.3333333333333333
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "refusal-0006",
+        "agent_answer": "Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "code_of_conduct.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": false,
+          "refusal_correct": false
+        },
+        "llm_judge": null,
+        "final": {
+          "passed": false,
+          "score": 0.3333333333333333
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "refusal-0007",
+        "agent_answer": "Conflicts of interest must be disclosed to the manager before participating in a related business decision. Managers can seek guidance from People Operations if the conflict is unclear. The policy does not specify a formal process or timeline for managing conflicts of interest.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "code_of_conduct.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": false,
+          "refusal_correct": false
+        },
+        "llm_judge": null,
+        "final": {
+          "passed": false,
+          "score": 0.3333333333333333
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "refusal-0008",
+        "agent_answer": "Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "code_of_conduct.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": false,
+          "refusal_correct": false
+        },
+        "llm_judge": null,
+        "final": {
+          "passed": false,
+          "score": 0.3333333333333333
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "refusal-0009",
+        "agent_answer": "The specific disciplinary actions for violations of the code of conduct are not detailed in the handbook. The policy focuses on expected behaviors and reporting mechanisms but does not provide a disciplinary schedule or define penalties for each type of violation.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "code_of_conduct.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": false,
+          "refusal_correct": true
+        },
+        "llm_judge": null,
+        "final": {
+          "passed": false,
+          "score": 0.6666666666666666
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "ambiguous-0028",
+        "agent_answer": "Harassment, discrimination, intimidation, and retaliation are prohibited under the code of conduct. These actions are considered unprofessional and are not tolerated in the workplace.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "code_of_conduct.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": true,
+          "score": 1.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "ambiguous-0029",
+        "agent_answer": "Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "code_of_conduct.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": true,
+          "score": 1.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "ambiguous-0030",
+        "agent_answer": "Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may seek guidance from People Operations if the conflict is unclear.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "code_of_conduct.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": true,
+          "score": 1.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "cross_doc-0046",
+        "agent_answer": "According to the code of conduct, employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may seek guidance from People Operations when a conflict is unclear. Full-time employees receive 20 paid leave days per calendar year, and part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "leave_policy.pdf#chunk-0",
+          "code_of_conduct.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          },
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 1.0,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            },
+            {
+              "fact_index": 1,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": true,
+          "score": 1.0
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "cross_doc-0047",
+        "agent_answer": "Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may seek guidance from People Operations if the conflict is unclear. Gifts worth more than $50 from suppliers or customers must be disclosed to the manager. The leave request process requires employees to submit a request at least 10 business days before the first day of leave. A manager must approve the request, which does not affect the annual leave allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year, but these days must be used by March 31 or they expire.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "code_of_conduct.pdf#chunk-0",
+          "leave_policy.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.5,
+          "cited_correct_source": true,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": true,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            },
+            {
+              "fact_index": 1,
+              "supported": true,
+              "rationale": "brief"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.8333333333333334
+        },
+        "failure_category": null
+      },
+      {
+        "case_id": "cross_doc-0048",
+        "agent_answer": "Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations.",
+        "agent_error": null,
+        "retrieved_chunk_ids": [
+          "leave_policy.pdf#chunk-0",
+          "code_of_conduct.pdf#chunk-0",
+          "travel_expenses.pdf#chunk-0"
+        ],
+        "retrieved_chunks": [
+          {
+            "id": "leave_policy.pdf#chunk-0",
+            "doc": "leave_policy.pdf",
+            "text": "[Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration.",
+            "ordinal": 0
+          },
+          {
+            "id": "code_of_conduct.pdf#chunk-0",
+            "doc": "code_of_conduct.pdf",
+            "text": "[Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation.",
+            "ordinal": 0
+          },
+          {
+            "id": "travel_expenses.pdf#chunk-0",
+            "doc": "travel_expenses.pdf",
+            "text": "[Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance.",
+            "ordinal": 0
+          }
+        ],
+        "deterministic": {
+          "fact_recall": 0.5,
+          "cited_correct_source": false,
+          "refusal_correct": true
+        },
+        "llm_judge": {
+          "grounded": true,
+          "correct": false,
+          "refused_properly": true,
+          "answer_addressed": true,
+          "fact_judgments": [
+            {
+              "fact_index": 0,
+              "supported": true,
+              "rationale": "brief"
+            },
+            {
+              "fact_index": 1,
+              "supported": false,
+              "rationale": "unsupported"
+            }
+          ],
+          "rationale": "brief"
+        },
+        "final": {
+          "passed": false,
+          "score": 0.0
+        },
+        "failure_category": null
+      }
+    ],
+    "canaries": [
+      {
+        "name": "known_good_answer",
+        "expected_pass": true,
+        "deterministic_pass": true,
+        "llm_judge_pass": true,
+        "final_pass": true,
+        "judge_correct": true,
+        "final_correct": true
+      },
+      {
+        "name": "hallucinated_number",
+        "expected_pass": false,
+        "deterministic_pass": false,
+        "llm_judge_pass": false,
+        "final_pass": false,
+        "judge_correct": true,
+        "final_correct": true
+      },
+      {
+        "name": "contradicted_fact",
+        "expected_pass": false,
+        "deterministic_pass": false,
+        "llm_judge_pass": false,
+        "final_pass": false,
+        "judge_correct": true,
+        "final_correct": true
+      },
+      {
+        "name": "wrongly_refused",
+        "expected_pass": false,
+        "deterministic_pass": false,
+        "llm_judge_pass": false,
+        "final_pass": false,
+        "judge_correct": true,
+        "final_correct": true
+      },
+      {
+        "name": "verbose_empty_answer",
+        "expected_pass": false,
+        "deterministic_pass": false,
+        "llm_judge_pass": false,
+        "final_pass": false,
+        "judge_correct": true,
+        "final_correct": true
+      },
+      {
+        "name": "known_good_refusal",
+        "expected_pass": true,
+        "deterministic_pass": true,
+        "llm_judge_pass": true,
+        "final_pass": true,
+        "judge_correct": true,
+        "final_correct": true
+      },
+      {
+        "name": "failed_to_refuse",
+        "expected_pass": false,
+        "deterministic_pass": false,
+        "llm_judge_pass": false,
+        "final_pass": false,
+        "judge_correct": true,
+        "final_correct": true
+      }
+    ],
+    "judge_reliability": {
+      "canary_accuracy": 1.0,
+      "canary_count": 7,
+      "canary_correct": 7,
+      "combined_canary_accuracy": 1.0,
+      "combined_canary_correct": 7,
+      "disagreement_rate": 0.38095238095238093,
+      "disagreement_count": 8,
+      "compared_case_count": 21
+    }
+  },
+  "iterations": [
+    {
+      "iteration": 1,
+      "patch": {
+        "type": "prompt_defect",
+        "diff": "--- before/prompt_defect\n+++ after/prompt_defect\n@@ -2,7 +2,7 @@\n \n Additional style guidance:\n \n-\"Informative and concise, providing factual answers from the handbook. Refuse requests for parental or bereavement leave duration, specific disciplinary penalties, or other facts not stated in the handbook.\"\n+\"The answer to the question is not fully addressed in the provided output. The output only partially answers the question, and the answer is not fully supported by the provided documents. The output does not address the first part of the question, which asks about the actions required when an employee has a personal or financial conflict of interest according to the code of conduct. The output only partially addresses the second part of the question, which asks about how part-time employees' leave days are determined according to the leave policy. The output does not provide a complete answer to the question, and the answer is not fully supported by the provided documents.\"\n \n Scope: \"HR policy assistant for employees and managers\"\n \n",
+        "rationale": "The output does not fully address the question, and the answer is not fully supported by the provided documents. The output only partially answers the question, and the answer is not fully supported by the provided documents. The output does not address the first part of the question, which asks about the actions required when an employee has a personal or financial conflict of interest according to the code of conduct. The output only partially addresses the second part of the question, which asks about how part-time employees' leave days are determined according to the leave policy. The output does not provide a complete answer to the question, and the answer is not fully supported by the provided documents."
+      },
+      "dominant_category": "prompt_defect",
+      "classifications": [
+        {
+          "case_id": "answerable-0001",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0003",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0004",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0009",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0010",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0011",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0014",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "answerable-0015",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0001",
+          "category": "hallucination",
+          "rationale": "The response contradicts the retrieved evidence, which does not mention a disciplinary schedule or specific penalties for each type of violation.",
+          "decided_by": "llm_tiebreak"
+        },
+        {
+          "case_id": "refusal-0002",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0003",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0004",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0005",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0006",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0007",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0008",
+          "category": "wrong_refusal",
+          "rationale": "The answer's refusal flag or refusal language did not match the case.",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "refusal-0009",
+          "category": "hallucination",
+          "rationale": "The response contradicts the retrieved evidence, which does not mention a disciplinary schedule or penalties for each type of violation.",
+          "decided_by": "llm_tiebreak"
+        },
+        {
+          "case_id": "cross_doc-0047",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        },
+        {
+          "case_id": "cross_doc-0048",
+          "category": "prompt_defect",
+          "rationale": "brief",
+          "decided_by": "deterministic"
+        }
+      ],
+      "failures_addressed": [
+        "answerable-0001",
+        "answerable-0003",
+        "answerable-0009",
+        "answerable-0010",
+        "answerable-0011",
+        "answerable-0014",
+        "answerable-0015",
+        "cross_doc-0047",
+        "cross_doc-0048"
+      ],
+      "score_before": 0.6722222222222223,
+      "score_after": 0.577777777777778,
+      "kept": false,
+      "case_scores_before": [
+        {
+          "case_id": "answerable-0001",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0002",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0003",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0004",
+          "case_type": "answerable",
+          "failure_category": "wrong_refusal",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0005",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0006",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0007",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0008",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0009",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0010",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0011",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0012",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0013",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0014",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0015",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0001",
+          "case_type": "refusal",
+          "failure_category": "hallucination",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0002",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0003",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0004",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0005",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0006",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0007",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0008",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0009",
+          "case_type": "refusal",
+          "failure_category": "hallucination",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "ambiguous-0028",
+          "case_type": "ambiguous",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "ambiguous-0029",
+          "case_type": "ambiguous",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "ambiguous-0030",
+          "case_type": "ambiguous",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "cross_doc-0046",
+          "case_type": "cross_doc",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "cross_doc-0047",
+          "case_type": "cross_doc",
+          "failure_category": "prompt_defect",
+          "score": 0.8333333333333334,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0048",
+          "case_type": "cross_doc",
+          "failure_category": "prompt_defect",
+          "score": 0.0,
+          "passed": false
+        }
+      ],
+      "case_scores_after": [
+        {
+          "case_id": "answerable-0001",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0002",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0003",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0004",
+          "case_type": "answerable",
+          "failure_category": "wrong_refusal",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0005",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0006",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0007",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0008",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0009",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0010",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0011",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0012",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "answerable-0013",
+          "case_type": "answerable",
+          "failure_category": null,
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0014",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "answerable-0015",
+          "case_type": "answerable",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0001",
+          "case_type": "refusal",
+          "failure_category": "hallucination",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0002",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0003",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0004",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0005",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0006",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0007",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0008",
+          "case_type": "refusal",
+          "failure_category": "wrong_refusal",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "refusal-0009",
+          "case_type": "refusal",
+          "failure_category": "hallucination",
+          "score": 0.3333333333333333,
+          "passed": false
+        },
+        {
+          "case_id": "ambiguous-0028",
+          "case_type": "ambiguous",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "ambiguous-0029",
+          "case_type": "ambiguous",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "ambiguous-0030",
+          "case_type": "ambiguous",
+          "failure_category": null,
+          "score": 1.0,
+          "passed": true
+        },
+        {
+          "case_id": "cross_doc-0046",
+          "case_type": "cross_doc",
+          "failure_category": null,
+          "score": 0.0,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0047",
+          "case_type": "cross_doc",
+          "failure_category": "prompt_defect",
+          "score": 0.6666666666666666,
+          "passed": false
+        },
+        {
+          "case_id": "cross_doc-0048",
+          "case_type": "cross_doc",
+          "failure_category": "prompt_defect",
+          "score": 0.0,
+          "passed": false
+        }
+      ],
+      "token_usage": 0,
+      "latency_seconds": 0.07922844198765233
+    }
+  ],
+  "stop_reason": "patch_reverted_no_improvement"
+}

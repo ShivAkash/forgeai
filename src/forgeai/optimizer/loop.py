@@ -10,7 +10,7 @@ from pathlib import Path
 
 from forgeai.llm import LLMClient
 from forgeai.optimizer.classify import classify_failure
-from forgeai.optimizer.patches import create_patch
+from forgeai.optimizer.patches import PatchUnavailableError, create_patch
 from forgeai.schemas import (
     AgentDefinition,
     EvalCase,
@@ -100,12 +100,21 @@ def optimize_agent(
             diagnosis.case_id: diagnosis.category for diagnosis in diagnoses
         }
 
-        candidate_definition, patch = create_patch(
-            current_definition,
-            dominant_category,
-            addressed,
-            llm,
-        )
+        try:
+            candidate_definition, patch = create_patch(
+                current_definition,
+                dominant_category,
+                addressed,
+                llm,
+            )
+        except PatchUnavailableError as exc:
+            stop_reason = "no_patch_available"
+            logger.info(
+                "Optimizer stopped iteration=%d reason=%s",
+                iteration,
+                exc,
+            )
+            break
         candidate_evaluation = evaluator(candidate_definition)
         candidate_score = _mean_score(candidate_evaluation)
         improved = candidate_score > current_score

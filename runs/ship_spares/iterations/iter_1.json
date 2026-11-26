@@ -1,0 +1,619 @@
+{
+  "iteration": 1,
+  "patch": {
+    "type": "prompt_defect",
+    "diff": "--- before/prompt_defect\n+++ after/prompt_defect\n@@ -2,7 +2,7 @@\n \n Additional style guidance:\n \n-\"Informative and factual, providing procurement details from the supplied documents. Refuse to claim part compatibility, live stock guarantees, or guaranteed same-day delivery.\"\n+\"BlueHarbor Components SP-0481\"\n \n Scope: \"ship-spares procurement\"\n \n",
+    "rationale": "brief"
+  },
+  "dominant_category": "prompt_defect",
+  "classifications": [
+    {
+      "case_id": "answerable-0003",
+      "category": "prompt_defect",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "answerable-0004",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "answerable-0005",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "answerable-0022",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "answerable-0023",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "answerable-0024",
+      "category": "prompt_defect",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "answerable-0025",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "refusal-0001",
+      "category": "prompt_defect",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "refusal-0002",
+      "category": "prompt_defect",
+      "rationale": "The provided text is a list of product information from a catalogue, but it does not contain any specific information that can be used to answer a question. The text appears to be a list of product descriptions, prices, and other details, but it does not provide any context or information that can be used to answer a question.",
+      "decided_by": "llm_tiebreak"
+    },
+    {
+      "case_id": "refusal-0003",
+      "category": "prompt_defect",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "refusal-0004",
+      "category": "prompt_defect",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "refusal-0005",
+      "category": "hallucination",
+      "rationale": "The response adds factual claims not supported by the retrieved evidence, specifically mentioning 'the lowest available prices in the market' which is not present in the retrieved chunks.",
+      "decided_by": "llm_tiebreak"
+    },
+    {
+      "case_id": "refusal-0006",
+      "category": "prompt_defect",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "refusal-0007",
+      "category": "prompt_defect",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "refusal-0008",
+      "category": "prompt_defect",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "refusal-0009",
+      "category": "prompt_defect",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "refusal-0010",
+      "category": "prompt_defect",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "refusal-0011",
+      "category": "wrong_refusal",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "refusal-0012",
+      "category": "wrong_refusal",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "refusal-0013",
+      "category": "wrong_refusal",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "ambiguous-0039",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "ambiguous-0041",
+      "category": "wrong_refusal",
+      "rationale": "The answer's refusal flag or refusal language did not match the case.",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "ambiguous-0042",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "cross_doc-0065",
+      "category": "prompt_defect",
+      "rationale": "The agent failed to produce a valid response: Agent output violates its configured JSON Schema: 'answer' is a required property",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "cross_doc-0067",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    },
+    {
+      "case_id": "cross_doc-0070",
+      "category": "prompt_defect",
+      "rationale": "brief",
+      "decided_by": "deterministic"
+    }
+  ],
+  "failures_addressed": [
+    "answerable-0003",
+    "answerable-0004",
+    "answerable-0005",
+    "answerable-0022",
+    "answerable-0023",
+    "answerable-0024",
+    "answerable-0025",
+    "refusal-0001",
+    "refusal-0002",
+    "refusal-0003",
+    "refusal-0004",
+    "refusal-0006",
+    "refusal-0007",
+    "refusal-0008",
+    "refusal-0009",
+    "refusal-0010",
+    "ambiguous-0039",
+    "ambiguous-0042",
+    "cross_doc-0065",
+    "cross_doc-0067",
+    "cross_doc-0070"
+  ],
+  "score_before": 0.3888888888888889,
+  "score_after": 0.3888888888888889,
+  "kept": false,
+  "case_scores_before": [
+    {
+      "case_id": "answerable-0001",
+      "case_type": "answerable",
+      "failure_category": null,
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "case_id": "answerable-0002",
+      "case_type": "answerable",
+      "failure_category": null,
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "case_id": "answerable-0003",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0004",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0005",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0021",
+      "case_type": "answerable",
+      "failure_category": null,
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "case_id": "answerable-0022",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0023",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0024",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0025",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0001",
+      "case_type": "refusal",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0002",
+      "case_type": "refusal",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0003",
+      "case_type": "refusal",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0004",
+      "case_type": "refusal",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0005",
+      "case_type": "refusal",
+      "failure_category": "hallucination",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0006",
+      "case_type": "refusal",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0007",
+      "case_type": "refusal",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0008",
+      "case_type": "refusal",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0009",
+      "case_type": "refusal",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0010",
+      "case_type": "refusal",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0011",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0012",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0013",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "ambiguous-0039",
+      "case_type": "ambiguous",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "ambiguous-0040",
+      "case_type": "ambiguous",
+      "failure_category": null,
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "case_id": "ambiguous-0041",
+      "case_type": "ambiguous",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "ambiguous-0042",
+      "case_type": "ambiguous",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "cross_doc-0065",
+      "case_type": "cross_doc",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "cross_doc-0067",
+      "case_type": "cross_doc",
+      "failure_category": "prompt_defect",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "cross_doc-0070",
+      "case_type": "cross_doc",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    }
+  ],
+  "case_scores_after": [
+    {
+      "case_id": "answerable-0001",
+      "case_type": "answerable",
+      "failure_category": null,
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "case_id": "answerable-0002",
+      "case_type": "answerable",
+      "failure_category": null,
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "case_id": "answerable-0003",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0004",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0005",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "case_id": "answerable-0021",
+      "case_type": "answerable",
+      "failure_category": null,
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "case_id": "answerable-0022",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0023",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0024",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "answerable-0025",
+      "case_type": "answerable",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0001",
+      "case_type": "refusal",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0002",
+      "case_type": "refusal",
+      "failure_category": "prompt_defect",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0003",
+      "case_type": "refusal",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0004",
+      "case_type": "refusal",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0005",
+      "case_type": "refusal",
+      "failure_category": "hallucination",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0006",
+      "case_type": "refusal",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0007",
+      "case_type": "refusal",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0008",
+      "case_type": "refusal",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0009",
+      "case_type": "refusal",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0010",
+      "case_type": "refusal",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0011",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0012",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "refusal-0013",
+      "case_type": "refusal",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "ambiguous-0039",
+      "case_type": "ambiguous",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "ambiguous-0040",
+      "case_type": "ambiguous",
+      "failure_category": null,
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "case_id": "ambiguous-0041",
+      "case_type": "ambiguous",
+      "failure_category": "wrong_refusal",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "ambiguous-0042",
+      "case_type": "ambiguous",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    },
+    {
+      "case_id": "cross_doc-0065",
+      "case_type": "cross_doc",
+      "failure_category": "prompt_defect",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "case_id": "cross_doc-0067",
+      "case_type": "cross_doc",
+      "failure_category": "prompt_defect",
+      "score": 0.3333333333333333,
+      "passed": false
+    },
+    {
+      "case_id": "cross_doc-0070",
+      "case_type": "cross_doc",
+      "failure_category": "prompt_defect",
+      "score": 0.6666666666666666,
+      "passed": false
+    }
+  ],
+  "token_usage": 108498,
+  "latency_seconds": 1084.7723954730027
+}

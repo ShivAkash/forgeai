@@ -7,9 +7,10 @@ from forgeai.intake.digest import build_doc_digest
 from forgeai.intake.interviewer import (
     AnswerResolution,
     ClarifyingQuestions,
+    build_requirements,
     collect_answers,
     propose_questions,
-    build_requirements,
+    run_intake,
 )
 from forgeai.schemas import AnswersFile, Clarification
 
@@ -28,6 +29,26 @@ class RequirementLLM:
             "must_answer": ["annual leave allowance"],
             "must_refuse": ["unrelated topics"],
             "warnings": ["Any manager can approve leave requests."],
+        }
+
+
+class BrokenBriefLLM:
+    def __init__(self):
+        self.calls = 0
+
+    def chat_json(self, messages, **kwargs):
+        prompt = messages[0]["content"]
+        assert "Need help with university apply." in prompt
+        self.calls += 1
+        if self.calls == 1:
+            return {"questions": ["Who is the audience?"]}
+        return {
+            "scope": "Answer admissions questions using the supplied FAQ.",
+            "audience": "University applicants",
+            "tone": "Clear",
+            "must_answer": ["application deadlines and fee"],
+            "must_refuse": ["unsupported housing promises"],
+            "warnings": [],
         }
 
 
@@ -118,3 +139,23 @@ def test_requirements_are_returned_as_typed_artifact():
     assert requirements.must_answer == ["annual leave allowance"]
     assert requirements.clarifications[0].a == "Employees"
     assert requirements.warnings == []
+
+
+def test_broken_english_brief_completes_intake_with_typed_requirements():
+    digest = build_doc_digest(
+        Path(__file__).parents[1] / "samples" / "fixture_docs",
+        chunk_size=60,
+        overlap=10,
+    )
+    llm = BrokenBriefLLM()
+
+    requirements = run_intake(
+        "Need help with university apply. Tell deadline? fee? No fake.",
+        digest,
+        llm,  # type: ignore[arg-type]
+        auto=True,
+    )
+
+    assert llm.calls == 2
+    assert requirements.must_answer == ["application deadlines and fee"]
+    assert requirements.clarifications[0].q == "Who is the audience?"

@@ -48,6 +48,10 @@ class PatchApplicationError(ValueError):
     """Raised when a safe, bounded patch cannot be created."""
 
 
+class PatchUnavailableError(PatchApplicationError):
+    """Raised when the bounded strategy has no new patch to apply."""
+
+
 class _PromptPatchSuggestion(ForgeModel):
     replacement: str = Field(min_length=1, max_length=2000)
     rationale: str = Field(min_length=1, max_length=1000)
@@ -76,7 +80,7 @@ def create_patch(
     after = _definition_section(updated, category)
     diff = _make_diff(before, after, category.value)
     if not diff:
-        raise PatchApplicationError(
+        raise PatchUnavailableError(
             f"No bounded {category.value} patch is available for this definition."
         )
     return updated, PatchRecord(
@@ -113,7 +117,7 @@ def _patch_retrieval(
         )
         rationale = "Shift hybrid retrieval toward semantic matching by one step."
     else:
-        raise PatchApplicationError(
+        raise PatchUnavailableError(
             "All bounded retrieval tuning steps have been exhausted."
         )
 
@@ -126,7 +130,7 @@ def _patch_retrieval(
 
 def _patch_hallucination(definition: AgentDefinition) -> AgentDefinition:
     if _HALLUCINATION_RULE in definition.system_prompt:
-        raise PatchApplicationError("The hallucination guard is already present.")
+        raise PatchUnavailableError("The hallucination guard is already present.")
     return definition.model_copy(
         update={
             "system_prompt": (
@@ -146,7 +150,7 @@ def _patch_refusal_boundary(definition: AgentDefinition) -> AgentDefinition:
         )
     section = prompt[start:end]
     if _REFUSAL_RULE in section:
-        raise PatchApplicationError("The refusal-boundary patch is already present.")
+        raise PatchUnavailableError("The refusal-boundary patch is already present.")
     updated_prompt = (
         prompt[:end].rstrip()
         + "\n\n"
@@ -239,7 +243,9 @@ def _patch_prompt_defect(
 
     replacement = suggestion.replacement.strip()
     if replacement == persona:
-        raise PatchApplicationError("The proposed prompt-defect patch makes no change.")
+        raise PatchUnavailableError(
+            "The proposed prompt-defect patch makes no change."
+        )
     updated_prompt = (
         definition.system_prompt[:content_start]
         + json.dumps(replacement, ensure_ascii=False)

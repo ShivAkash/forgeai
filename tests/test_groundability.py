@@ -26,6 +26,14 @@ class EvidenceJudge:
         }
 
 
+class NegativeEvidenceJudge:
+    def chat_json(self, _messages, **_kwargs):
+        return {
+            "can_answer": False,
+            "rationale": "The judge did not confirm that the excerpts answer the topic.",
+        }
+
+
 def hashing_config(tmp_path: Path) -> Path:
     config = tmp_path / "config.yaml"
     config.write_text(
@@ -102,3 +110,51 @@ def test_groundability_rejects_empty_document_folder(tmp_path):
             EvidenceJudge(),  # type: ignore[arg-type]
             config_path=hashing_config(tmp_path),
         )
+
+
+def test_low_coverage_with_conflicting_judge_is_partial_not_unsupported(tmp_path):
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "leave.txt").write_text(
+        "Full-time employees receive 20 paid leave days each calendar year.",
+        encoding="utf-8",
+    )
+    (docs / "travel.txt").write_text(
+        "Business travel requires prior manager approval before booking.",
+        encoding="utf-8",
+    )
+    (docs / "conduct.txt").write_text(
+        "Employees must report safety concerns to their supervisor.",
+        encoding="utf-8",
+    )
+    config = hashing_config(tmp_path)
+    config.write_text(
+        "retrieval:\n"
+        "  chunk_size: 100\n"
+        "  overlap: 10\n"
+        "  top_k: 3\n"
+        "  embedding_backend: hashing\n"
+        "  groundability_min_similarity: 0.2\n"
+        "  groundability_supported_coverage: 0.5\n",
+        encoding="utf-8",
+    )
+    requirements = Requirements(
+        scope="Leave policy",
+        audience="Employees",
+        tone="Clear",
+        must_answer=["annual paid leave allowance"],
+    )
+
+    updated, report = assess_groundability(
+        requirements,
+        docs,
+        NegativeEvidenceJudge(),  # type: ignore[arg-type]
+        config_path=config,
+    )
+
+    assessment = report.assessments[0]
+    assert assessment.verdict == GroundabilityVerdict.PARTIAL
+    assert assessment.similarity_coverage < 0.5
+    assert report.unsupported_topics == []
+    assert updated.must_answer == ["annual paid leave allowance"]
+    assert "model judge did not confirm support" in assessment.note

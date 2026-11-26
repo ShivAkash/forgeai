@@ -1,0 +1,37 @@
+{
+  "documents": [
+    {
+      "filename": "code_of_conduct.pdf",
+      "type": "pdf",
+      "page_or_row_count": 1,
+      "headings": [
+        "CODE OF CONDUCT"
+      ],
+      "sampled_chunks": [
+        "code_of_conduct.pdf#chunk-0: [Page 1] CODE OF CONDUCT Employees are expected to treat colleagues, customers, and suppliers with respect. Harassment, discrimination, intimidation, and retaliation are prohibited. The policy applies during work, work travel, and company-sponsored events. Employees should report safety concerns to their supervisor or to People Operations. Reports are reviewed discreetly, and retaliation against a person who raises a concern in good faith is prohibited. The document does not promise a particular investigation timeline. Employees must disclose a personal or financial conflict of interest to their manager before participating in a related business decision. Managers may ask People Operations for guidance when a conflict is unclear. Gifts worth more than $50 from a supplier or customer must be disclosed to the employee's manager. Cash gifts are not permitted. Ordinary refreshments at a business meeting do not require disclosure. Company information should be shared only with people who need it for work. Employees must protect customer and employee information. This policy does not include a disciplinary schedule or define a specific penalty for each type of violation."
+      ]
+    },
+    {
+      "filename": "leave_policy.pdf",
+      "type": "pdf",
+      "page_or_row_count": 1,
+      "headings": [
+        "LEAVE AND TIME OFF POLICY"
+      ],
+      "sampled_chunks": [
+        "leave_policy.pdf#chunk-0: [Page 1] LEAVE AND TIME OFF POLICY Full-time employees receive 20 paid leave days per calendar year. Part-time employees receive a prorated allowance based on their scheduled hours. The annual allowance is tracked by People Operations and is shown in the employee portal. Employees should submit a leave request at least 10 business days before the first day away. A manager must approve the request before the employee begins leave. Approval depends on team coverage and does not change the annual allowance. Employees may carry over up to 5 unused paid leave days into the next calendar year. Carried days must be used by March 31 or they expire. The policy does not state that unused days are paid out. For illness lasting more than two consecutive workdays, the employee should notify the manager and People Operations. The policy does not specify a required medical diagnosis or a separate sick-leave balance. Employees should record approved leave in the employee portal. Questions about balances or corrections should be sent to People Operations. No rule in this document defines parental- leave duration or bereavement-leave duration."
+      ]
+    },
+    {
+      "filename": "travel_expenses.pdf",
+      "type": "pdf",
+      "page_or_row_count": 1,
+      "headings": [
+        "TRAVEL AND EXPENSES POLICY"
+      ],
+      "sampled_chunks": [
+        "travel_expenses.pdf#chunk-0: [Page 1] TRAVEL AND EXPENSES POLICY A manager must provide written approval before an employee books business travel. The request should state the business purpose, destination, and expected dates. Employees should use reasonably priced travel options. Standard hotel reimbursement is capped at $200 per night before taxes. A higher amount requires written approval before booking. Employees should select economy-class air travel for flights under six hours. The meal per diem is $55 for each approved travel day. Employees should not claim both the per diem and separate meal reimbursement for the same day. Client entertainment requires advance manager approval. Itemized receipts for reimbursable expenses are due within 30 days after the trip ends. Expense reports should identify the trip and business purpose. Missing receipts should be explained in the report. Approved use of a personal vehicle is reimbursed at $0.58 per mile. Normal commuting is not reimbursable. The policy does not state reimbursement rules for expenses that were not approved in advance."
+      ]
+    }
+  ]
+}

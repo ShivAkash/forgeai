@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import csv
+import logging
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict
 from pypdf import PdfReader
+
+logger = logging.getLogger(__name__)
 
 
 class LoadedDocument(BaseModel):
@@ -21,6 +24,10 @@ class DocumentLoadError(ValueError):
     """Raised when a document cannot be read or has no extractable text."""
 
 
+class UnextractablePDFError(DocumentLoadError):
+    """Raised when a PDF has no text layer, as with a scanned image-only PDF."""
+
+
 def load_document(path: Path | str) -> LoadedDocument:
     source = Path(path)
     suffix = source.suffix.lower()
@@ -28,6 +35,10 @@ def load_document(path: Path | str) -> LoadedDocument:
         if suffix == ".pdf":
             reader = PdfReader(str(source))
             pages = [page.extract_text() or "" for page in reader.pages]
+            if not any(page.strip() for page in pages):
+                raise UnextractablePDFError(
+                    f"PDF contains no extractable text (possibly scanned): {source}"
+                )
             text = "\n\n".join(f"[Page {i + 1}]\n{page}" for i, page in enumerate(pages))
             result = LoadedDocument(
                 filename=source.name,
@@ -63,7 +74,16 @@ def load_document(path: Path | str) -> LoadedDocument:
         raise DocumentLoadError(f"Could not read document {source}: {exc}") from exc
 
     if not result.content.strip():
+        if suffix == ".pdf":
+            raise UnextractablePDFError(
+                f"PDF contains no extractable text (possibly scanned): {source}"
+            )
         raise DocumentLoadError(f"Document contains no extractable text: {source}")
+    if suffix == ".pdf" and len(result.content.strip()) < 100:
+        logger.warning(
+            "PDF has very little extractable text and may be scanned or incomplete: %s",
+            source,
+        )
     return result
 
 
@@ -78,4 +98,14 @@ def load_folder(folder: Path | str) -> list[LoadedDocument]:
     )
     if not paths:
         raise DocumentLoadError(f"No supported PDF, CSV, TXT, or MD documents in: {directory}")
-    return [load_document(path) for path in paths]
+    documents: list[LoadedDocument] = []
+    for path in paths:
+        try:
+            documents.append(load_document(path))
+        except UnextractablePDFError as exc:
+            logger.warning("Skipping PDF without a usable text layer: %s", exc)
+    if not documents:
+        raise DocumentLoadError(
+            f"No documents with extractable text in: {directory}"
+        )
+    return documents
