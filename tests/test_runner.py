@@ -106,6 +106,13 @@ def test_runner_executes_only_selected_tool(tmp_path):
     answer = runner.answer("Calculate 10 + 2.")
     assert answer.refused is False
     assert answer.answer == "The calculation is 12."
+    assert runner.last_tool_calls == [
+        {
+            "name": "calculator",
+            "arguments": {"expression": "10 + 2"},
+            "result": {"result": 12},
+        }
+    ]
     assert llm.calls == 2
 
 

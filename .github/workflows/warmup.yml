@@ -1,0 +1,17 @@
+name: Space Warm-up Ping
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    if: ${{ vars.SPACE_HEALTH_URL != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Space health endpoint
+        env:
+          SPACE_HEALTH_URL: ${{ vars.SPACE_HEALTH_URL }}
+        run: |
+          curl --fail --silent --show-error --max-time 20 "$SPACE_HEALTH_URL"

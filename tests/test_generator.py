@@ -8,6 +8,7 @@ from forgeai.cli import app
 from forgeai.generator.generate import (
     AgentGenerationError,
     generate_agent,
+    generate_prompt_candidates,
 )
 from forgeai.generator.tool_rules import enforce_tool_rules
 from forgeai.intake.digest import build_doc_digest
@@ -25,9 +26,10 @@ from forgeai.store import load_yaml, save_json
 
 
 class GeneratorLLM:
-    def __init__(self, proposals, retrieval=None):
+    def __init__(self, proposals, retrieval=None, prompt_candidates=None):
         self.proposals = proposals
         self.retrieval = retrieval or {}
+        self.prompt_candidates = prompt_candidates or []
 
     def __enter__(self):
         return self
@@ -45,6 +47,8 @@ class GeneratorLLM:
             }
         if prompt.startswith("Propose only the built-in tools"):
             return {"tools": self.proposals}
+        if prompt.startswith("Propose exactly three distinct"):
+            return {"candidates": self.prompt_candidates}
         raise AssertionError(f"Unexpected generation prompt: {prompt[:80]}")
 
 
@@ -240,6 +244,36 @@ def test_system_prompt_encodes_scope_refusals_unsupported_topics_and_citations(t
         "refused",
         "refusal_reason",
     ]
+
+
+def test_prompt_candidates_change_style_but_keep_fixed_guardrails(tmp_path):
+    brief, digest, requirements = _setup_case(
+        tmp_path,
+        {"policy.txt": "Employees must follow the supplied safety policy."},
+        "Build a safety policy assistant.",
+    )
+    llm = GeneratorLLM(
+        [],
+        prompt_candidates=[
+            {"instructions": "Use brief, direct answers."},
+            {"instructions": "Organize answers as concise steps."},
+            {"instructions": "Use plain language for staff."},
+        ],
+    )
+    definition = generate_agent(brief, requirements, digest, llm)  # type: ignore[arg-type]
+
+    candidates = generate_prompt_candidates(
+        definition,
+        requirements,
+        llm,  # type: ignore[arg-type]
+    )
+
+    assert len(candidates) == 3
+    assert len({candidate.system_prompt for candidate in candidates}) == 3
+    for candidate in candidates:
+        assert "Answer only within the stated scope" in candidate.system_prompt
+        assert "Citations are required" in candidate.system_prompt
+        assert "Return exactly one JSON object" in candidate.system_prompt
 
 
 def test_generator_rejects_retrieval_adjustments_outside_bounds(tmp_path):

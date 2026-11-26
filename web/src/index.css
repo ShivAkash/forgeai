@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #242338;
+  background: #f6f7fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  --ink: #242338;
+  --muted: #89899b;
+  --soft: #a4a4b3;
+  --line: #e9e9f0;
+  --paper: #fff;
+  --wash: #f6f7fb;
+  --violet: #6855d9;
+  --violet-wash: #f0edff;
+  --green: #2b9c73;
+  --green-wash: #e8f7f0;
+  --amber: #c78724;
+  --amber-wash: #fff5e3;
+  --red: #d65b64;
+  --red-wash: #fff0f1;
+  --blue: #477cc4;
+  --blue-wash: #edf4ff;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 360px;
+  min-height: 100vh;
+}
+
+button, input, textarea, select { font: inherit; }
+button { color: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 3px solid #a99df4;
+  outline-offset: 2px;
+}
+
+::selection { color: #2a235c; background: #dcd6ff; }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color: #eeedf5;
+    background: #15151e;
+    --ink: #eeedf5;
+    --muted: #aaa9bb;
+    --soft: #89889b;
+    --line: #2d2c3b;
+    --paper: #1d1c28;
+    --wash: #15151e;
+    --violet: #a99cf8;
+    --violet-wash: #302b4d;
+    --green: #70d6a9;
+    --green-wash: #1d382e;
+    --amber: #f1bf6d;
+    --amber-wash: #3c3020;
+    --red: #f08a91;
+    --red-wash: #43262b;
+    --blue: #8db4ee;
+    --blue-wash: #222f47;
+  }
+}

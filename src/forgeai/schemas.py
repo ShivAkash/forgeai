@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from enum import StrEnum
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
 
@@ -319,7 +320,88 @@ class BudgetUsage(ForgeModel):
     uncached_tokens: int = Field(ge=0)
     token_limit: int | None = Field(default=None, ge=1)
     over_limit: bool
+    elapsed_seconds: float = Field(default=0, ge=0)
+    latency_limit_seconds: float | None = Field(default=None, gt=0)
+    over_latency_limit: bool = False
     optimizer_latency_seconds: float = Field(default=0, ge=0)
+
+
+class HumanCheckpointReport(ForgeModel):
+    original_requirements: Requirements
+    edited_fields: list[str] = Field(default_factory=list)
+    approved_at: datetime
+
+
+class PromptTournamentEvaluation(ForgeModel):
+    mean_score: float = Field(ge=0, le=1)
+    case_count: int = Field(ge=0)
+    passed_count: int = Field(ge=0)
+    judge_reliability: JudgeReliabilityReport
+
+
+class PromptTournamentCandidate(ForgeModel):
+    candidate_id: str
+    system_prompt: str
+    first_order: PromptTournamentEvaluation
+    reverse_order: PromptTournamentEvaluation
+    mean_score: float = Field(ge=0, le=1)
+
+
+class PromptTournamentReport(ForgeModel):
+    candidate_order: list[str] = Field(min_length=3, max_length=3)
+    reverse_order: list[str] = Field(min_length=3, max_length=3)
+    candidates: list[PromptTournamentCandidate] = Field(min_length=3, max_length=3)
+    winner_id: str
+
+
+class RegressionCaseChange(ForgeModel):
+    case_id: str
+    baseline_score: float = Field(ge=0, le=1)
+    current_score: float = Field(ge=0, le=1)
+    score_delta: float = Field(ge=-1, le=1)
+    baseline_passed: bool
+    current_passed: bool
+    regressed: bool
+    improved: bool
+
+
+class RegressionReport(ForgeModel):
+    baseline_mean_score: float = Field(ge=0, le=1)
+    current_mean_score: float = Field(ge=0, le=1)
+    net_score_delta: float = Field(ge=-1, le=1)
+    case_count: int = Field(ge=1)
+    baseline_passed: int = Field(ge=0)
+    current_passed: int = Field(ge=0)
+    case_changes: list[RegressionCaseChange]
+    regressions: list[str] = Field(default_factory=list)
+    improvements: list[str] = Field(default_factory=list)
+    evaluation: EvaluationReport
+
+
+class BaselineAgentScore(ForgeModel):
+    agent_name: str
+    mean_score: float = Field(ge=0, le=1)
+    passed_count: int = Field(ge=0)
+    evaluation: EvaluationReport
+
+
+class BaselineCaseComparison(ForgeModel):
+    case_id: str
+    factory_score: float = Field(ge=0, le=1)
+    human_score: float = Field(ge=0, le=1)
+    factory_passed: bool
+    human_passed: bool
+    winner: Literal["factory", "human", "tie"]
+
+
+class BaselineComparisonReport(ForgeModel):
+    case_count: int = Field(ge=1)
+    factory: BaselineAgentScore
+    human: BaselineAgentScore
+    factory_case_wins: int = Field(ge=0)
+    human_case_wins: int = Field(ge=0)
+    tied_cases: int = Field(ge=0)
+    case_comparisons: list[BaselineCaseComparison]
 
 
 class RunReport(ForgeModel):
@@ -331,6 +413,8 @@ class RunReport(ForgeModel):
     judge_reliability: JudgeReliabilityReport
     budget_usage: BudgetUsage
     known_limitations: list[str] = Field(default_factory=list)
+    human_checkpoint: HumanCheckpointReport | None = None
+    prompt_tournament: PromptTournamentReport | None = None
 
 
 class PipelineManifest(ForgeModel):
@@ -339,4 +423,5 @@ class PipelineManifest(ForgeModel):
 
 class PipelineState(ForgeModel):
     uncached_tokens: int = Field(default=0, ge=0)
+    elapsed_seconds: float = Field(default=0, ge=0)
     completed_stages: list[str] = Field(default_factory=list)

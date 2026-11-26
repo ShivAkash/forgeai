@@ -4,7 +4,106 @@ from __future__ import annotations
 
 import yaml
 
-from forgeai.schemas import IterationScorecard, RunReport, ScoreGroup
+from forgeai.schemas import (
+    BaselineComparisonReport,
+    IterationScorecard,
+    RegressionReport,
+    RunReport,
+    ScoreGroup,
+)
+
+
+def render_baseline_markdown(report: BaselineComparisonReport) -> str:
+    lines = [
+        "# Factory vs. human baseline",
+        "",
+        "| Agent | Mean score | Cases passed |",
+        "|---|---:|---:|",
+        f"| Factory ({_cell(report.factory.agent_name)}) | "
+        f"{report.factory.mean_score:.4f} | "
+        f"{report.factory.passed_count}/{report.case_count} |",
+        f"| Human ({_cell(report.human.agent_name)}) | "
+        f"{report.human.mean_score:.4f} | "
+        f"{report.human.passed_count}/{report.case_count} |",
+        "",
+        f"- Case wins: factory **{report.factory_case_wins}**, "
+        f"human **{report.human_case_wins}**, ties **{report.tied_cases}**.",
+        "",
+        "## Case-by-case comparison",
+        "",
+        "| Case | Factory score | Human score | Factory pass | Human pass | Winner |",
+        "|---|---:|---:|---|---|---|",
+    ]
+    for item in report.case_comparisons:
+        lines.append(
+            f"| {_cell(item.case_id)} | {item.factory_score:.4f} | "
+            f"{item.human_score:.4f} | "
+            f"{'yes' if item.factory_passed else 'no'} | "
+            f"{'yes' if item.human_passed else 'no'} | {item.winner} |"
+        )
+    lines.extend(["", "## Judge defenses", ""])
+    for label, evaluation in (
+        ("Factory", report.factory.evaluation),
+        ("Human", report.human.evaluation),
+    ):
+        reliability = evaluation.judge_reliability
+        lines.append(
+            f"- {label} combined-layer canaries: "
+            f"**{reliability.combined_canary_correct}/"
+            f"{reliability.canary_count}**; deterministic/LLM disagreements: "
+            f"**{reliability.disagreement_count}/"
+            f"{reliability.compared_case_count}**."
+        )
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def render_regression_markdown(report: RegressionReport) -> str:
+    lines = [
+        "# ForgeAI regression report",
+        "",
+        f"- Baseline mean score: **{report.baseline_mean_score:.4f}** "
+        f"({report.baseline_passed}/{report.case_count} passed)",
+        f"- Current mean score: **{report.current_mean_score:.4f}** "
+        f"({report.current_passed}/{report.case_count} passed)",
+        f"- Net score change: **{report.net_score_delta:+.4f}**",
+        f"- Regressions: **{len(report.regressions)}**",
+        f"- Improvements: **{len(report.improvements)}**",
+        "",
+        "## Case-by-case comparison",
+        "",
+        "| Case | Baseline | Current | Change | Result |",
+        "|---|---:|---:|---:|---|",
+    ]
+    for change in report.case_changes:
+        if change.regressed:
+            result = "regressed"
+        elif change.improved:
+            result = "improved"
+        elif change.score_delta < 0:
+            result = "score decreased"
+        elif change.score_delta > 0:
+            result = "score increased"
+        else:
+            result = "unchanged"
+        lines.append(
+            f"| {_cell(change.case_id)} | {change.baseline_score:.4f} | "
+            f"{change.current_score:.4f} | {change.score_delta:+.4f} | {result} |"
+        )
+    reliability = report.evaluation.judge_reliability
+    lines.extend(
+        [
+            "",
+            "## Judge defenses",
+            "",
+            f"- Combined-layer canary accuracy: "
+            f"**{reliability.combined_canary_correct}/"
+            f"{reliability.canary_count}**",
+            f"- Deterministic/LLM disagreement: "
+            f"**{reliability.disagreement_count}/"
+            f"{reliability.compared_case_count}**",
+        ]
+    )
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def render_markdown(report: RunReport) -> str:
@@ -40,6 +139,25 @@ def render_markdown(report: RunReport) -> str:
             lines.append(f"- **{item.verdict.value}** - {item.topic}: {item.note}")
     else:
         lines.append("- No groundability assessments were recorded.")
+    if report.human_checkpoint is not None:
+        checkpoint = report.human_checkpoint
+        lines.extend(
+            [
+                "",
+                "### Human checkpoint",
+                "",
+                f"- Approved at: **{checkpoint.approved_at.isoformat()}**",
+                "- Edited fields: "
+                + (
+                    ", ".join(checkpoint.edited_fields)
+                    if checkpoint.edited_fields
+                    else "none"
+                ),
+                "- Original requirements:",
+                "",
+                _fenced(checkpoint.original_requirements.model_dump_json(indent=2), "json"),
+            ]
+        )
 
     warnings = list(
         dict.fromkeys(
@@ -62,6 +180,45 @@ def render_markdown(report: RunReport) -> str:
             "## Final agent definition",
             "",
             _fenced(definition_yaml, "yaml"),
+        ]
+    )
+    if report.prompt_tournament is not None:
+        tournament = report.prompt_tournament
+        lines.extend(
+            [
+                "",
+                "## Prompt tournament",
+                "",
+                f"- Winner: **{tournament.winner_id}**",
+                f"- First evaluation order: "
+                f"{' -> '.join(tournament.candidate_order)}",
+                f"- Reverse evaluation order: "
+                f"{' -> '.join(tournament.reverse_order)}",
+                "",
+                "| Candidate | First-order score | Reverse-order score | "
+                "Mean score | Canary accuracy (first / reverse) |",
+                "|---|---:|---:|---:|---:|",
+            ]
+        )
+        for candidate in tournament.candidates:
+            lines.append(
+                f"| {candidate.candidate_id} | "
+                f"{candidate.first_order.mean_score:.4f} | "
+                f"{candidate.reverse_order.mean_score:.4f} | "
+                f"{candidate.mean_score:.4f} | "
+                f"{candidate.first_order.judge_reliability.combined_canary_accuracy:.3f} / "
+                f"{candidate.reverse_order.judge_reliability.combined_canary_accuracy:.3f} |"
+            )
+            lines.extend(
+                [
+                    "",
+                    f"### {candidate.candidate_id} system prompt",
+                    "",
+                    _fenced(candidate.system_prompt, "text"),
+                ]
+            )
+    lines.extend(
+        [
             "",
             "## Scorecard",
             "",
@@ -157,6 +314,11 @@ def render_markdown(report: RunReport) -> str:
             f"- Token limit: "
             f"**{report.budget_usage.token_limit if report.budget_usage.token_limit is not None else 'not set'}**",
             f"- Limit exceeded: **{'yes' if report.budget_usage.over_limit else 'no'}**",
+            f"- Run elapsed: **{report.budget_usage.elapsed_seconds:.3f} seconds**",
+            f"- Latency limit: "
+            f"**{report.budget_usage.latency_limit_seconds if report.budget_usage.latency_limit_seconds is not None else 'not set'} seconds**",
+            f"- Latency limit exceeded: "
+            f"**{'yes' if report.budget_usage.over_latency_limit else 'no'}**",
             f"- Optimizer iteration latency: "
             f"**{report.budget_usage.optimizer_latency_seconds:.3f} seconds**",
             "",

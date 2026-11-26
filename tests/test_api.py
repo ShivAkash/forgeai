@@ -1,0 +1,206 @@
+import time
+
+from fastapi.testclient import TestClient
+
+from forgeai.api import main as api
+from forgeai.llm import LLMError
+from forgeai.schemas import GroundabilityReport, Requirements
+
+
+def test_demo_api_supports_replay_and_saved_chat():
+    with TestClient(api.app) as client:
+        favicon = client.get("/favicon.svg")
+        assert favicon.status_code == 200
+        assert favicon.headers["content-type"] == "image/svg+xml"
+
+        demos = client.get("/api/demos")
+        assert demos.status_code == 200
+        assert {item["id"] for item in demos.json()} == {
+            "hr_policy",
+            "ship_spares",
+            "unseen_test",
+        }
+
+        payload = client.get("/api/demos/hr_policy").json()
+        assert payload["mode"] == "replay"
+        assert len(payload["evalset"]["cases"]) == 30
+        question = payload["evalset"]["cases"][0]["question"]
+        replay = client.post(
+            "/api/chat",
+            json={"run_id": "hr_policy", "question": question},
+        )
+
+    assert replay.status_code == 200
+    assert replay.json()["mode"] == "replay"
+    assert replay.json()["tool_calls_captured"] is False
+    assert "answer" in replay.json()["answer"]
+
+
+def test_provider_failure_falls_back_to_replay_and_streams_events(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(api, "_STATE_DIR", tmp_path / "web-state")
+    monkeypatch.setattr(api, "_RUN_LIMIT", 1)
+    monkeypatch.setattr(api, "_replay_only", lambda: False)
+    monkeypatch.setattr(api, "_RUNS", {})
+
+    def fail_with_timeout(*_args, progress_callback=None, **_kwargs):
+        if progress_callback:
+            progress_callback(
+                {
+                    "type": "stage",
+                    "stage": "intake",
+                    "status": "running",
+                    "duration_seconds": 0.0,
+                    "tokens": 0,
+                    "cached": False,
+                }
+            )
+        raise LLMError("LLM request timed out")
+
+    monkeypatch.setattr(api, "run_pipeline", fail_with_timeout)
+    with TestClient(api.app) as client:
+        created = client.post(
+            "/api/runs",
+            data={"brief": "Build a grounded policy assistant."},
+            files=[("documents", ("policy.txt", b"Leave policy fact.", "text/plain"))],
+        )
+        assert created.status_code == 202, created.text
+        run_id = created.json()["id"]
+
+        record = api._RUNS[run_id]
+        deadline = time.monotonic() + 3
+        while not record.done and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert record.done
+
+        result = client.get(f"/api/runs/{run_id}")
+        events = client.get(f"/api/runs/{run_id}/events")
+        resumed_events = client.get(
+            f"/api/runs/{run_id}/events",
+            headers={"Last-Event-ID": "2"},
+        )
+
+    assert result.status_code == 200
+    assert result.json()["mode"] == "replay"
+    assert result.json()["fallback_reason"] == "LLM request timed out"
+    assert '"type": "fallback"' in events.text
+    assert '"type": "complete"' in events.text
+    assert "id: 1\n" not in resumed_events.text
+    assert "id: 3\n" in resumed_events.text
+
+
+def test_replay_only_blocks_live_uploads(monkeypatch):
+    monkeypatch.setenv("REPLAY_ONLY", "true")
+    with TestClient(api.app) as client:
+        response = client.post(
+            "/api/runs",
+            data={"brief": "Build a grounded policy assistant."},
+            files=[("documents", ("policy.txt", b"Leave policy fact.", "text/plain"))],
+        )
+    assert response.status_code == 503
+
+
+def test_upload_enforces_file_type_size_and_document_count():
+    with TestClient(api.app) as client:
+        unsupported = client.post(
+            "/api/runs",
+            data={"brief": "Build a grounded policy assistant."},
+            files=[("documents", ("policy.exe", b"no", "application/octet-stream"))],
+        )
+        oversized = client.post(
+            "/api/runs",
+            data={"brief": "Build a grounded policy assistant."},
+            files=[
+                (
+                    "documents",
+                    ("large.txt", b"x" * (api._MAX_FILE_BYTES + 1), "text/plain"),
+                )
+            ],
+        )
+        too_many = client.post(
+            "/api/runs",
+            data={"brief": "Build a grounded policy assistant."},
+            files=[
+                ("documents", (f"policy-{index}.txt", b"x", "text/plain"))
+                for index in range(api._MAX_DOCS + 1)
+            ],
+        )
+
+    assert unsupported.status_code == 415
+    assert oversized.status_code == 413
+    assert too_many.status_code == 413
+
+
+def test_web_human_checkpoint_pauses_until_requirements_are_approved(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(api, "_STATE_DIR", tmp_path / "web-state")
+    monkeypatch.setattr(api, "_RUN_LIMIT", 1)
+    monkeypatch.setattr(api, "_replay_only", lambda: False)
+    monkeypatch.setattr(api, "_RUNS", {})
+    approvals: list[Requirements] = []
+
+    def wait_for_approval(*_args, requirements_approver, **_kwargs):
+        requirements = Requirements(
+            scope="Policy",
+            audience="Employees",
+            tone="Clear",
+            must_answer=["Leave allowance"],
+        )
+        approved = requirements_approver(
+            requirements,
+            GroundabilityReport(assessments=[]),
+        )
+        approvals.append(approved)
+        raise RuntimeError("Checkpoint test finished.")
+
+    monkeypatch.setattr(api, "run_pipeline", wait_for_approval)
+    with TestClient(api.app) as client:
+        created = client.post(
+            "/api/runs",
+            data={
+                "brief": "Build a grounded policy assistant.",
+                "human_checkpoint": "true",
+                "budget_tokens": "250",
+                "budget_seconds": "30.5",
+            },
+            files=[("documents", ("policy.txt", b"Leave policy fact.", "text/plain"))],
+        )
+        assert created.status_code == 202
+        run_id = created.json()["id"]
+        record = api._RUNS[run_id]
+        assert record.budget_tokens == 250
+        assert record.budget_seconds == 30.5
+
+        deadline = time.monotonic() + 3
+        while record.pending_requirements is None and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert record.pending_requirements is not None
+        candidate = Requirements.model_validate(
+            record.pending_requirements["requirements"]
+        ).model_copy(update={"tone": "Formal"})
+
+        approval = client.post(
+            f"/api/runs/{run_id}/checkpoint",
+            json={"approved": True, "requirements": candidate.model_dump(mode="json")},
+        )
+        deadline = time.monotonic() + 3
+        while not record.done and time.monotonic() < deadline:
+            time.sleep(0.02)
+        events = client.get(f"/api/runs/{run_id}/events")
+
+    assert approval.status_code == 200
+    assert approvals[0].tone == "Formal"
+    assert record.error == "Checkpoint test finished."
+    assert '"type": "requirements_checkpoint"' in events.text
+    assert '"type": "checkpoint_decision"' in events.text
+
+
+def test_daily_quota_is_persisted_and_limited(tmp_path, monkeypatch):
+    monkeypatch.setattr(api, "_STATE_DIR", tmp_path)
+    monkeypatch.setattr(api, "_RUN_LIMIT", 1)
+
+    assert api._consume_quota("hashed-client") == 0
+    assert api._quota_used("hashed-client") == 1
+    assert api._consume_quota("hashed-client") is None

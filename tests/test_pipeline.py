@@ -1,11 +1,15 @@
 import json
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
 from typer.testing import CliRunner
 
+from forgeai import cli as cli_module
 from forgeai import pipeline
 from forgeai.cli import app
+from forgeai.llm import LLMBudgetExceeded
 from forgeai.schemas import (
     AgentDefinition,
     CaseResult,
@@ -23,6 +27,10 @@ from forgeai.schemas import (
     GroundabilityVerdict,
     JudgeReliabilityReport,
     JudgeResult,
+    PromptTournamentCandidate,
+    PromptTournamentEvaluation,
+    PromptTournamentReport,
+    PipelineState,
     Requirements,
     RetrievalConfig,
 )
@@ -47,6 +55,12 @@ class FixtureLLM:
         return self
 
     def __exit__(self, *_args):
+        return None
+
+    def set_run_budget(self, **_kwargs):
+        self.budget_callback = _kwargs.get("on_budget_exceeded")
+
+    def check_run_budget(self):
         return None
 
 
@@ -149,12 +163,40 @@ def _configure_pipeline(monkeypatch, docs: Path) -> None:
     def evaluate_stage(_evalset, runner, _judge):
         return _evaluation(runner.definition.retrieval.top_k >= 6)
 
+    def tournament_stage(definition, *_args, **_kwargs):
+        candidate_ids = ["prompt_1", "prompt_2", "prompt_3"]
+        summary = PromptTournamentEvaluation(
+            mean_score=0.2,
+            case_count=1,
+            passed_count=0,
+            judge_reliability=_evaluation(False).judge_reliability,
+        )
+        report = PromptTournamentReport(
+            candidate_order=candidate_ids,
+            reverse_order=list(reversed(candidate_ids)),
+            candidates=[
+                PromptTournamentCandidate(
+                    candidate_id=candidate_id,
+                    system_prompt=f"{candidate_id} style",
+                    first_order=summary,
+                    reverse_order=summary,
+                    mean_score=0.2,
+                )
+                for candidate_id in candidate_ids
+            ],
+            winner_id="prompt_1",
+        )
+        return report, definition.model_copy(
+            update={"system_prompt": "prompt_1 style"}
+        )
+
     monkeypatch.setattr(pipeline, "LLMClient", FixtureLLM)
     monkeypatch.setattr(pipeline, "build_doc_digest", digest_stage)
     monkeypatch.setattr(pipeline, "run_intake", intake_stage)
     monkeypatch.setattr(pipeline, "assess_groundability", guard_stage)
     monkeypatch.setattr(pipeline, "generate_agent", generate_stage)
     monkeypatch.setattr(pipeline, "generate_evalset", evalgen_stage)
+    monkeypatch.setattr(pipeline, "run_prompt_tournament", tournament_stage)
     monkeypatch.setattr(
         pipeline,
         "AgentRunner",
@@ -187,6 +229,8 @@ def test_run_cli_creates_full_resumable_artifact_folder(tmp_path, monkeypatch):
         "--auto",
         "--budget-tokens",
         "1000",
+        "--budget-seconds",
+        "100",
         "--config",
         str(config),
     ]
@@ -200,6 +244,7 @@ def test_run_cli_creates_full_resumable_artifact_folder(tmp_path, monkeypatch):
         "groundability.json",
         "agent.yaml",
         "evalset.json",
+        "prompt_tournament.json",
         "iterations/iter_1.json",
         "scorecard.json",
         "report.md",
@@ -214,6 +259,9 @@ def test_run_cli_creates_full_resumable_artifact_folder(tmp_path, monkeypatch):
     assert report_data["scorecard"]["initial_score"] == 0.2
     assert report_data["scorecard"]["final_score"] == 0.8
     assert report_data["budget_usage"]["uncached_tokens"] == 12
+    assert report_data["budget_usage"]["latency_limit_seconds"] == 100
+    assert report_data["budget_usage"]["elapsed_seconds"] > 0
+    assert report_data["prompt_tournament"]["winner_id"] == "prompt_1"
     iteration = json.loads(
         (output / "iterations" / "iter_1.json").read_text(encoding="utf-8")
     )
@@ -235,6 +283,223 @@ def test_run_cli_creates_full_resumable_artifact_folder(tmp_path, monkeypatch):
     forced = runner.invoke(app, [*command, "--force"])
     assert forced.exit_code == 0, forced.output
     assert not stale_iteration.exists()
+
+
+def test_pipeline_emits_stage_progress_and_cached_resume_events(tmp_path, monkeypatch):
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "policy.txt").write_text(_FACT, encoding="utf-8")
+    brief = tmp_path / "brief.txt"
+    brief.write_text("Build a policy assistant.", encoding="utf-8")
+    config = tmp_path / "config.yaml"
+    config.write_text("retrieval:\n  embedding_backend: hashing\n", encoding="utf-8")
+    output = tmp_path / "run"
+    _configure_pipeline(monkeypatch, docs)
+    events: list[dict[str, object]] = []
+
+    pipeline.run_pipeline(
+        brief,
+        docs,
+        output,
+        auto=True,
+        config_path=config,
+        progress_callback=events.append,
+    )
+
+    completed = {
+        event["stage"]
+        for event in events
+        if event["type"] == "stage" and event["status"] == "complete"
+    }
+    assert completed == {
+        "intake",
+        "guard",
+        "generate",
+        "evalgen",
+        "prompt_tournament",
+        "judge",
+        "optimize",
+        "report",
+    }
+    assert all(
+        isinstance(event["duration_seconds"], float)
+        and isinstance(event["tokens"], int)
+        for event in events
+        if event["type"] == "stage"
+    )
+
+    cached_events: list[dict[str, object]] = []
+    pipeline.run_pipeline(
+        brief,
+        docs,
+        output,
+        auto=True,
+        config_path=config,
+        progress_callback=cached_events.append,
+    )
+    assert len(cached_events) == 8
+    assert all(event["cached"] is True for event in cached_events)
+
+
+def test_pipeline_persists_usage_when_budget_stops_a_run(tmp_path, monkeypatch):
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "policy.txt").write_text(_FACT, encoding="utf-8")
+    brief = tmp_path / "brief.txt"
+    brief.write_text("Build a policy assistant.", encoding="utf-8")
+    config = tmp_path / "config.yaml"
+    config.write_text("retrieval:\n  embedding_backend: hashing\n", encoding="utf-8")
+    output = tmp_path / "run"
+    _configure_pipeline(monkeypatch, docs)
+
+    def exhaust_budget(_brief, _digest, llm, **_kwargs):
+        llm.total_tokens = 5
+        llm.budget_callback(llm.total_tokens, time.monotonic())
+        raise LLMBudgetExceeded("token", 5, 4)
+
+    monkeypatch.setattr(pipeline, "run_intake", exhaust_budget)
+
+    with pytest.raises(LLMBudgetExceeded, match="token budget exceeded"):
+        pipeline.run_pipeline(
+            brief,
+            docs,
+            output,
+            auto=True,
+            config_path=config,
+            budget_tokens=4,
+        )
+
+    state = json.loads((output / "run_state.json").read_text(encoding="utf-8"))
+    assert state["uncached_tokens"] == 5
+    assert state["elapsed_seconds"] > 0
+
+
+def test_human_checkpoint_precedes_generation_and_records_edits(tmp_path, monkeypatch):
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "policy.txt").write_text(_FACT, encoding="utf-8")
+    brief = tmp_path / "brief.txt"
+    brief.write_text("Build a policy assistant.", encoding="utf-8")
+    config = tmp_path / "config.yaml"
+    config.write_text("retrieval:\n  embedding_backend: hashing\n", encoding="utf-8")
+    output = tmp_path / "run"
+    _configure_pipeline(monkeypatch, docs)
+    original_guard = pipeline.assess_groundability
+    guarded_topics: list[list[str]] = []
+
+    def track_guard(requirements, *args, **kwargs):
+        guarded_topics.append(requirements.must_answer.copy())
+        return original_guard(requirements, *args, **kwargs)
+
+    generated_requirements: list[Requirements] = []
+    original_generate = pipeline.generate_agent
+
+    def track_generation(_brief, requirements, *_args, **_kwargs):
+        generated_requirements.append(requirements)
+        return original_generate(_brief, requirements, *_args, **_kwargs)
+
+    monkeypatch.setattr(pipeline, "assess_groundability", track_guard)
+    monkeypatch.setattr(pipeline, "generate_agent", track_generation)
+
+    report = pipeline.run_pipeline(
+        brief,
+        docs,
+        output,
+        auto=True,
+        config_path=config,
+        human_checkpoint=True,
+        requirements_approver=lambda requirements, _groundability: (
+            requirements.model_copy(
+                update={
+                    "tone": "Formal",
+                    "must_answer": ["Updated leave allowance requirement."],
+                }
+            )
+        ),
+    )
+
+    assert guarded_topics == [[_FACT], ["Updated leave allowance requirement."]]
+    assert generated_requirements[0].tone == "Formal"
+    assert generated_requirements[0].must_answer == ["Updated leave allowance requirement."]
+    assert report.human_checkpoint is not None
+    assert report.human_checkpoint.edited_fields == ["tone", "must_answer"]
+    assert report.requirements.must_answer == ["Updated leave allowance requirement."]
+    assert "Human checkpoint" in (output / "report.md").read_text(encoding="utf-8")
+
+
+def test_edited_checkpoint_invalidates_stale_generated_artifacts(tmp_path):
+    downstream = [
+        "agent.yaml",
+        "evalset.json",
+        "prompt_tournament.json",
+        "optimization.json",
+        "judge_report.json",
+        "scorecard.json",
+        "report.json",
+        "report.md",
+    ]
+    for name in downstream:
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("stale", encoding="utf-8")
+    iterations = tmp_path / "iterations"
+    iterations.mkdir()
+    (iterations / "iter_1.json").write_text("stale", encoding="utf-8")
+    state_path = tmp_path / "run_state.json"
+    state = PipelineState(
+        uncached_tokens=11,
+        completed_stages=[
+            "digest",
+            "intake",
+            "groundability",
+            "generate",
+            "evalgen",
+            "optimize",
+        ],
+    )
+
+    pipeline._invalidate_checkpoint_downstream(tmp_path, state, state_path)
+
+    assert all(not (tmp_path / name).exists() for name in downstream)
+    assert not (iterations / "iter_1.json").exists()
+    persisted = json.loads(state_path.read_text(encoding="utf-8"))
+    assert persisted["uncached_tokens"] == 11
+    assert persisted["completed_stages"] == ["digest", "intake", "groundability"]
+
+
+def test_run_cli_exposes_human_checkpoint_flag(tmp_path, monkeypatch):
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "policy.txt").write_text(_FACT, encoding="utf-8")
+    brief = tmp_path / "brief.txt"
+    brief.write_text("Build a policy assistant.", encoding="utf-8")
+    config = tmp_path / "config.yaml"
+    config.write_text("retrieval:\n  embedding_backend: hashing\n", encoding="utf-8")
+    output = tmp_path / "run"
+    _configure_pipeline(monkeypatch, docs)
+    monkeypatch.setattr(cli_module.click, "edit", lambda text, **_kwargs: text)
+
+    result = CliRunner().invoke(
+        app,
+        [
+            "run",
+            "--brief",
+            str(brief),
+            "--docs",
+            str(docs),
+            "--out",
+            str(output),
+            "--auto",
+            "--human-checkpoint",
+            "--config",
+            str(config),
+        ],
+        input="y\n",
+    )
+
+    assert result.exit_code == 0, result.output
+    report_data = json.loads((output / "report.json").read_text(encoding="utf-8"))
+    assert report_data["human_checkpoint"]["edited_fields"] == []
 
 
 def test_run_rejects_conflicting_intake_modes(tmp_path):

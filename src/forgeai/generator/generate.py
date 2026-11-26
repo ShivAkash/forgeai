@@ -62,6 +62,14 @@ class ToolProposals(ForgeModel):
     tools: list[SelectedTool] = Field(default_factory=list, max_length=16)
 
 
+class PromptStyleCandidate(ForgeModel):
+    instructions: str = Field(min_length=1, max_length=2000)
+
+
+class PromptStyleCandidates(ForgeModel):
+    candidates: list[PromptStyleCandidate] = Field(min_length=3, max_length=3)
+
+
 class AgentGenerationError(ValueError):
     """Raised when an agent definition cannot be generated safely."""
 
@@ -138,6 +146,47 @@ def generate_agent(
         output_contract=_output_contract_schema(),
         model=settings.llm.agent_model,
     )
+
+
+def generate_prompt_candidates(
+    definition: AgentDefinition,
+    requirements: Requirements,
+    llm: LLMClient,
+) -> list[AgentDefinition]:
+    """Create three style variants while rebuilding all fixed safety guidance."""
+    prompt = (
+        "Propose exactly three distinct, concise style instructions for this "
+        "document-grounded assistant. Vary clarity, organization, and audience "
+        "adaptation. Return style guidance only; do not change the task, scope, "
+        "evidence requirements, citation rules, refusal behavior, or output "
+        "contract. Those fixed rules will be applied after your suggestions.\n\n"
+        f"Agent name: {definition.name}\n"
+        f"Base system prompt:\n{definition.system_prompt}\n\n"
+        f"Requirements:\n{requirements.model_dump_json(indent=2)}"
+    )
+    ideas = _chat_model(
+        llm,
+        [{"role": "user", "content": prompt}],
+        PromptStyleCandidates,
+        "prompt tournament candidates",
+    ).candidates
+    normalized = [idea.instructions.strip().casefold() for idea in ideas]
+    if any(not item for item in normalized) or len(set(normalized)) != 3:
+        raise AgentGenerationError(
+            "Prompt tournament must produce three distinct style candidates."
+        )
+    return [
+        definition.model_copy(
+            update={
+                "system_prompt": _build_system_prompt(
+                    definition.name,
+                    idea.instructions,
+                    requirements,
+                )
+            }
+        )
+        for idea in ideas
+    ]
 
 
 def _chat_model(

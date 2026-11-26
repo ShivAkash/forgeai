@@ -4,7 +4,13 @@ import httpx
 import pytest
 
 from forgeai.config import LLMSettings
-from forgeai.llm import LLMClient, LLMError, repair_json
+from forgeai.llm import (
+    LLMBudgetAccountingError,
+    LLMBudgetExceeded,
+    LLMClient,
+    LLMError,
+    repair_json,
+)
 
 
 def test_repair_json_trailing_comma_and_fence():
@@ -96,3 +102,83 @@ def test_client_retries_timeout_then_returns_clear_error(tmp_path):
             llm.chat([{"role": "user", "content": "timeout"}])
 
     assert calls == 2
+
+
+def test_token_budget_stops_additional_model_requests_and_records_usage(tmp_path):
+    calls = 0
+    persisted: list[tuple[int, float]] = []
+
+    def handler(_request):
+        nonlocal calls
+        calls += 1
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": "hello"}}],
+                "usage": {"prompt_tokens": 3, "completion_tokens": 2},
+            },
+        )
+
+    settings = LLMSettings(
+        base_url="http://test/v1",
+        cache_dir=tmp_path,
+        max_retries=1,
+    )
+    http = httpx.Client(transport=httpx.MockTransport(handler))
+    with LLMClient(settings, http_client=http) as llm:
+        llm.set_run_budget(
+            token_limit=4,
+            on_budget_exceeded=lambda tokens, timestamp: persisted.append(
+                (tokens, timestamp)
+            ),
+        )
+        with pytest.raises(LLMBudgetExceeded, match="token budget exceeded"):
+            llm.chat([{"role": "user", "content": "first"}])
+        assert llm.total_tokens == 5
+        with pytest.raises(LLMBudgetExceeded, match="token budget exceeded"):
+            llm.chat([{"role": "user", "content": "second"}])
+
+    assert calls == 1
+    assert persisted[0][0] == 5
+
+
+def test_expired_latency_budget_prevents_request(tmp_path):
+    calls = 0
+
+    def handler(_request):
+        nonlocal calls
+        calls += 1
+        return httpx.Response(200, json={"choices": [{"message": {"content": "unused"}}]})
+
+    settings = LLMSettings(
+        base_url="http://test/v1",
+        cache_dir=tmp_path,
+        max_retries=1,
+    )
+    http = httpx.Client(transport=httpx.MockTransport(handler))
+    with LLMClient(settings, http_client=http) as llm:
+        llm.set_run_budget(latency_seconds=0)
+        with pytest.raises(LLMBudgetExceeded, match="latency budget exceeded"):
+            llm.chat([{"role": "user", "content": "too late"}])
+
+    assert calls == 0
+
+
+def test_token_budget_fails_explicitly_when_provider_omits_usage(tmp_path):
+    settings = LLMSettings(
+        base_url="http://test/v1",
+        cache_dir=tmp_path,
+        max_retries=1,
+    )
+    http = httpx.Client(
+        transport=httpx.MockTransport(
+            lambda _request: httpx.Response(
+                200,
+                json={"choices": [{"message": {"content": "hello"}}]},
+            )
+        )
+    )
+    with LLMClient(settings, http_client=http) as llm:
+        llm.set_run_budget(token_limit=20)
+        with pytest.raises(LLMBudgetAccountingError, match="provider omitted"):
+            llm.chat([{"role": "user", "content": "hello"}])

@@ -26,10 +26,14 @@ from forgeai.schemas import (
 
 
 KNOWN_LIMITATIONS = [
-    "Token budgets are reported but are not enforced during an in-flight model "
-    "request or optimizer evaluation.",
+    "Token budgets stop further model requests after a response crosses the "
+    "limit; one in-flight response may exceed the configured total.",
+    "Latency budgets stop work at model-request boundaries; one in-flight "
+    "request may exceed the configured duration.",
     "A resumed run reuses completed artifacts; use --force after changing inputs.",
     "Token usage for a stage interrupted before its checkpoint is saved may be "
+    "under-reported after resume.",
+    "Elapsed time for a stage interrupted before its checkpoint is saved may be "
     "under-reported after resume.",
     "Failure-category breakdowns compare cases using the classification at the "
     "start of each optimizer iteration.",

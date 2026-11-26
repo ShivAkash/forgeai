@@ -45,6 +45,8 @@ class AgentRunner:
         self.definition = definition
         self.doc_folder = doc_folder.resolve()
         self.llm = llm
+        self.last_tool_calls: list[dict[str, Any]] = []
+        self.last_retrieved_chunks: list[Chunk] = []
         config = load_config(config_path)
         try:
             documents = load_folder(self.doc_folder)
@@ -104,8 +106,10 @@ class AgentRunner:
     def answer(self, question: str) -> OutputContract:
         if not question.strip():
             raise ValueError("Question must not be empty")
+        self.last_tool_calls = []
         hits = self.retriever.retrieve(question)
         relevant = [hit for hit in hits if hit.score >= self.minimum_relevance]
+        self.last_retrieved_chunks = [hit.chunk for hit in relevant]
         if not relevant and not self._selected_tools:
             return OutputContract(
                 answer="I cannot answer that from the supplied documents.",
@@ -164,6 +168,13 @@ class AgentRunner:
                         raise AgentRunError(
                             f"Tool {call.function.name!r} failed: {exc}"
                         ) from exc
+                    self.last_tool_calls.append(
+                        {
+                            "name": call.function.name,
+                            "arguments": arguments,
+                            "result": result,
+                        }
+                    )
                     messages.append(
                         {
                             "role": "tool",

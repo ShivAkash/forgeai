@@ -9,6 +9,7 @@ import os
 import re
 import tempfile
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +29,22 @@ logger = logging.getLogger(__name__)
 
 class LLMError(RuntimeError):
     """Raised when an OpenAI-compatible request fails after retries."""
+
+
+class LLMBudgetExceeded(RuntimeError):
+    """Raised when a configured run token or latency budget is exhausted."""
+
+    def __init__(self, resource: str, used: float, limit: float) -> None:
+        self.resource = resource
+        self.used = used
+        self.limit = limit
+        super().__init__(
+            f"Run {resource} budget exceeded: used {used:.3f}, limit {limit:.3f}."
+        )
+
+
+class LLMBudgetAccountingError(RuntimeError):
+    """Raised when token use cannot be measured for an enforced budget."""
 
 
 class RetryableHTTPStatusError(httpx.HTTPStatusError):
@@ -51,8 +68,8 @@ class LLMResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
     content: str = ""
     tool_calls: list[ToolCall] = Field(default_factory=list)
-    prompt_tokens: int = 0
-    completion_tokens: int = 0
+    prompt_tokens: int = Field(default=0, ge=0)
+    completion_tokens: int = Field(default=0, ge=0)
     latency_seconds: float = 0
     cached: bool = False
 
@@ -119,11 +136,39 @@ class LLMClient:
         self._client = http_client or httpx.Client(timeout=settings.timeout_seconds)
         self._owns_client = http_client is None
         self._total_tokens = 0
+        self._token_limit: int | None = None
+        self._deadline: float | None = None
+        self._latency_limit_seconds: float | None = None
+        self._on_budget_exceeded: Callable[[int, float], None] | None = None
+        self._budget_exception_raised = False
 
     @property
     def total_tokens(self) -> int:
         """Return uncached prompt and completion tokens used by this client."""
         return self._total_tokens
+
+    def set_run_budget(
+        self,
+        *,
+        token_limit: int | None = None,
+        latency_seconds: float | None = None,
+        on_budget_exceeded: Callable[[int, float], None] | None = None,
+    ) -> None:
+        if token_limit is not None and token_limit < 0:
+            raise ValueError("The token budget cannot be negative.")
+        if latency_seconds is not None and latency_seconds < 0:
+            raise ValueError("The latency budget cannot be negative.")
+        self._token_limit = token_limit
+        self._latency_limit_seconds = latency_seconds
+        self._deadline = (
+            time.monotonic() + latency_seconds
+            if latency_seconds is not None
+            else None
+        )
+        self._on_budget_exceeded = on_budget_exceeded
+
+    def check_run_budget(self) -> None:
+        self._check_latency_budget()
 
     def close(self) -> None:
         if self._owns_client:
@@ -144,6 +189,7 @@ class LLMClient:
         tools: list[dict[str, Any]] | None = None,
         extra_params: dict[str, Any] | None = None,
     ) -> LLMResponse:
+        self._check_latency_budget()
         selected_model = model or self.settings.agent_model
         body: dict[str, Any] = {
             "model": selected_model,
@@ -168,16 +214,23 @@ class LLMClient:
             except (OSError, ValueError):
                 logger.warning("Ignoring corrupt LLM cache entry %s", cache_file)
 
+        self._check_token_budget_before_request()
+        timeout = self.settings.timeout_seconds
+        if self._deadline is not None:
+            timeout = min(timeout, max(0.001, self._deadline - time.monotonic()))
         request = self._client.build_request(
             "POST",
             f"{self.settings.base_url.rstrip('/')}/chat/completions",
             headers={"Authorization": f"Bearer {self.settings.api_key}"},
             json=body,
+            timeout=timeout,
         )
         started = time.monotonic()
         try:
             retrying = Retrying(
-                stop=stop_after_attempt(self.settings.max_retries),
+                stop=stop_after_attempt(
+                    1 if self._deadline is not None else self.settings.max_retries
+                ),
                 wait=wait_exponential(
                     multiplier=self.settings.retry_backoff_seconds,
                     min=self.settings.retry_backoff_seconds,
@@ -199,6 +252,16 @@ class LLMClient:
             function_calls = message.get("tool_calls") or []
             duration = time.monotonic() - started
             usage = payload.get("usage") or {}
+            if self._token_limit is not None and not all(
+                type(usage.get(field)) is int and usage[field] >= 0
+                for field in ("prompt_tokens", "completion_tokens")
+            ):
+                if self._on_budget_exceeded is not None:
+                    self._on_budget_exceeded(self._total_tokens, time.monotonic())
+                raise LLMBudgetAccountingError(
+                    "Cannot enforce the token budget because the provider omitted "
+                    "valid prompt/completion token usage."
+                )
             result = LLMResponse(
                 content=message.get("content") or "",
                 tool_calls=function_calls,
@@ -207,6 +270,8 @@ class LLMClient:
                 latency_seconds=duration,
             )
         except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as exc:
+            if self._deadline is not None and time.monotonic() >= self._deadline:
+                self._check_latency_budget()
             raise LLMError(
                 f"LLM request to {self.settings.base_url} failed: {exc}"
             ) from exc
@@ -221,6 +286,13 @@ class LLMClient:
         )
         self._total_tokens += result.prompt_tokens + result.completion_tokens
         self._write_cache(cache_file, result)
+        if self._token_limit is not None and self._total_tokens > self._token_limit:
+            self._raise_budget_exceeded(
+                "token",
+                self._total_tokens,
+                self._token_limit,
+            )
+        self._check_latency_budget()
         return result
 
     def chat_json(
@@ -264,3 +336,35 @@ class LLMClient:
         except Exception:
             Path(name).unlink(missing_ok=True)
             raise
+
+    def _check_token_budget_before_request(self) -> None:
+        if self._token_limit is not None and self._total_tokens >= self._token_limit:
+            self._raise_budget_exceeded(
+                "token",
+                self._total_tokens,
+                self._token_limit,
+            )
+
+    def _check_latency_budget(self) -> None:
+        if self._deadline is None or self._latency_limit_seconds is None:
+            return
+        now = time.monotonic()
+        if now >= self._deadline:
+            elapsed = self._latency_limit_seconds + now - self._deadline
+            self._raise_budget_exceeded(
+                "latency",
+                elapsed,
+                self._latency_limit_seconds,
+            )
+
+    def _raise_budget_exceeded(
+        self,
+        resource: str,
+        used: float,
+        limit: float,
+    ) -> None:
+        if not self._budget_exception_raised:
+            self._budget_exception_raised = True
+            if self._on_budget_exceeded is not None:
+                self._on_budget_exceeded(self._total_tokens, time.monotonic())
+        raise LLMBudgetExceeded(resource, used, limit)

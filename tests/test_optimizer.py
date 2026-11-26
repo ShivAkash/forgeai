@@ -374,6 +374,28 @@ def test_optimizer_reverts_harmful_patch(tmp_path):
     assert (tmp_path / "iterations" / "iter_1.json").is_file()
 
 
+def test_optimizer_keeps_small_gain_then_stops_as_not_worthwhile(tmp_path):
+    evalset = EvalSetReport(cases=[_CASE], candidate_count=1, dropped_count=0)
+
+    def evaluator(definition):
+        score = 0.205 if definition.retrieval.top_k > 5 else 0.2
+        return _evaluation(_result(score=score, passed=False, chunks=[]))
+
+    report = optimize_agent(
+        _definition(),
+        evalset,
+        evaluator,
+        FixtureLLM(),  # type: ignore[arg-type]
+        tmp_path,
+        minimum_gain=0.01,
+    )
+
+    assert len(report.iterations) == 1
+    assert report.iterations[0].kept
+    assert report.definition.retrieval.top_k == 6
+    assert report.stop_reason == "score_gain_below_threshold"
+
+
 def test_optimizer_hard_caps_iterations_at_three(tmp_path):
     evalset = EvalSetReport(cases=[_CASE], candidate_count=1, dropped_count=0)
     llm = FixtureLLM()
