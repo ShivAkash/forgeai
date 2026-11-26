@@ -532,3 +532,110 @@ def test_evalset_is_bounded_at_target_while_preserving_type_quotas(tmp_path):
     assert report.type_counts["ambiguous"] >= 3
     assert report.type_counts["cross_doc"] >= 3
     assert report.drop_reasons["above_target_case_count"] == 5
+
+
+def test_single_document_evalgen_waives_cross_doc_quota(tmp_path, monkeypatch):
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "policy.txt").write_text(
+        " ".join(
+            f"Policy section {index} states full-time staff receive 20 paid leave days "
+            "and managers approve requests before leave begins."
+            for index in range(25)
+        ),
+        encoding="utf-8",
+    )
+    requirements = Requirements(
+        scope="Answer policy questions.",
+        audience="Staff",
+        tone="Clear",
+        must_answer=["Paid leave policy"],
+        must_refuse=["Unrelated topics"],
+    )
+    requirements_path = tmp_path / "requirements.json"
+    save_json(requirements_path, requirements)
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        "retrieval:\n  chunk_size: 50\n  overlap: 10\n  embedding_backend: hashing\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr("forgeai.cli.LLMClient", lambda _settings: EvalGeneratorLLM())
+    output = tmp_path / "run"
+
+    result = CliRunner().invoke(
+        app,
+        [
+            "evalgen",
+            "--docs",
+            str(docs),
+            "--requirements",
+            str(requirements_path),
+            "--out",
+            str(output),
+            "--config",
+            str(config_path),
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    evalset = load_json(output / "evalset.json", EvalSetReport)
+    assert len(evalset.cases) >= 20
+    assert evalset.type_counts.get("cross_doc", 0) == 0
+
+
+def test_cross_doc_fallback_recovers_when_cross_doc_llm_facts_are_paraphrased(
+    tmp_path, monkeypatch
+):
+    class ParaphrasingCrossDocLLM(EvalGeneratorLLM):
+        def chat_json(self, messages, **kwargs):
+            prompt = messages[0]["content"]
+            if "require combining" in " ".join(prompt.split()).casefold():
+                return {
+                    "cases": [
+                        {
+                            "question": "Combine both documents.",
+                            "expected_facts": ["Completely invented paraphrased fact."],
+                        }
+                    ]
+                }
+            return super().chat_json(messages, **kwargs)
+
+    docs = tmp_path / "docs"
+    _write_corpus(docs, "hr")
+    requirements = Requirements(
+        scope="Answer HR questions.",
+        audience="Staff",
+        tone="Clear",
+        must_answer=["Leave and conduct"],
+        must_refuse=["Unrelated topics"],
+    )
+    requirements_path = tmp_path / "requirements.json"
+    save_json(requirements_path, requirements)
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        "retrieval:\n  chunk_size: 50\n  overlap: 10\n  embedding_backend: hashing\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        "forgeai.cli.LLMClient", lambda _settings: ParaphrasingCrossDocLLM()
+    )
+    output = tmp_path / "run"
+
+    result = CliRunner().invoke(
+        app,
+        [
+            "evalgen",
+            "--docs",
+            str(docs),
+            "--requirements",
+            str(requirements_path),
+            "--out",
+            str(output),
+            "--config",
+            str(config_path),
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    evalset = load_json(output / "evalset.json", EvalSetReport)
+    assert evalset.type_counts["cross_doc"] >= 3

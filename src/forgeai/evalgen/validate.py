@@ -183,7 +183,8 @@ def validate_eval_candidates(
         minimum_case_count=MINIMUM_CASE_COUNT,
     )
     if enforce_quotas:
-        _ensure_quotas(report)
+        doc_count = len({chunk.doc for chunk in source_chunks})
+        _ensure_quotas(report, doc_count=doc_count)
     return report
 
 
@@ -331,13 +332,18 @@ def _drop_similar_questions(
     return kept
 
 
-def _ensure_quotas(report: EvalSetReport) -> None:
+def _ensure_quotas(report: EvalSetReport, *, doc_count: int = 2) -> None:
+    quotas = {
+        case_type: minimum
+        for case_type, minimum in TYPE_QUOTAS.items()
+        if doc_count >= 2 or case_type != EvalCaseType.CROSS_DOC
+    }
     unmet = {
         case_type.value: {
             "required": minimum,
             "actual": report.type_counts.get(case_type.value, 0),
         }
-        for case_type, minimum in TYPE_QUOTAS.items()
+        for case_type, minimum in quotas.items()
         if report.type_counts.get(case_type.value, 0) < minimum
     }
     if len(report.cases) < MINIMUM_CASE_COUNT or unmet:

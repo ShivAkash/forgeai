@@ -164,6 +164,13 @@ def generate_evalset(
     all_chunks = [
         chunk for document_chunks in chunks_by_document.values() for chunk in document_chunks
     ]
+    if len(chunks_by_document) >= 2:
+        candidates.extend(
+            _cross_doc_from_answerable(
+                candidates,
+                {chunk.id: chunk for chunk in all_chunks},
+            )
+        )
     return validate_eval_candidates(
         candidates,
         all_chunks,
@@ -301,6 +308,58 @@ def _cross_document_cases(
             )
         )
     return [*candidates, *merged_questions]
+
+
+def _cross_doc_from_answerable(
+    candidates: list[EvalCase],
+    source_map: dict[str, Chunk],
+    *,
+    limit: int = 8,
+) -> list[EvalCase]:
+    """Build verified cross-document fallback pairs from validated answerable cases."""
+    by_doc: dict[str, list[EvalCase]] = {}
+    for case in candidates:
+        if (
+            case.type != EvalCaseType.ANSWERABLE
+            or len(case.expected_sources) != 1
+            or not case.expected_facts
+            or not case.source_chunk_ids
+        ):
+            continue
+        chunks = [source_map.get(cid) for cid in case.source_chunk_ids]
+        if any(chunk is None for chunk in chunks):
+            continue
+        texts = [chunk.text for chunk in chunks if chunk is not None]
+        if all(fact_is_supported(fact, texts) for fact in case.expected_facts):
+            by_doc.setdefault(case.expected_sources[0], []).append(case)
+
+    paired: list[EvalCase] = []
+    start_id = len(candidates)
+    for left_doc, right_doc in combinations(sorted(by_doc), 2):
+        for left_case, right_case in product(by_doc[left_doc][:3], by_doc[right_doc][:3]):
+            if len(paired) >= limit:
+                return paired
+            paired.append(
+                EvalCase(
+                    id=f"cross_doc-{start_id + len(paired) + 1:04d}",
+                    type=EvalCaseType.CROSS_DOC,
+                    question=(
+                        "Using both documents, answer both parts: "
+                        f"{left_case.question.strip()} {right_case.question.strip()}"
+                    ),
+                    expected_sources=sorted({left_doc, right_doc}),
+                    expected_facts=_unique_questions(
+                        [*left_case.expected_facts, *right_case.expected_facts]
+                    ),
+                    source_chunk_ids=list(
+                        dict.fromkeys(
+                            [*left_case.source_chunk_ids, *right_case.source_chunk_ids]
+                        )
+                    ),
+                    generation_prompt_ref=_PROMPT_REFERENCES[EvalCaseType.CROSS_DOC],
+                )
+            )
+    return paired
 
 
 def _sample_chunks(chunks_by_document: dict[str, list[Chunk]]) -> list[Chunk]:
