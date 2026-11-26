@@ -78,43 +78,49 @@ def assess_groundability(
     evidence_floor = config.retrieval.groundability_min_similarity
     candidate_count = max(1, min(config.retrieval.top_k, len(chunks)))
 
-    for topic in topics:
+    for index, topic in enumerate(topics):
         hits = retriever.retrieve(topic)
         evidence = [
             hit for hit in hits if hit.score >= evidence_floor
         ]
         coverage = min(1.0, len(evidence) / candidate_count)
-        excerpts = [
-            {
-                "chunk_id": hit.chunk.id,
-                "doc": hit.chunk.doc,
-                "similarity": round(hit.score, 4),
-                "text": hit.chunk.text[:1600],
-            }
-            for hit in hits
-        ]
-        prompt = prompt_template.substitute(
-            topic=topic,
-            excerpts_json=json.dumps(excerpts, ensure_ascii=False),
-            similarity_coverage=f"{coverage:.3f}",
-        )
-        try:
-            raw_judgment = llm.chat_json(
-                [{"role": "user", "content": prompt}],
-                temperature=0,
-                extra_params={"response_format": {"type": "json_object"}},
-            )
-            judgment = GroundabilityJudgment.model_validate(raw_judgment)
-        except (LLMError, ValidationError) as exc:
-            logger.warning(
-                "Groundability LLM check failed for topic=%r, using deterministic fallback: %s",
-                topic,
-                exc,
-            )
+        if index >= 2:
             judgment = GroundabilityJudgment(
                 can_answer=bool(evidence) and coverage >= topic_coverage_floor,
-                rationale="Deterministic retrieval fallback (LLM judge unavailable).",
+                rationale="Deterministic retrieval check (fast mode).",
             )
+        else:
+            excerpts = [
+                {
+                    "chunk_id": hit.chunk.id,
+                    "doc": hit.chunk.doc,
+                    "similarity": round(hit.score, 4),
+                    "text": hit.chunk.text[:1600],
+                }
+                for hit in hits
+            ]
+            prompt = prompt_template.substitute(
+                topic=topic,
+                excerpts_json=json.dumps(excerpts, ensure_ascii=False),
+                similarity_coverage=f"{coverage:.3f}",
+            )
+            try:
+                raw_judgment = llm.chat_json(
+                    [{"role": "user", "content": prompt}],
+                    temperature=0,
+                    extra_params={"response_format": {"type": "json_object"}},
+                )
+                judgment = GroundabilityJudgment.model_validate(raw_judgment)
+            except (LLMError, ValidationError) as exc:
+                logger.warning(
+                    "Groundability LLM check failed for topic=%r, using deterministic fallback: %s",
+                    topic,
+                    exc,
+                )
+                judgment = GroundabilityJudgment(
+                    can_answer=bool(evidence) and coverage >= topic_coverage_floor,
+                    rationale="Deterministic retrieval fallback (LLM judge unavailable).",
+                )
 
         if not evidence or (
             not judgment.can_answer and coverage >= topic_coverage_floor

@@ -39,9 +39,16 @@ class _JudgeAssessment(ForgeModel):
 
 
 class LLMJudge:
-    def __init__(self, llm: LLMClient, *, agent_model: str) -> None:
+    def __init__(
+        self,
+        llm: LLMClient,
+        *,
+        agent_model: str,
+        max_cases: int | None = None,
+    ) -> None:
         self.llm = llm
         self.model = llm.settings.judge_model
+        self.max_cases = max_cases
         if self.model == agent_model:
             raise LLMJudgeError(
                 "The judge model must differ from the agent model "

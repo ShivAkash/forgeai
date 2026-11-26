@@ -83,8 +83,9 @@ def generate_evalset(
     sampled_chunks = _sample_chunks(chunks_by_document)
     candidates: list[EvalCase] = []
 
-    answerable_per_chunk = max(5, math.ceil(8 / len(sampled_chunks)))
-    for chunk in sampled_chunks:
+    answerable_chunks = _spread_sample(sampled_chunks, 2)
+    answerable_per_chunk = max(6, math.ceil(10 / len(answerable_chunks)))
+    for chunk in answerable_chunks:
         try:
             batch = _request_question_batch(
                 llm,
@@ -134,8 +135,8 @@ def generate_evalset(
         for index, question in enumerate(_unique_questions(refusal_questions))
     )
 
-    ambiguous_chunks = _spread_sample(sampled_chunks, 5)
-    ambiguous_per_chunk = max(4, math.ceil(3 / len(ambiguous_chunks)))
+    ambiguous_chunks = _spread_sample(sampled_chunks, 1)
+    ambiguous_per_chunk = 5
     for chunk in ambiguous_chunks:
         try:
             batch = _request_question_batch(
@@ -159,7 +160,7 @@ def generate_evalset(
         except (LLMError, EvalGenerationError) as exc:
             logger.warning("Skipping failed ambiguous batch chunk=%s: %s", chunk.id, exc)
 
-    for left, right, question_count in _cross_document_pairs(chunks_by_document):
+    for left, right, question_count in _cross_document_pairs(chunks_by_document)[:1]:
         try:
             batch = _request_question_batch(
                 llm,

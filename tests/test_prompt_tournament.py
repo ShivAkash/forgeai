@@ -109,3 +109,55 @@ def test_tournament_evaluates_both_orders_and_selects_mean_score(
     assert report.candidates[1].mean_score == 0.7
     assert report.candidates[1].first_order.judge_reliability.canary_count == 2
     assert winner.system_prompt == "candidate-2"
+
+
+def test_tournament_samples_at_most_three_cases_for_fast_evaluation(
+    monkeypatch, tmp_path
+):
+    base = AgentDefinition(name="assistant", system_prompt="base", model="agent")
+    candidates = [
+        base.model_copy(update={"system_prompt": f"candidate-{number}"})
+        for number in range(1, 4)
+    ]
+    monkeypatch.setattr(
+        prompt_tournament,
+        "generate_prompt_candidates",
+        lambda *_args: candidates,
+    )
+    observed_counts: list[int] = []
+
+    def evaluate(evalset_arg, _runner, judge_arg):
+        assert judge_arg is None
+        observed_counts.append(len(evalset_arg.cases))
+        return _evaluation(0.5)
+
+    monkeypatch.setattr(
+        prompt_tournament,
+        "AgentRunner",
+        lambda definition, *_args, **_kwargs: SimpleNamespace(definition=definition),
+    )
+    monkeypatch.setattr(prompt_tournament, "evaluate_evalset", evaluate)
+    llm = SimpleNamespace(settings=SimpleNamespace(agent_model="agent"))
+    evalset = EvalSetReport(
+        cases=[
+            EvalCase(
+                id=f"case-{index}",
+                type=EvalCaseType.ANSWERABLE if index < 6 else EvalCaseType.REFUSAL,
+                question=f"Question {index}?",
+                should_refuse=index >= 6,
+            )
+            for index in range(10)
+        ],
+        candidate_count=10,
+        dropped_count=0,
+    )
+
+    prompt_tournament.run_prompt_tournament(
+        base,
+        Requirements(scope="Policy", audience="Staff", tone="Clear"),
+        evalset,
+        tmp_path,
+        llm,
+    )
+
+    assert observed_counts == [3, 3, 3, 3, 3, 3]

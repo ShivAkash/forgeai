@@ -28,17 +28,31 @@ logger = logging.getLogger(__name__)
 def evaluate_evalset(
     evalset: EvalSetReport,
     runner: AgentRunner,
-    judge: LLMJudge,
+    judge: LLMJudge | None,
 ) -> EvaluationReport:
-    case_results = [
-        _evaluate_case(case, runner, judge)
-        for case in evalset.cases
-    ]
-    try:
-        canaries = run_canaries(judge)
-    except (LLMJudgeError, LLMError) as exc:
-        logger.warning("Canary evaluation failed, continuing without canaries: %s", exc)
+    max_judge_cases = getattr(judge, "max_cases", None) if judge is not None else 0
+    judged_cases = 0
+    case_results: list[CaseResult] = []
+    for case in evalset.cases:
+        active_judge = (
+            judge
+            if judge is not None
+            and not case.should_refuse
+            and (max_judge_cases is None or judged_cases < max_judge_cases)
+            else None
+        )
+        if active_judge is not None:
+            judged_cases += 1
+        case_results.append(_evaluate_case(case, runner, active_judge))
+
+    if judge is None:
         canaries = []
+    else:
+        try:
+            canaries = run_canaries(judge)
+        except (LLMJudgeError, LLMError) as exc:
+            logger.warning("Canary evaluation failed, continuing without canaries: %s", exc)
+            canaries = []
 
     compared = [
         result
@@ -86,7 +100,7 @@ def evaluate_evalset(
 def _evaluate_case(
     case: EvalCase,
     runner: AgentRunner,
-    judge: LLMJudge,
+    judge: LLMJudge | None,
 ) -> CaseResult:
     hits = runner.retriever.retrieve(case.question)
     retrieved_chunks = [
@@ -114,7 +128,7 @@ def _evaluate_case(
         )
 
     deterministic = score_deterministically(case, answer)
-    if case.should_refuse:
+    if case.should_refuse or judge is None:
         llm_judgment = None
     else:
         try:

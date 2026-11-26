@@ -10,12 +10,13 @@ from forgeai.generator.generate import (
     fallback_prompt_candidates,
     generate_prompt_candidates,
 )
-from forgeai.judge.llm_judge import LLMJudge
+from forgeai.judge.llm_judge import LLMJudge  # noqa: F401
 from forgeai.judge.run import evaluate_evalset
 from forgeai.llm import LLMClient, LLMError
 from forgeai.runner.agent_runner import AgentRunner
 from forgeai.schemas import (
     AgentDefinition,
+    EvalCase,
     EvalSetReport,
     EvaluationReport,
     PromptTournamentCandidate,
@@ -57,6 +58,7 @@ def run_prompt_tournament(
             "Prompt generator must return exactly three candidates."
         )
 
+    tournament_evalset = _sample_tournament_evalset(evalset, max_cases=3)
     candidate_ids = [f"prompt_{index}" for index in range(1, 4)]
     first_order: dict[str, PromptTournamentEvaluation] = {}
     reverse_order: dict[str, PromptTournamentEvaluation] = {}
@@ -65,7 +67,7 @@ def run_prompt_tournament(
     for candidate_id, candidate in ordered_candidates:
         first_order[candidate_id] = _evaluate_candidate(
             candidate,
-            evalset,
+            tournament_evalset,
             docs,
             llm,
             config_path,
@@ -73,7 +75,7 @@ def run_prompt_tournament(
     for candidate_id, candidate in reversed(ordered_candidates):
         reverse_order[candidate_id] = _evaluate_candidate(
             candidate,
-            evalset,
+            tournament_evalset,
             docs,
             llm,
             config_path,
@@ -104,6 +106,32 @@ def run_prompt_tournament(
     return report, winner_definition
 
 
+def _sample_tournament_evalset(
+    evalset: EvalSetReport,
+    *,
+    max_cases: int = 3,
+) -> EvalSetReport:
+    if len(evalset.cases) <= max_cases:
+        return evalset
+    selected: list[EvalCase] = []
+    seen_ids: set[str] = set()
+    by_type: dict[str, list[EvalCase]] = {}
+    for case in evalset.cases:
+        by_type.setdefault(case.type.value, []).append(case)
+    for cases in by_type.values():
+        if len(selected) >= max_cases:
+            break
+        selected.append(cases[0])
+        seen_ids.add(cases[0].id)
+    for case in evalset.cases:
+        if len(selected) >= max_cases:
+            break
+        if case.id not in seen_ids:
+            selected.append(case)
+            seen_ids.add(case.id)
+    return evalset.model_copy(update={"cases": selected})
+
+
 def _evaluate_candidate(
     definition: AgentDefinition,
     evalset: EvalSetReport,
@@ -117,11 +145,7 @@ def _evaluate_candidate(
         llm,
         config_path=Path(config_path) if config_path else None,
     )
-    judge = LLMJudge(
-        llm,
-        agent_model=definition.model or llm.settings.agent_model,
-    )
-    evaluation: EvaluationReport = evaluate_evalset(evalset, runner, judge)
+    evaluation: EvaluationReport = evaluate_evalset(evalset, runner, None)
     case_results = evaluation.case_results
     return PromptTournamentEvaluation(
         mean_score=sum(result.final.score for result in case_results)

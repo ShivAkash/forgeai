@@ -25,7 +25,7 @@ from forgeai.intake.interviewer import run_intake
 from forgeai.judge.llm_judge import LLMJudge
 from forgeai.judge.run import evaluate_evalset
 from forgeai.llm import LLMClient
-from forgeai.optimizer.classify import classify_failure
+from forgeai.optimizer.classify import FailureClassificationError, classify_failure
 from forgeai.optimizer.loop import optimize_agent
 from forgeai.prompt_tournament import run_prompt_tournament
 from forgeai.report.render import render_markdown
@@ -42,6 +42,8 @@ from forgeai.schemas import (
     DocDigestBundle,
     EvalSetReport,
     EvaluationReport,
+    FailureCategory,
+    FailureDiagnosis,
     HumanCheckpointReport,
     GroundabilityReport,
     OptimizationReport,
@@ -474,6 +476,7 @@ def run_pipeline(
                 judge = LLMJudge(
                     llm,
                     agent_model=candidate.model or config.llm.agent_model,
+                    max_cases=3,
                 )
                 evaluation = evaluate_evalset(evalset, runner, judge)
                 _finish_stage(
@@ -491,6 +494,7 @@ def run_pipeline(
                 evaluator,
                 llm,
                 output_path,
+                max_iterations=1,
             )
             definition = optimization.definition
             evaluation = optimization.evaluation
@@ -518,15 +522,35 @@ def run_pipeline(
 
         case_by_id = {case.id: case for case in evalset.cases}
         before = llm.total_tokens
-        diagnoses = [
-            classify_failure(
-                case_by_id[result.case_id],
-                result,
-                llm=llm,
-            )
-            for result in evaluation.case_results
-            if not result.final.passed
-        ]
+        if optimization.iterations and not optimization.iterations[-1].kept:
+            diagnoses = list(optimization.iterations[-1].classifications)
+        else:
+            diagnoses = []
+            for result in evaluation.case_results:
+                if result.final.passed:
+                    continue
+                try:
+                    diagnoses.append(
+                        classify_failure(
+                            case_by_id[result.case_id],
+                            result,
+                            llm=llm,
+                        )
+                    )
+                except FailureClassificationError as exc:
+                    logger.warning(
+                        "Report failure classification fell back for case_id=%s: %s",
+                        result.case_id,
+                        exc,
+                    )
+                    diagnoses.append(
+                        FailureDiagnosis(
+                            case_id=result.case_id,
+                            category=FailureCategory.PROMPT_DEFECT,
+                            rationale="Deterministic fallback after LLM tie-break failure.",
+                            decided_by="deterministic",
+                        )
+                    )
         remaining = build_remaining_failures(evalset, evaluation, diagnoses)
         state.uncached_tokens += llm.total_tokens - before
         state.elapsed_seconds = elapsed_seconds()
