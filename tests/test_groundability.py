@@ -158,3 +158,36 @@ def test_low_coverage_with_conflicting_judge_is_partial_not_unsupported(tmp_path
     assert report.unsupported_topics == []
     assert updated.must_answer == ["annual paid leave allowance"]
     assert "model judge did not confirm support" in assessment.note
+
+
+def test_groundability_ignores_extra_judgment_fields(tmp_path):
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "leave.md").write_text(
+        "Employees receive 20 days of annual paid leave each year.",
+        encoding="utf-8",
+    )
+    requirements = Requirements(
+        scope="Leave policy",
+        audience="Employees",
+        tone="Clear",
+        must_answer=["annual paid leave allowance"],
+    )
+
+    class ExtraFieldsJudge:
+        def chat_json(self, _messages, **_kwargs):
+            return {
+                "can_answer": True,
+                "can_action": True,
+                "rationale": "Supported by leave policy.",
+            }
+
+    updated, report = assess_groundability(
+        requirements,
+        docs,
+        ExtraFieldsJudge(),  # type: ignore[arg-type]
+        config_path=hashing_config(tmp_path),
+    )
+
+    assert updated.must_answer == ["annual paid leave allowance"]
+    assert report.assessments[0].verdict == GroundabilityVerdict.SUPPORTED

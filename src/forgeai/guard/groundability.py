@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from string import Template
 
-from pydantic import ValidationError
+from pydantic import ConfigDict, ValidationError
 
 from forgeai.config import load_config
 from forgeai.ingest.chunker import chunk_document
@@ -32,8 +32,10 @@ class AllTopicsUnsupportedError(GroundabilityError):
 
 
 class GroundabilityJudgment(ForgeModel):
+    model_config = ConfigDict(extra="ignore")
+
     can_answer: bool
-    rationale: str
+    rationale: str = ""
 
 
 def assess_groundability(
@@ -94,7 +96,9 @@ def assess_groundability(
         )
         try:
             raw_judgment = llm.chat_json(
-                [{"role": "user", "content": prompt}], temperature=0
+                [{"role": "user", "content": prompt}],
+                temperature=0,
+                extra_params={"response_format": {"type": "json_object"}},
             )
             judgment = GroundabilityJudgment.model_validate(raw_judgment)
         except (LLMError, ValidationError) as exc:
