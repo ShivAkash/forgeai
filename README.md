@@ -1,7 +1,7 @@
 ---
 title: ForgeAI
 emoji: "\u2692\ufe0f"
-colorFrom: slate
+colorFrom: gray
 colorTo: indigo
 sdk: docker
 app_port: 7860
