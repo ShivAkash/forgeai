@@ -271,3 +271,11 @@ def test_repair_json_rejects_numbered_list_prose_so_chat_json_retries(tmp_path):
     assert result == {"candidates": []}
     assert len(bodies) == 2
     assert bodies[1]["response_format"] == {"type": "json_object"}
+
+
+def test_repair_json_escapes_invalid_latex_backslashes():
+    raw = r'{"answer": "Using \sigma, \alpha, \mathcal{L}, and \underline{x}."}'
+    parsed = repair_json(raw)
+    assert parsed == {
+        "answer": r"Using \sigma, \alpha, \mathcal{L}, and \underline{x}."
+    }

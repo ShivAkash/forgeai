@@ -136,11 +136,13 @@ class AgentRunner:
             },
         ]
         tool_schemas = self._tool_schemas()
+        extra_params = None if tool_schemas else {"response_format": {"type": "json_object"}}
         try:
             response = self.llm.chat(
                 messages,
                 model=self.definition.model,
                 tools=tool_schemas or None,
+                extra_params=extra_params,
             )
             for _ in range(3):
                 if not response.tool_calls:

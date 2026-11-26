@@ -103,9 +103,15 @@ def repair_json(text: str) -> Any:
         return decoded
     except json.JSONDecodeError:
         pass
-    candidate = _close_unterminated_containers(candidate)
+    escaped = re.sub(r'\\(?!(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))', r"\\\\", candidate)
     try:
-        return json.loads(candidate)
+        decoded, _ = json.JSONDecoder().raw_decode(escaped)
+        return decoded
+    except json.JSONDecodeError:
+        pass
+    closed = _close_unterminated_containers(escaped)
+    try:
+        return json.loads(closed)
     except json.JSONDecodeError as exc:
         raise LLMError(f"Model response is not valid JSON after repair: {exc}") from exc
 
