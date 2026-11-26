@@ -120,7 +120,7 @@ app = FastAPI(
 )
 
 
-@app.get("/api/health")
+@app.api_route("/api/health", methods=["GET", "HEAD"])
 def health() -> dict[str, str]:
     return {"status": "ok"}
 
@@ -431,7 +431,7 @@ if _DIST_ASSETS.is_dir():
     app.mount("/assets", StaticFiles(directory=_DIST_ASSETS), name="assets")
 
 
-@app.get("/{full_path:path}", include_in_schema=False)
+@app.api_route("/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False)
 def serve_frontend(full_path: str) -> FileResponse:
     del full_path
     dist = _REPO_ROOT / "web" / "dist"
@@ -673,7 +673,13 @@ def _safe_filename(filename: str) -> str:
 
 
 def _request_key(request: Request) -> str:
-    address = request.client.host if request.client else "unknown"
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    address = (
+        forwarded
+        or request.headers.get("x-real-ip", "").strip()
+        or (request.client.host if request.client else "")
+        or "unknown"
+    )
     return hashlib.sha256(address.encode("utf-8")).hexdigest()
 
 

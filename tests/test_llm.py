@@ -182,3 +182,35 @@ def test_token_budget_fails_explicitly_when_provider_omits_usage(tmp_path):
         llm.set_run_budget(token_limit=20)
         with pytest.raises(LLMBudgetAccountingError, match="provider omitted"):
             llm.chat([{"role": "user", "content": "hello"}])
+
+
+def test_repair_json_strips_thinking_and_trailing_prose():
+    raw = '<think>reasoning</think>\n{"questions": ["What is the fee?"]}\nDone.'
+    assert repair_json(raw) == {"questions": ["What is the fee?"]}
+
+
+def test_chat_json_retries_with_json_object_when_first_response_is_empty(tmp_path):
+    bodies: list[dict] = []
+
+    def handler(request):
+        body = json.loads(request.content.decode("utf-8"))
+        bodies.append(body)
+        if "response_format" not in body:
+            return httpx.Response(200, json={"choices": [{"message": {"content": ""}}]})
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": '{"questions": ["Ok?"]}'}}]},
+        )
+
+    settings = LLMSettings(
+        base_url="http://test/v1",
+        cache_dir=tmp_path,
+        max_retries=1,
+    )
+    http = httpx.Client(transport=httpx.MockTransport(handler))
+    with LLMClient(settings, http_client=http) as llm:
+        result = llm.chat_json([{"role": "user", "content": "propose"}])
+
+    assert result == {"questions": ["Ok?"]}
+    assert len(bodies) == 2
+    assert bodies[1]["response_format"] == {"type": "json_object"}

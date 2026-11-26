@@ -76,7 +76,7 @@ class LLMResponse(BaseModel):
 
 def repair_json(text: str) -> Any:
     """Parse JSON, repairing common model formatting mistakes without guessing values."""
-    candidate = text.strip()
+    candidate = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL | re.I).strip()
     if candidate.startswith("```"):
         candidate = re.sub(r"^```(?:json)?\s*|\s*```$", "", candidate, flags=re.I)
     try:
@@ -90,6 +90,11 @@ def repair_json(text: str) -> Any:
     if start >= 0:
         candidate = candidate[start:]
     candidate = re.sub(r",\s*([}\]])", r"\1", candidate)
+    try:
+        decoded, _ = json.JSONDecoder().raw_decode(candidate)
+        return decoded
+    except json.JSONDecodeError:
+        pass
     candidate = _close_unterminated_containers(candidate)
     try:
         return json.loads(candidate)
@@ -309,7 +314,23 @@ class LLMClient:
             temperature=temperature,
             extra_params=extra_params,
         )
-        return repair_json(response.content)
+        try:
+            return repair_json(response.content)
+        except LLMError as first_error:
+            if extra_params and "response_format" in extra_params:
+                raise
+            retry_params = dict(extra_params or {})
+            retry_params["response_format"] = {"type": "json_object"}
+            try:
+                retry_response = self.chat(
+                    messages,
+                    model=model,
+                    temperature=temperature,
+                    extra_params=retry_params,
+                )
+                return repair_json(retry_response.content)
+            except LLMError:
+                raise first_error
 
     @staticmethod
     def _send(client: httpx.Client, request: httpx.Request) -> httpx.Response:
