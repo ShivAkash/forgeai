@@ -237,9 +237,13 @@ class LLMClient:
         timeout = self.settings.timeout_seconds
         if self._deadline is not None:
             timeout = min(timeout, max(0.001, self._deadline - time.monotonic()))
+        base = self.settings.base_url.rstrip("/")
+        endpoint = (
+            base if base.endswith("/chat/completions") else f"{base}/chat/completions"
+        )
         request = self._client.build_request(
             "POST",
-            f"{self.settings.base_url.rstrip('/')}/chat/completions",
+            endpoint,
             headers={"Authorization": f"Bearer {self.settings.api_key}"},
             json=body,
             timeout=timeout,

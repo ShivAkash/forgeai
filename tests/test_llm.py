@@ -279,3 +279,26 @@ def test_repair_json_escapes_invalid_latex_backslashes():
     assert parsed == {
         "answer": r"Using \sigma, \alpha, \mathcal{L}, and \underline{x}."
     }
+
+
+def test_llm_client_does_not_double_chat_completions_suffix(tmp_path):
+    requested_urls: list[str] = []
+
+    def handler(request):
+        requested_urls.append(str(request.url))
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": "ok"}}]},
+        )
+
+    settings = LLMSettings(
+        base_url="http://test/v1/chat/completions",
+        cache_dir=tmp_path,
+        max_retries=1,
+    )
+    http = httpx.Client(transport=httpx.MockTransport(handler))
+    with LLMClient(settings, http_client=http) as llm:
+        response = llm.chat([{"role": "user", "content": "hi"}])
+
+    assert response.content == "ok"
+    assert requested_urls == ["http://test/v1/chat/completions"]
