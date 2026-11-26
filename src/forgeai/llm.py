@@ -80,15 +80,23 @@ def repair_json(text: str) -> Any:
     if candidate.startswith("```"):
         candidate = re.sub(r"^```(?:json)?\s*|\s*```$", "", candidate, flags=re.I)
     try:
-        return json.loads(candidate)
+        parsed = json.loads(candidate)
+        if isinstance(parsed, (dict, list)):
+            return parsed
+        raise LLMError(
+            f"Expected JSON object or array but got {type(parsed).__name__}."
+        )
     except json.JSONDecodeError:
         pass
 
     start = candidate.find("{")
     if start < 0:
         start = candidate.find("[")
-    if start >= 0:
-        candidate = candidate[start:]
+    if start < 0:
+        raise LLMError(
+            "Model response is not valid JSON (missing JSON object or array)."
+        )
+    candidate = candidate[start:]
     candidate = re.sub(r",\s*([}\]])", r"\1", candidate)
     try:
         decoded, _ = json.JSONDecoder().raw_decode(candidate)

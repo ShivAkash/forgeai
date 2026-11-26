@@ -238,3 +238,36 @@ def test_empty_chat_response_is_not_cached(tmp_path):
     assert first.content == ""
     assert second.content == "recovered"
     assert calls == 2
+
+
+def test_repair_json_rejects_numbered_list_prose_so_chat_json_retries(tmp_path):
+    with pytest.raises(LLMError):
+        repair_json("1. Clear and structured\n2. Concise\n3. Direct")
+
+    bodies: list[dict] = []
+
+    def handler(request):
+        body = json.loads(request.content.decode("utf-8"))
+        bodies.append(body)
+        if "response_format" not in body:
+            return httpx.Response(
+                200,
+                json={"choices": [{"message": {"content": "1. Style A\n2. Style B"}}]},
+            )
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": '{"candidates": []}'}}]},
+        )
+
+    settings = LLMSettings(
+        base_url="http://test/v1",
+        cache_dir=tmp_path,
+        max_retries=1,
+    )
+    http = httpx.Client(transport=httpx.MockTransport(handler))
+    with LLMClient(settings, http_client=http) as llm:
+        result = llm.chat_json([{"role": "user", "content": "propose"}])
+
+    assert result == {"candidates": []}
+    assert len(bodies) == 2
+    assert bodies[1]["response_format"] == {"type": "json_object"}

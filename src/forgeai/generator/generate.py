@@ -160,6 +160,8 @@ def generate_prompt_candidates(
         "adaptation. Return style guidance only; do not change the task, scope, "
         "evidence requirements, citation rules, refusal behavior, or output "
         "contract. Those fixed rules will be applied after your suggestions.\n\n"
+        "Return strict JSON only in this exact shape:\n"
+        '{"candidates": [{"instructions": "..."}, {"instructions": "..."}, {"instructions": "..."}]}\n\n'
         f"Agent name: {definition.name}\n"
         f"Base system prompt:\n{definition.system_prompt}\n\n"
         f"Requirements:\n{requirements.model_dump_json(indent=2)}"
@@ -196,7 +198,11 @@ def _chat_model(
     description: str,
 ) -> ModelT:
     try:
-        raw = llm.chat_json(messages, temperature=0)
+        raw = llm.chat_json(
+            messages,
+            temperature=0,
+            extra_params={"response_format": {"type": "json_object"}},
+        )
         if not isinstance(raw, dict):
             raise LLMError(
                 f"Expected a JSON object from the model but got {type(raw).__name__}: {raw!r}"
