@@ -197,6 +197,10 @@ def _chat_model(
 ) -> ModelT:
     try:
         raw = llm.chat_json(messages, temperature=0)
+        if not isinstance(raw, dict):
+            raise LLMError(
+                f"Expected a JSON object from the model but got {type(raw).__name__}: {raw!r}"
+            )
         return model_type.model_validate(raw)
     except (LLMError, ValidationError) as exc:
         raise AgentGenerationError(

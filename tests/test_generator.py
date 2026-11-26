@@ -288,6 +288,40 @@ def test_generator_rejects_retrieval_adjustments_outside_bounds(tmp_path):
         generate_agent(brief, requirements, digest, llm)  # type: ignore[arg-type]
 
 
+def test_generate_prompt_candidates_raises_when_model_returns_non_dict(tmp_path):
+    """When chat_json returns a bare scalar (e.g. 1), _chat_model must raise AgentGenerationError."""
+    brief, digest, requirements = _setup_case(
+        tmp_path,
+        {"policy.txt": "Employees must follow the supplied safety policy."},
+        "Build a safety policy assistant.",
+    )
+
+    class NonDictLLM:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
+        def chat_json(self, messages, **_kwargs):
+            prompt = messages[0]["content"]
+            if prompt.startswith("Create a concise plan"):
+                return {
+                    "name": "policy-assistant",
+                    "persona_instructions": "Be direct.",
+                    "retrieval": {},
+                }
+            if prompt.startswith("Propose only the built-in tools"):
+                return {"tools": []}
+            if prompt.startswith("Propose exactly three distinct"):
+                return 1  # bare integer — simulates model returning `1`
+            raise AssertionError(f"Unexpected prompt: {prompt[:80]}")
+
+    definition = generate_agent(brief, requirements, digest, NonDictLLM())  # type: ignore[arg-type]
+    with pytest.raises(AgentGenerationError, match="prompt tournament candidates"):
+        generate_prompt_candidates(definition, requirements, NonDictLLM())  # type: ignore[arg-type]
+
+
 def test_generate_cli_writes_a_typed_agent_definition(tmp_path, monkeypatch):
     docs = tmp_path / "docs"
     docs.mkdir()
