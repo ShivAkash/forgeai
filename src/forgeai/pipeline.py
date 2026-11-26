@@ -8,7 +8,7 @@ import logging
 import re
 import time
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from forgeai.config import AppConfig, load_config
@@ -328,7 +328,7 @@ def run_pipeline(
             checkpoint_report = HumanCheckpointReport(
                 original_requirements=original_requirements,
                 edited_fields=edited_fields,
-                approved_at=datetime.now(UTC),
+                approved_at=datetime.now(timezone.utc),
             )
 
         started_at, tokens_before = _start_stage(progress_callback, "generate", llm)

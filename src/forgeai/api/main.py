@@ -12,7 +12,7 @@ import tempfile
 import threading
 from contextlib import closing
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -689,7 +689,7 @@ def _quota_db() -> sqlite3.Connection:
 
 
 def _quota_used(ip_hash: str) -> int:
-    today = datetime.now(UTC).date().isoformat()
+    today = datetime.now(timezone.utc).date().isoformat()
     with closing(_quota_db()) as connection:
         row = connection.execute(
             "SELECT count FROM live_runs WHERE ip_hash = ? AND day = ?",
@@ -699,7 +699,7 @@ def _quota_used(ip_hash: str) -> int:
 
 
 def _consume_quota(ip_hash: str) -> int | None:
-    today = datetime.now(UTC).date().isoformat()
+    today = datetime.now(timezone.utc).date().isoformat()
     with closing(_quota_db()) as connection:
         connection.execute("BEGIN IMMEDIATE")
         row = connection.execute(
@@ -720,7 +720,7 @@ def _consume_quota(ip_hash: str) -> int | None:
 
 
 def _seconds_until_utc_day_end() -> str:
-    now = datetime.now(UTC)
+    now = datetime.now(timezone.utc)
     tomorrow = now.replace(hour=0, minute=0, second=0, microsecond=0).timestamp() + 86_400
     return str(max(1, int(tomorrow - now.timestamp())))
 
