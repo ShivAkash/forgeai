@@ -123,11 +123,14 @@ def _load_prompt() -> Template:
 
 def _response_format(expected_fact_count: int) -> dict[str, Any]:
     schema = _JudgeAssessment.model_json_schema()
+    schema["required"] = list(schema["properties"].keys())
+    fact_item_schema = schema["$defs"]["_FactAssessment"]
+    fact_item_schema["required"] = list(fact_item_schema["properties"].keys())
     fact_judgments_schema = schema["properties"]["fact_judgments"]
     fact_judgments_schema["minItems"] = expected_fact_count
     fact_judgments_schema["maxItems"] = expected_fact_count
     if expected_fact_count:
-        schema["$defs"]["_FactAssessment"]["properties"]["fact_index"]["enum"] = (
+        fact_item_schema["properties"]["fact_index"]["enum"] = (
             list(range(expected_fact_count))
         )
     return {

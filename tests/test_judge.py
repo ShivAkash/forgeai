@@ -238,6 +238,12 @@ def test_llm_judge_constrains_empty_fact_lists_for_refusal_cases():
     ]["properties"]["fact_judgments"]
     assert result.correct
     assert fact_schema["minItems"] == fact_schema["maxItems"] == 0
+    top_schema = llm.request[1]["extra_params"]["response_format"]["json_schema"][
+        "schema"
+    ]
+    assert set(top_schema["required"]) == set(top_schema["properties"].keys())
+    item_schema = top_schema["$defs"]["_FactAssessment"]
+    assert set(item_schema["required"]) == set(item_schema["properties"].keys())
 
 
 class AlwaysWrongJudge:
