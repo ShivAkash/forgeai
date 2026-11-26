@@ -214,3 +214,27 @@ def test_chat_json_retries_with_json_object_when_first_response_is_empty(tmp_pat
     assert result == {"questions": ["Ok?"]}
     assert len(bodies) == 2
     assert bodies[1]["response_format"] == {"type": "json_object"}
+
+
+def test_empty_chat_response_is_not_cached(tmp_path):
+    calls = 0
+
+    def handler(_request):
+        nonlocal calls
+        calls += 1
+        content = "" if calls == 1 else "recovered"
+        return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+
+    settings = LLMSettings(
+        base_url="http://test/v1",
+        cache_dir=tmp_path,
+        max_retries=1,
+    )
+    http = httpx.Client(transport=httpx.MockTransport(handler))
+    with LLMClient(settings, http_client=http) as llm:
+        first = llm.chat([{"role": "user", "content": "hi"}])
+        second = llm.chat([{"role": "user", "content": "hi"}])
+
+    assert first.content == ""
+    assert second.content == "recovered"
+    assert calls == 2

@@ -236,11 +236,7 @@ class LLMClient:
                 stop=stop_after_attempt(
                     1 if self._deadline is not None else self.settings.max_retries
                 ),
-                wait=wait_exponential(
-                    multiplier=self.settings.retry_backoff_seconds,
-                    min=self.settings.retry_backoff_seconds,
-                    max=8,
-                ),
+                wait=self._wait_seconds,
                 retry=retry_if_exception_type(
                     (httpx.TransportError, RetryableHTTPStatusError)
                 ),
@@ -290,7 +286,8 @@ class LLMClient:
             result.latency_seconds,
         )
         self._total_tokens += result.prompt_tokens + result.completion_tokens
-        self._write_cache(cache_file, result)
+        if result.content or result.tool_calls:
+            self._write_cache(cache_file, result)
         if self._token_limit is not None and self._total_tokens > self._token_limit:
             self._raise_budget_exceeded(
                 "token",
@@ -331,6 +328,21 @@ class LLMClient:
                 return repair_json(retry_response.content)
             except LLMError:
                 raise first_error
+
+    def _wait_seconds(self, state: Any) -> float:
+        exc = state.outcome.exception() if state.outcome else None
+        if isinstance(exc, RetryableHTTPStatusError) and exc.response.status_code == 429:
+            retry_after = exc.response.headers.get("retry-after")
+            if retry_after is not None:
+                try:
+                    return max(0.0, min(30.0, float(retry_after)))
+                except ValueError:
+                    pass
+        return wait_exponential(
+            multiplier=self.settings.retry_backoff_seconds,
+            min=self.settings.retry_backoff_seconds,
+            max=8,
+        )(state)
 
     @staticmethod
     def _send(client: httpx.Client, request: httpx.Request) -> httpx.Response:
