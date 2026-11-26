@@ -17,8 +17,8 @@ class LLMSettings(BaseModel):
     agent_model: str = "qwen2.5:7b-instruct"
     judge_model: str = "llama3.1:8b"
     timeout_seconds: float = Field(default=45, gt=0)
-    max_retries: int = Field(default=3, ge=1, le=10)
-    retry_backoff_seconds: float = Field(default=0.5, ge=0)
+    max_retries: int = Field(default=6, ge=1, le=10)
+    retry_backoff_seconds: float = Field(default=1.5, ge=0)
     cache_dir: Path = Path(".cache/forgeai")
 
 

@@ -10,7 +10,8 @@ from forgeai.judge.deterministic import (
     deterministic_pass,
     score_deterministically,
 )
-from forgeai.judge.llm_judge import LLMJudge
+from forgeai.judge.llm_judge import LLMJudge, LLMJudgeError
+from forgeai.llm import LLMError
 from forgeai.runner.agent_runner import AgentRunError, AgentRunner
 from forgeai.schemas import (
     CaseResult,
@@ -33,7 +34,11 @@ def evaluate_evalset(
         _evaluate_case(case, runner, judge)
         for case in evalset.cases
     ]
-    canaries = run_canaries(judge)
+    try:
+        canaries = run_canaries(judge)
+    except (LLMJudgeError, LLMError) as exc:
+        logger.warning("Canary evaluation failed, continuing without canaries: %s", exc)
+        canaries = []
 
     compared = [
         result
@@ -109,11 +114,18 @@ def _evaluate_case(
         )
 
     deterministic = score_deterministically(case, answer)
-    llm_judgment = (
-        None
-        if case.should_refuse
-        else judge.evaluate(case, answer, retrieved_chunks)
-    )
+    if case.should_refuse:
+        llm_judgment = None
+    else:
+        try:
+            llm_judgment = judge.evaluate(case, answer, retrieved_chunks)
+        except (LLMJudgeError, LLMError) as exc:
+            logger.warning(
+                "LLM judge failed case_id=%s, falling back to deterministic score: %s",
+                case.id,
+                exc,
+            )
+            llm_judgment = None
     return CaseResult(
         case_id=case.id,
         agent_answer=answer.answer,

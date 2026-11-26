@@ -191,6 +191,30 @@ def generate_prompt_candidates(
     ]
 
 
+def fallback_prompt_candidates(
+    definition: AgentDefinition,
+    requirements: Requirements,
+) -> list[AgentDefinition]:
+    """Return three deterministic style variants preserving all fixed safety rules."""
+    styles = [
+        "Present answers with clear headings, concise bullet points, and direct citations.",
+        "Lead with a direct one-sentence answer followed by supporting document evidence.",
+        "Use a structured step-by-step explanation tailored to the reader with exact citations.",
+    ]
+    return [
+        definition.model_copy(
+            update={
+                "system_prompt": _build_system_prompt(
+                    definition.name,
+                    style,
+                    requirements,
+                )
+            }
+        )
+        for style in styles
+    ]
+
+
 def _chat_model(
     llm: LLMClient,
     messages: list[dict[str, Any]],

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 from string import Template
 
@@ -21,6 +22,9 @@ from forgeai.schemas import (
     GroundabilityVerdict,
     Requirements,
 )
+
+
+logger = logging.getLogger(__name__)
 
 
 class GroundabilityError(ValueError):
@@ -102,9 +106,15 @@ def assess_groundability(
             )
             judgment = GroundabilityJudgment.model_validate(raw_judgment)
         except (LLMError, ValidationError) as exc:
-            raise GroundabilityError(
-                f"Could not assess groundability for topic {topic!r}: {exc}"
-            ) from exc
+            logger.warning(
+                "Groundability LLM check failed for topic=%r, using deterministic fallback: %s",
+                topic,
+                exc,
+            )
+            judgment = GroundabilityJudgment(
+                can_answer=bool(evidence) and coverage >= topic_coverage_floor,
+                rationale="Deterministic retrieval fallback (LLM judge unavailable).",
+            )
 
         if not evidence or (
             not judgment.can_answer and coverage >= topic_coverage_floor

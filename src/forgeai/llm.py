@@ -338,18 +338,25 @@ class LLMClient:
                 raise first_error
 
     def _wait_seconds(self, state: Any) -> float:
+        if self.settings.retry_backoff_seconds <= 0:
+            return 0.0
         exc = state.outcome.exception() if state.outcome else None
         if isinstance(exc, RetryableHTTPStatusError) and exc.response.status_code == 429:
             retry_after = exc.response.headers.get("retry-after")
             if retry_after is not None:
                 try:
-                    return max(0.0, min(30.0, float(retry_after)))
+                    return max(0.0, min(65.0, float(retry_after)))
                 except ValueError:
                     pass
+            return wait_exponential(
+                multiplier=max(2.0, self.settings.retry_backoff_seconds),
+                min=2.0,
+                max=30.0,
+            )(state)
         return wait_exponential(
             multiplier=self.settings.retry_backoff_seconds,
             min=self.settings.retry_backoff_seconds,
-            max=8,
+            max=12.0,
         )(state)
 
     @staticmethod

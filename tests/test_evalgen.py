@@ -697,3 +697,53 @@ def test_ambiguous_fallback_recovers_when_ambiguous_llm_facts_are_paraphrased(
     assert result.exit_code == 0, result.output
     evalset = load_json(output / "evalset.json", EvalSetReport)
     assert evalset.type_counts["ambiguous"] >= 3
+
+
+def test_generate_evalset_survives_rate_limited_batches(tmp_path, monkeypatch):
+    from forgeai.llm import LLMError
+
+    class Flaky429LLM(EvalGeneratorLLM):
+        def chat_json(self, messages, **kwargs):
+            prompt = " ".join(messages[0]["content"].split()).casefold()
+            if "ambiguous or underspecified wording" in prompt:
+                raise LLMError("Retryable HTTP status 429")
+            return super().chat_json(messages, **kwargs)
+
+    docs = tmp_path / "docs"
+    _write_corpus(docs, "hr")
+    requirements = Requirements(
+        scope="Answer HR questions.",
+        audience="Staff",
+        tone="Clear",
+        must_answer=["Leave and conduct"],
+        must_refuse=["Unrelated topics"],
+    )
+    requirements_path = tmp_path / "requirements.json"
+    save_json(requirements_path, requirements)
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        "retrieval:\n  chunk_size: 50\n  overlap: 10\n  embedding_backend: hashing\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr("forgeai.cli.LLMClient", lambda _settings: Flaky429LLM())
+    output = tmp_path / "run"
+
+    result = CliRunner().invoke(
+        app,
+        [
+            "evalgen",
+            "--docs",
+            str(docs),
+            "--requirements",
+            str(requirements_path),
+            "--out",
+            str(output),
+            "--config",
+            str(config_path),
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    evalset = load_json(output / "evalset.json", EvalSetReport)
+    assert len(evalset.cases) >= 20
+    assert evalset.type_counts["ambiguous"] >= 3

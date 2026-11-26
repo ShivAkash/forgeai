@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
-from forgeai.generator.generate import generate_prompt_candidates
+from forgeai.generator.generate import (
+    AgentGenerationError,
+    fallback_prompt_candidates,
+    generate_prompt_candidates,
+)
 from forgeai.judge.llm_judge import LLMJudge
 from forgeai.judge.run import evaluate_evalset
-from forgeai.llm import LLMClient
+from forgeai.llm import LLMClient, LLMError
 from forgeai.runner.agent_runner import AgentRunner
 from forgeai.schemas import (
     AgentDefinition,
@@ -18,6 +23,9 @@ from forgeai.schemas import (
     PromptTournamentReport,
     Requirements,
 )
+
+
+logger = logging.getLogger(__name__)
 
 
 class PromptTournamentError(ValueError):
@@ -36,7 +44,14 @@ def run_prompt_tournament(
     if not evalset.cases:
         raise PromptTournamentError("Cannot run a prompt tournament on an empty eval set.")
 
-    candidates = generate_prompt_candidates(definition, requirements, llm)
+    try:
+        candidates = generate_prompt_candidates(definition, requirements, llm)
+    except (AgentGenerationError, LLMError) as exc:
+        logger.warning(
+            "Prompt candidate generation failed, using deterministic style variants: %s",
+            exc,
+        )
+        candidates = fallback_prompt_candidates(definition, requirements)
     if len(candidates) != 3:
         raise PromptTournamentError(
             "Prompt generator must return exactly three candidates."

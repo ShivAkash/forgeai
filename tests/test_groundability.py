@@ -191,3 +191,34 @@ def test_groundability_ignores_extra_judgment_fields(tmp_path):
 
     assert updated.must_answer == ["annual paid leave allowance"]
     assert report.assessments[0].verdict == GroundabilityVerdict.SUPPORTED
+
+
+def test_groundability_falls_back_deterministically_on_llm_error(tmp_path):
+    from forgeai.llm import LLMError
+
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "leave.md").write_text(
+        "Employees receive 20 days of annual paid leave each year.",
+        encoding="utf-8",
+    )
+    requirements = Requirements(
+        scope="Leave policy",
+        audience="Employees",
+        tone="Clear",
+        must_answer=["annual paid leave allowance"],
+    )
+
+    class FailingJudge:
+        def chat_json(self, _messages, **_kwargs):
+            raise LLMError("Retryable HTTP status 429")
+
+    updated, report = assess_groundability(
+        requirements,
+        docs,
+        FailingJudge(),  # type: ignore[arg-type]
+        config_path=hashing_config(tmp_path),
+    )
+
+    assert updated.must_answer == ["annual paid leave allowance"]
+    assert report.assessments[0].verdict == GroundabilityVerdict.SUPPORTED

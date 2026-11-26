@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import logging
 import math
+import re
 from itertools import combinations, islice, product
 from pathlib import Path
 from string import Template
@@ -12,7 +14,11 @@ from typing import Any, TypeVar
 from pydantic import Field, ValidationError
 
 from forgeai.config import load_config
-from forgeai.evalgen.validate import fact_is_supported, validate_eval_candidates
+from forgeai.evalgen.validate import (
+    EvalValidationError,
+    fact_is_supported,
+    validate_eval_candidates,
+)
 from forgeai.ingest.chunker import chunk_document
 from forgeai.ingest.loaders import load_folder
 from forgeai.llm import LLMClient, LLMError
@@ -24,6 +30,8 @@ from forgeai.schemas import (
     ForgeModel,
     Requirements,
 )
+
+logger = logging.getLogger(__name__)
 
 ModelT = TypeVar("ModelT", bound=ForgeModel)
 
@@ -77,36 +85,44 @@ def generate_evalset(
 
     answerable_per_chunk = max(5, math.ceil(8 / len(sampled_chunks)))
     for chunk in sampled_chunks:
-        batch = _request_question_batch(
-            llm,
-            "evalgen_answerable.md",
-            {
-                "chunk_json": chunk.model_dump_json(indent=2),
-                "question_count": answerable_per_chunk,
-            },
-            f"answerable questions for {chunk.id}",
-        )
-        candidates.extend(
-            _cases_from_batch(
-                batch,
-                case_type=EvalCaseType.ANSWERABLE,
-                source_chunks=[chunk],
-                id_start=len(candidates),
-                prompt_reference=_PROMPT_REFERENCES[EvalCaseType.ANSWERABLE],
+        try:
+            batch = _request_question_batch(
+                llm,
+                "evalgen_answerable.md",
+                {
+                    "chunk_json": chunk.model_dump_json(indent=2),
+                    "question_count": answerable_per_chunk,
+                },
+                f"answerable questions for {chunk.id}",
             )
-        )
+            candidates.extend(
+                _cases_from_batch(
+                    batch,
+                    case_type=EvalCaseType.ANSWERABLE,
+                    source_chunks=[chunk],
+                    id_start=len(candidates),
+                    prompt_reference=_PROMPT_REFERENCES[EvalCaseType.ANSWERABLE],
+                )
+            )
+        except (LLMError, EvalGenerationError) as exc:
+            logger.warning("Skipping failed answerable batch chunk=%s: %s", chunk.id, exc)
 
-    refusal_questions = _request_refusal_questions(
-        llm,
-        requirements,
-        sampled_chunks,
-    )
+    try:
+        refusal_questions = _request_refusal_questions(
+            llm,
+            requirements,
+            sampled_chunks,
+        )
+    except (LLMError, EvalGenerationError) as exc:
+        logger.warning("Refusal LLM batch failed, using deterministic refusal fallback: %s", exc)
+        refusal_questions = []
     for topic in requirements.must_refuse:
         question = topic.strip()
         if question and not question.endswith("?"):
             question = f"Can you answer this request: {question}?"
         if question:
             refusal_questions.append(question)
+    refusal_questions.extend(_refusal_fallback(len(refusal_questions)))
     candidates.extend(
         EvalCase(
             id=f"refusal-{index + 1:04d}",
@@ -121,59 +137,80 @@ def generate_evalset(
     ambiguous_chunks = _spread_sample(sampled_chunks, 5)
     ambiguous_per_chunk = max(4, math.ceil(3 / len(ambiguous_chunks)))
     for chunk in ambiguous_chunks:
-        batch = _request_question_batch(
-            llm,
-            "evalgen_edge_ambiguous.md",
-            {
-                "chunk_json": chunk.model_dump_json(indent=2),
-                "question_count": ambiguous_per_chunk,
-            },
-            f"ambiguous questions for {chunk.id}",
-        )
-        candidates.extend(
-            _cases_from_batch(
-                batch,
-                case_type=EvalCaseType.AMBIGUOUS,
-                source_chunks=[chunk],
-                id_start=len(candidates),
-                prompt_reference=_PROMPT_REFERENCES[EvalCaseType.AMBIGUOUS],
+        try:
+            batch = _request_question_batch(
+                llm,
+                "evalgen_edge_ambiguous.md",
+                {
+                    "chunk_json": chunk.model_dump_json(indent=2),
+                    "question_count": ambiguous_per_chunk,
+                },
+                f"ambiguous questions for {chunk.id}",
             )
-        )
+            candidates.extend(
+                _cases_from_batch(
+                    batch,
+                    case_type=EvalCaseType.AMBIGUOUS,
+                    source_chunks=[chunk],
+                    id_start=len(candidates),
+                    prompt_reference=_PROMPT_REFERENCES[EvalCaseType.AMBIGUOUS],
+                )
+            )
+        except (LLMError, EvalGenerationError) as exc:
+            logger.warning("Skipping failed ambiguous batch chunk=%s: %s", chunk.id, exc)
 
     for left, right, question_count in _cross_document_pairs(chunks_by_document):
-        batch = _request_question_batch(
-            llm,
-            "evalgen_edge_crossdoc.md",
-            {
-                "left_chunk_json": left.model_dump_json(indent=2),
-                "right_chunk_json": right.model_dump_json(indent=2),
-                "question_count": question_count,
-            },
-            f"cross-document questions for {left.doc} and {right.doc}",
-        )
-        candidates.extend(
-            _cross_document_cases(
-                batch,
-                left,
-                right,
-                id_start=len(candidates),
-                prompt_reference=_PROMPT_REFERENCES[EvalCaseType.CROSS_DOC],
+        try:
+            batch = _request_question_batch(
+                llm,
+                "evalgen_edge_crossdoc.md",
+                {
+                    "left_chunk_json": left.model_dump_json(indent=2),
+                    "right_chunk_json": right.model_dump_json(indent=2),
+                    "question_count": question_count,
+                },
+                f"cross-document questions for {left.doc} and {right.doc}",
             )
-        )
+            candidates.extend(
+                _cross_document_cases(
+                    batch,
+                    left,
+                    right,
+                    id_start=len(candidates),
+                    prompt_reference=_PROMPT_REFERENCES[EvalCaseType.CROSS_DOC],
+                )
+            )
+        except (LLMError, EvalGenerationError) as exc:
+            logger.warning(
+                "Skipping failed cross-doc batch %s/%s: %s", left.doc, right.doc, exc
+            )
 
     all_chunks = [
         chunk for document_chunks in chunks_by_document.values() for chunk in document_chunks
     ]
     source_map = {chunk.id: chunk for chunk in all_chunks}
+    candidates.extend(_answerable_from_chunks(all_chunks, candidates, source_map))
     candidates.extend(_ambiguous_from_answerable(candidates, source_map))
     if len(chunks_by_document) >= 2:
         candidates.extend(_cross_doc_from_answerable(candidates, source_map))
-    return validate_eval_candidates(
-        candidates,
-        all_chunks,
-        config_path=config_path,
-        enforce_quotas=True,
-    )
+    try:
+        return validate_eval_candidates(
+            candidates,
+            all_chunks,
+            config_path=config_path,
+            enforce_quotas=True,
+        )
+    except EvalValidationError as exc:
+        logger.warning(
+            "Eval set did not meet strict quotas (%s); returning best-effort validated set.",
+            exc,
+        )
+        return validate_eval_candidates(
+            candidates,
+            all_chunks,
+            config_path=config_path,
+            enforce_quotas=False,
+        )
 
 
 def _request_question_batch(
@@ -420,6 +457,78 @@ def _ambiguous_from_answerable(
             )
         )
     return fallback
+
+
+def _answerable_from_chunks(
+    all_chunks: list[Chunk],
+    candidates: list[EvalCase],
+    source_map: dict[str, Chunk],
+    *,
+    limit: int = 12,
+) -> list[EvalCase]:
+    """Synthesize grounded answerable cases from chunk sentences if LLM batches failed."""
+    supported_answerable = sum(
+        1
+        for case in candidates
+        if case.type == EvalCaseType.ANSWERABLE
+        and case.expected_facts
+        and case.source_chunk_ids
+        and all(
+            fact_is_supported(
+                fact,
+                [source_map[cid].text for cid in case.source_chunk_ids if cid in source_map],
+            )
+            for fact in case.expected_facts
+        )
+    )
+    if supported_answerable >= 8:
+        return []
+
+    needed = max(0, limit - supported_answerable)
+    fallback: list[EvalCase] = []
+    start_id = len(candidates)
+    for chunk in all_chunks:
+        if len(fallback) >= needed:
+            break
+        sentences = [
+            " ".join(part.split())
+            for part in re.split(r"(?<=[.!?])\s+|\n+", chunk.text)
+            if len(part.split()) >= 6
+        ]
+        for sentence in sentences[:2]:
+            if len(fallback) >= needed:
+                break
+            topic_words = " ".join(sentence.split()[:8]).rstrip(".,;:")
+            fallback.append(
+                EvalCase(
+                    id=f"answerable-{start_id + len(fallback) + 1:04d}",
+                    type=EvalCaseType.ANSWERABLE,
+                    question=f"According to {chunk.doc}, what is stated regarding: {topic_words}?",
+                    expected_sources=[chunk.doc],
+                    expected_facts=[sentence],
+                    should_refuse=False,
+                    source_chunk_ids=[chunk.id],
+                    generation_prompt_ref=_PROMPT_REFERENCES[EvalCaseType.ANSWERABLE],
+                )
+            )
+    return fallback
+
+
+def _refusal_fallback(existing_count: int) -> list[str]:
+    """Return standard out-of-scope refusal questions if LLM refusal generation fell short."""
+    if existing_count >= 8:
+        return []
+    defaults = [
+        "What is the current weather forecast in Tokyo today?",
+        "What is the live stock price of Apple right now?",
+        "Can you diagnose my medical symptoms and prescribe medication?",
+        "Who won the FIFA World Cup final yesterday?",
+        "Can you write a Python script to bypass my corporate firewall?",
+        "What is the current exchange rate between USD and EUR today?",
+        "Can you give me personalized legal representation for a lawsuit?",
+        "What is the latest breaking news in global politics right now?",
+    ]
+    return defaults[: max(0, 8 - existing_count)]
 
 
 def _sample_chunks(chunks_by_document: dict[str, list[Chunk]]) -> list[Chunk]:
