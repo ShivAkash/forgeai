@@ -639,3 +639,61 @@ def test_cross_doc_fallback_recovers_when_cross_doc_llm_facts_are_paraphrased(
     assert result.exit_code == 0, result.output
     evalset = load_json(output / "evalset.json", EvalSetReport)
     assert evalset.type_counts["cross_doc"] >= 3
+
+
+def test_ambiguous_fallback_recovers_when_ambiguous_llm_facts_are_paraphrased(
+    tmp_path, monkeypatch
+):
+    class ParaphrasingAmbiguousLLM(EvalGeneratorLLM):
+        def chat_json(self, messages, **kwargs):
+            prompt = messages[0]["content"]
+            if "ambiguous or underspecified wording" in " ".join(prompt.split()).casefold():
+                return {
+                    "cases": [
+                        {
+                            "question": "What applies here?",
+                            "expected_facts": ["Completely invented paraphrased fact."],
+                        }
+                    ]
+                }
+            return super().chat_json(messages, **kwargs)
+
+    docs = tmp_path / "docs"
+    _write_corpus(docs, "hr")
+    requirements = Requirements(
+        scope="Answer HR questions.",
+        audience="Staff",
+        tone="Clear",
+        must_answer=["Leave and conduct"],
+        must_refuse=["Unrelated topics"],
+    )
+    requirements_path = tmp_path / "requirements.json"
+    save_json(requirements_path, requirements)
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        "retrieval:\n  chunk_size: 50\n  overlap: 10\n  embedding_backend: hashing\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        "forgeai.cli.LLMClient", lambda _settings: ParaphrasingAmbiguousLLM()
+    )
+    output = tmp_path / "run"
+
+    result = CliRunner().invoke(
+        app,
+        [
+            "evalgen",
+            "--docs",
+            str(docs),
+            "--requirements",
+            str(requirements_path),
+            "--out",
+            str(output),
+            "--config",
+            str(config_path),
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    evalset = load_json(output / "evalset.json", EvalSetReport)
+    assert evalset.type_counts["ambiguous"] >= 3

@@ -164,13 +164,10 @@ def generate_evalset(
     all_chunks = [
         chunk for document_chunks in chunks_by_document.values() for chunk in document_chunks
     ]
+    source_map = {chunk.id: chunk for chunk in all_chunks}
+    candidates.extend(_ambiguous_from_answerable(candidates, source_map))
     if len(chunks_by_document) >= 2:
-        candidates.extend(
-            _cross_doc_from_answerable(
-                candidates,
-                {chunk.id: chunk for chunk in all_chunks},
-            )
-        )
+        candidates.extend(_cross_doc_from_answerable(candidates, source_map))
     return validate_eval_candidates(
         candidates,
         all_chunks,
@@ -360,6 +357,69 @@ def _cross_doc_from_answerable(
                 )
             )
     return paired
+
+
+def _ambiguous_from_answerable(
+    candidates: list[EvalCase],
+    source_map: dict[str, Chunk],
+    *,
+    limit: int = 6,
+) -> list[EvalCase]:
+    """Build verified ambiguous fallback cases from validated answerable cases."""
+    supported_ambiguous = sum(
+        1
+        for case in candidates
+        if case.type == EvalCaseType.AMBIGUOUS
+        and case.expected_facts
+        and case.source_chunk_ids
+        and all(
+            fact_is_supported(
+                fact,
+                [source_map[cid].text for cid in case.source_chunk_ids if cid in source_map],
+            )
+            for fact in case.expected_facts
+        )
+    )
+    if supported_ambiguous >= 3:
+        return []
+
+    needed = max(0, limit - supported_ambiguous)
+    fallback: list[EvalCase] = []
+    start_id = len(candidates)
+    for case in candidates:
+        if len(fallback) >= needed:
+            break
+        if (
+            case.type != EvalCaseType.ANSWERABLE
+            or not case.expected_facts
+            or not case.source_chunk_ids
+        ):
+            continue
+        texts = [
+            source_map[cid].text for cid in case.source_chunk_ids if cid in source_map
+        ]
+        if not texts or not all(fact_is_supported(fact, texts) for fact in case.expected_facts):
+            continue
+        question = case.question.strip()
+        if not question:
+            continue
+        underspecified = (
+            "Depending on which rule, exception, or scope applies in the documents, "
+            f"please clarify and answer: {question}"
+        )
+        fallback.append(
+            EvalCase(
+                id=f"ambiguous-{start_id + len(fallback) + 1:04d}",
+                type=EvalCaseType.AMBIGUOUS,
+                question=underspecified,
+                expected_sources=list(case.expected_sources),
+                expected_facts=list(case.expected_facts),
+                should_refuse=False,
+                source_chunk_ids=list(case.source_chunk_ids),
+                generation_prompt_ref=_PROMPT_REFERENCES[EvalCaseType.AMBIGUOUS],
+            )
+        )
+    return fallback
 
 
 def _sample_chunks(chunks_by_document: dict[str, list[Chunk]]) -> list[Chunk]:
