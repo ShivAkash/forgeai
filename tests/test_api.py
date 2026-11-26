@@ -242,3 +242,83 @@ def test_forwarded_client_ip_preserves_run_ownership_and_head_health(
     assert events.status_code == 200
     assert '"type": "fallback"' in events.text
     assert other_client.status_code == 404
+
+
+def test_completed_live_run_chat_falls_back_to_own_documents_not_hr_policy(
+    tmp_path, monkeypatch
+):
+    from forgeai.schemas import AgentDefinition, RetrievalConfig
+    from forgeai.store import save_yaml
+
+    monkeypatch.setattr(api, "_STATE_DIR", tmp_path / "web-state")
+    monkeypatch.setattr(api, "_RUN_LIMIT", 2)
+    monkeypatch.setattr(api, "_replay_only", lambda: False)
+    monkeypatch.setattr(api, "_RUNS", {})
+
+    docs_dir = tmp_path / "docs"
+    docs_dir.mkdir()
+    (docs_dir / "paper.txt").write_text(
+        "Event bottlenecks occur at narrow doorways in TwoRoom navigation.",
+        encoding="utf-8",
+    )
+    out_dir = tmp_path / "out"
+    out_dir.mkdir()
+    save_yaml(
+        out_dir / "agent.yaml",
+        AgentDefinition(
+            name="paper-agent",
+            system_prompt="Answer from paper.",
+            doc_folder=docs_dir,
+            retrieval=RetrievalConfig(
+                chunk_size=120,
+                overlap=10,
+                top_k=3,
+            ),
+            model="test-model",
+        ),
+    )
+    config_file = tmp_path / "config.yaml"
+    config_file.write_text(
+        "retrieval:\n  embedding_backend: hashing\n  minimum_relevance: 0.01\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("FORGEAI_CONFIG", str(config_file))
+
+    run_id = "live-run-1"
+    with api._RUNS_LOCK:
+        record = api.RunRecord(
+            run_id=run_id,
+            owner_key="",
+            root_dir=tmp_path,
+            docs_dir=docs_dir,
+            output_dir=out_dir,
+            mode="live",
+            done=True,
+        )
+        api._RUNS[run_id] = record
+
+    monkeypatch.setattr(
+        api,
+        "_live_chat",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(LLMError("429 Too Many Requests")),
+    )
+
+    with TestClient(api.app) as client:
+        # Match FastAPI TestClient's client.host ("testclient") hash.
+        import hashlib
+
+        with api._RUNS_LOCK:
+            record.owner_key = hashlib.sha256(b"testclient").hexdigest()
+
+        response = client.post(
+            "/api/chat",
+            json={"run_id": run_id, "question": "What happens at narrow doorways?"},
+        )
+
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["mode"] == "live"
+    assert "TwoRoom navigation" in payload["answer"]["answer"]
+    assert payload["fallback_reason"]
+    assert record.mode == "live"
+    assert record.demo_id is None

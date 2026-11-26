@@ -35,8 +35,9 @@ from forgeai.schemas import (
     EvalSetReport,
     EvaluationReport,
     GroundabilityReport,
-    Requirements,
     OptimizationReport,
+    OutputSource,
+    Requirements,
     RunReport,
 )
 from forgeai.store import load_json, load_yaml
@@ -392,8 +393,13 @@ async def chat(request: Request, body: ChatRequest) -> dict[str, Any]:
 
     record = _get_owned_run(body.run_id, request)
     if record.mode == "replay" and record.demo_id:
+        replay_dir = (
+            record.output_dir
+            if (record.output_dir / "evalset.json").is_file()
+            else _DEMO_DIRS[record.demo_id]
+        )
         return _replay_chat(
-            _DEMO_DIRS[record.demo_id],
+            replay_dir,
             body.question,
             body.run_id,
             fallback_reason=record.fallback_reason,
@@ -415,6 +421,16 @@ async def chat(request: Request, body: ChatRequest) -> dict[str, Any]:
         return {"run_id": body.run_id, "mode": "live", **result}
     except Exception as exc:
         logger.exception("Live chat failed run_id=%s", body.run_id)
+        if (record.output_dir / "agent.yaml").is_file():
+            try:
+                return await asyncio.to_thread(
+                    _live_chat_fallback,
+                    record,
+                    body.question,
+                    _safe_error_message(exc),
+                )
+            except Exception:
+                logger.exception("Extractive chat fallback failed run_id=%s", body.run_id)
         if not _is_provider_failure(exc):
             raise HTTPException(status_code=502, detail="Chat failed. Try a replay demo.") from exc
         _switch_to_replay(record, str(exc))
@@ -556,6 +572,86 @@ def _live_chat(agent_path: Path, docs_dir: Path, question: str) -> dict[str, Any
             chunk.model_dump(mode="json") for chunk in runner.last_retrieved_chunks
         ],
         "tool_calls": runner.last_tool_calls,
+        "available_tools": [tool.name for tool in runner.definition.tools],
+        "output_contract": runner.output_schema,
+    }
+
+
+def _live_chat_fallback(
+    record: RunRecord,
+    question: str,
+    reason: str,
+) -> dict[str, Any]:
+    if (record.output_dir / "evalset.json").is_file() and (
+        record.output_dir / "judge_report.json"
+    ).is_file():
+        try:
+            saved = _replay_chat(
+                record.output_dir,
+                question,
+                record.run_id,
+                fallback_reason=reason,
+            )
+            answer_text = str(saved.get("answer", {}).get("answer", ""))
+            if answer_text and not answer_text.startswith(
+                ("LLM request failed:", "Agent output violates", "Agent returned invalid")
+            ):
+                return saved
+        except HTTPException:
+            pass
+
+    config_env = os.getenv("FORGEAI_CONFIG")
+    config = load_config(config_env)
+    with LLMClient(config.llm) as llm:
+        runner = AgentRunner.from_file(
+            record.output_dir / "agent.yaml",
+            doc_folder=record.docs_dir,
+            llm=llm,
+            config_path=Path(config_env) if config_env else None,
+        )
+    hits = runner.retriever.retrieve(question)
+    relevant = [hit for hit in hits if hit.score >= runner.minimum_relevance]
+    if not relevant:
+        return {
+            "run_id": record.run_id,
+            "mode": "live",
+            "fallback_reason": reason,
+            "question": question,
+            "answer": {
+                "answer": "I cannot answer that from the supplied documents.",
+                "sources": [],
+                "refused": True,
+                "refusal_reason": "No sufficiently relevant supporting excerpt was retrieved.",
+            },
+            "retrieved_chunks": [],
+            "tool_calls": [],
+            "tool_calls_captured": False,
+            "available_tools": [tool.name for tool in runner.definition.tools],
+            "output_contract": runner.output_schema,
+        }
+
+    top_chunks = [hit.chunk for hit in relevant[:3]]
+    excerpts = "\n\n".join(
+        f"[{chunk.doc} · {chunk.id}]\n{' '.join(chunk.text.split())[:650]}"
+        for chunk in top_chunks
+    )
+    return {
+        "run_id": record.run_id,
+        "mode": "live",
+        "fallback_reason": reason,
+        "question": question,
+        "answer": {
+            "answer": f"Retrieval-grounded excerpts from your documents:\n\n{excerpts}",
+            "sources": [
+                OutputSource(doc=chunk.doc, chunk_id=chunk.id).model_dump(mode="json")
+                for chunk in top_chunks
+            ],
+            "refused": False,
+            "refusal_reason": None,
+        },
+        "retrieved_chunks": [chunk.model_dump(mode="json") for chunk in top_chunks],
+        "tool_calls": [],
+        "tool_calls_captured": False,
         "available_tools": [tool.name for tool in runner.definition.tools],
         "output_contract": runner.output_schema,
     }

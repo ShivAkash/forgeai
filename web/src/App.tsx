@@ -553,9 +553,10 @@ function App() {
     }
   }
 
-  async function runChat(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!chatQuestion.trim()) return
+  async function submitChatQuestion(nextQuestion: string) {
+    const trimmed = nextQuestion.trim()
+    if (!trimmed) return
+    setChatQuestion(nextQuestion)
     setChatBusy(true)
     setChatError('')
     setChatResponse(null)
@@ -563,7 +564,7 @@ function App() {
       const response = await fetchJson<ChatResponse>('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ run_id: activeRunId, question: chatQuestion }),
+        body: JSON.stringify({ run_id: activeRunId, question: nextQuestion }),
       })
       setChatResponse(response)
       setActiveMode(response.mode)
@@ -572,6 +573,11 @@ function App() {
     } finally {
       setChatBusy(false)
     }
+  }
+
+  async function runChat(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    await submitChatQuestion(chatQuestion)
   }
 
   function chooseDemo(id: string) {
@@ -663,6 +669,7 @@ function App() {
                 payload={payload} activeRunId={activeRunId} response={chatResponse}
                 error={chatError} busy={chatBusy} question={chatQuestion}
                 onQuestion={setChatQuestion} onSubmit={runChat}
+                onSelectSuggestion={(value) => { void submitChatQuestion(value) }}
               />}
               {page === 'demos' && <DemoLibrary demos={demos} activeRunId={activeRunId} onSelect={chooseDemo} />}
               {page === 'defense' && <JudgeDefense payload={payload} />}
@@ -950,7 +957,7 @@ function EvalExplorer({
 }
 
 function ChatRunner({
-  payload, activeRunId, response, error, busy, question, onQuestion, onSubmit,
+  payload, activeRunId, response, error, busy, question, onQuestion, onSubmit, onSelectSuggestion,
 }: {
   payload: RunPayload
   activeRunId: string
@@ -960,6 +967,7 @@ function ChatRunner({
   question: string
   onQuestion: (value: string) => void
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
+  onSelectSuggestion: (value: string) => void
 }) {
   const examples = payload.evalset.cases.slice(0, 8)
   return <>
@@ -983,7 +991,7 @@ function ChatRunner({
         <form className="chat-composer" onSubmit={onSubmit}><label className="sr-only" htmlFor="chat-question">Question</label><textarea id="chat-question" value={question} onChange={(event) => onQuestion(event.target.value)} placeholder="Ask a question about the agent's knowledge…" rows={2} maxLength={2000} /><button className="button button-primary" type="submit" disabled={busy || !question.trim()}>{busy ? <LoaderCircle className="spin" size={16} /> : <Play size={15} fill="currentColor" />} Send</button></form>
         {error && <div className="chat-error" role="alert"><Info size={14} />{error}</div>}
       </section>
-      <aside className="panel suggestions-panel"><PanelTitle icon={FlaskConical} title="Try an eval question" subtitle="Replay answers are saved from evaluation runs." />{examples.map((item) => <button className="suggestion" key={item.id} onClick={() => onQuestion(item.question)}><span className="type-pill">{item.type.replaceAll('_', ' ')}</span><span>{item.question}</span><ArrowUpRight size={14} /></button>)}<div className="replay-notice"><Info size={15} /><span>Replay matches exact saved questions. Live chat calls the configured model provider.</span></div></aside>
+      <aside className="panel suggestions-panel"><PanelTitle icon={FlaskConical} title="Try an eval question" subtitle="Replay answers are saved from evaluation runs." />{examples.map((item) => <button type="button" className="suggestion" key={item.id} disabled={busy} onClick={() => onSelectSuggestion(item.question)}><span className="type-pill">{item.type.replaceAll('_', ' ')}</span><span>{item.question}</span><ArrowUpRight size={14} /></button>)}<div className="replay-notice"><Info size={15} /><span>Replay matches exact saved questions. Live chat calls the configured model provider.</span></div></aside>
     </div>
   </>
 }
