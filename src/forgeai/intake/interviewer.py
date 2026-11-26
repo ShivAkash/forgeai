@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+import logging
 from pathlib import Path
 from string import Template
 
 from pydantic import Field, ValidationError
 
-from forgeai.llm import LLMClient
+from forgeai.llm import LLMClient, LLMError
 from forgeai.schemas import (
     AnswersFile,
     Clarification,
@@ -16,6 +17,9 @@ from forgeai.schemas import (
     ForgeModel,
     Requirements,
 )
+
+
+logger = logging.getLogger(__name__)
 
 
 class IntakeError(ValueError):
@@ -55,11 +59,18 @@ def propose_questions(
         brief=brief,
         digest_json=digest.model_dump_json(indent=2),
     )
-    raw = llm.chat_json([{"role": "user", "content": prompt}], temperature=0)
     try:
+        raw = llm.chat_json([{"role": "user", "content": prompt}], temperature=0)
         candidates = QuestionCandidates.model_validate(raw)
-    except ValidationError as exc:
-        raise IntakeError(f"Question proposal did not match its schema: {exc}") from exc
+    except (LLMError, ValidationError) as exc:
+        logger.warning("Intake question proposal failed, using fallback questions: %s", exc)
+        return ClarifyingQuestions(
+            questions=[
+                "Who is the primary audience for the assistant?",
+                "What tone and level of detail should answers use?",
+                "What topics outside the documents must always be refused?",
+            ]
+        )
 
     questions: list[str] = []
     seen: set[str] = set()
@@ -126,13 +137,37 @@ def build_requirements(
         digest_json=digest.model_dump_json(indent=2),
         clarifications_json=answers.model_dump_json(indent=2),
     )
-    raw = llm.chat_json([{"role": "user", "content": prompt}], temperature=0)
-    try:
-        draft = RequirementDraft.model_validate(raw)
-    except ValidationError as exc:
-        raise IntakeError(f"Requirement extraction did not match its schema: {exc}") from exc
-
     warnings = _deduplicate(answers.warnings)
+    try:
+        raw = llm.chat_json([{"role": "user", "content": prompt}], temperature=0)
+        draft = RequirementDraft.model_validate(raw)
+    except (LLMError, ValidationError) as exc:
+        logger.warning("Intake requirement extraction failed, using fallback: %s", exc)
+        headings = [
+            heading
+            for doc in digest.documents
+            for heading in doc.headings
+            if heading.strip()
+        ]
+        must_answer = _deduplicate(headings[:5]) or [
+            " ".join(brief.split()[:12]) or "Document-grounded questions"
+        ]
+        warnings = _deduplicate(
+            [
+                *warnings,
+                "Requirement extraction fell back to deterministic brief/digest summary.",
+            ]
+        )
+        return Requirements(
+            scope="Answer strictly from the supplied documents within the user's brief.",
+            audience="Target readers specified in the brief",
+            tone="Clear, concise, and professional",
+            must_answer=must_answer,
+            must_refuse=["Topics or claims not supported by the supplied documents"],
+            clarifications=answers.clarifications,
+            warnings=warnings,
+        )
+
     return Requirements(
         scope=draft.scope.strip(),
         audience=draft.audience.strip(),

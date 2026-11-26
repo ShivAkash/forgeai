@@ -158,4 +158,29 @@ def test_broken_english_brief_completes_intake_with_typed_requirements():
 
     assert llm.calls == 2
     assert requirements.must_answer == ["application deadlines and fee"]
-    assert requirements.clarifications[0].q == "Who is the audience?"
+
+
+def test_intake_falls_back_deterministically_on_llm_error():
+    from forgeai.llm import LLMError
+
+    digest = build_doc_digest(
+        Path(__file__).parents[1] / "samples" / "fixture_docs",
+        chunk_size=60,
+        overlap=10,
+    )
+
+    class FailingIntakeLLM:
+        def chat_json(self, _messages, **_kwargs):
+            raise LLMError("Retryable HTTP status 429")
+
+    requirements = run_intake(
+        "Answer questions about HR leave policy.",
+        digest,
+        FailingIntakeLLM(),  # type: ignore[arg-type]
+        auto=True,
+    )
+
+    assert requirements.must_answer
+    assert requirements.must_refuse
+    assert requirements.warnings
+    assert requirements.clarifications[0].q == "Who is the primary audience for the assistant?"

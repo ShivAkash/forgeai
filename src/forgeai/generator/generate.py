@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 from string import Template
 from typing import Any, TypeVar
@@ -24,6 +25,8 @@ from forgeai.schemas import (
     SelectedTool,
     ToolSpec,
 )
+
+logger = logging.getLogger(__name__)
 
 ModelT = TypeVar("ModelT", bound=ForgeModel)
 
@@ -100,12 +103,24 @@ def generate_agent(
         retrieval_baseline_json=baseline.model_dump_json(indent=2),
         retrieval_bounds_json=json.dumps(_RETRIEVAL_BOUNDS, indent=2),
     )
-    plan = _chat_model(
-        llm,
-        [{"role": "user", "content": plan_prompt}],
-        AgentPlan,
-        "agent plan",
-    )
+    try:
+        plan = _chat_model(
+            llm,
+            [{"role": "user", "content": plan_prompt}],
+            AgentPlan,
+            "agent plan",
+        )
+    except AgentGenerationError as exc:
+        if not isinstance(exc.__cause__, LLMError):
+            raise
+        logger.warning("Agent plan LLM call failed, using deterministic plan: %s", exc)
+        plan = AgentPlan(
+            name="grounded-document-assistant",
+            persona_instructions=(
+                "Provide accurate, concise answers grounded strictly in the retrieved "
+                "document excerpts and cite supporting sources."
+            ),
+        )
     if not plan.name.strip():
         raise AgentGenerationError("Agent plan name must not be empty")
 
@@ -119,12 +134,16 @@ def generate_agent(
             ensure_ascii=False,
         ),
     )
-    proposals = _chat_model(
-        llm,
-        [{"role": "user", "content": tool_prompt}],
-        ToolProposals,
-        "tool proposals",
-    )
+    try:
+        proposals = _chat_model(
+            llm,
+            [{"role": "user", "content": tool_prompt}],
+            ToolProposals,
+            "tool proposals",
+        )
+    except AgentGenerationError as exc:
+        logger.warning("Tool proposal LLM call failed, proceeding without optional tools: %s", exc)
+        proposals = ToolProposals(tools=[])
     selected_tools = enforce_tool_rules(
         proposals.tools,
         brief.raw_text,

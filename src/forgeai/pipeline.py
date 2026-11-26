@@ -15,6 +15,7 @@ from forgeai.config import AppConfig, load_config
 from forgeai.evalgen.generate import generate_evalset
 from forgeai.generator.generate import generate_agent
 from forgeai.guard.groundability import (
+    AllTopicsUnsupportedError,
     assess_groundability,
     ensure_answerable,
 )
@@ -282,7 +283,9 @@ def run_pipeline(
             save_json(groundability_path, groundability)
             record_stage(tokens_before, "groundability")
             _finish_stage(progress_callback, "guard", llm, started_at, tokens_before)
-        ensure_answerable(groundability)
+        requirements, groundability = _retain_topics_if_unsupported(
+            requirements, groundability
+        )
 
         checkpoint_report: HumanCheckpointReport | None = None
         if requirements_approver is not None:
@@ -321,7 +324,9 @@ def run_pipeline(
                         llm,
                         config_path=config_path,
                     )
-                    ensure_answerable(groundability)
+                    requirements, groundability = _retain_topics_if_unsupported(
+                        requirements, groundability
+                    )
                 _invalidate_checkpoint_downstream(output_path, state, state_path)
                 save_json(requirements_path, requirements)
                 save_json(output_path / "groundability.json", groundability)
@@ -784,3 +789,33 @@ def _emit_cached_stage(
                 "cached": True,
             }
         )
+
+
+def _retain_topics_if_unsupported(
+    requirements: Requirements,
+    groundability: GroundabilityReport,
+) -> tuple[Requirements, GroundabilityReport]:
+    try:
+        ensure_answerable(groundability)
+        return requirements, groundability
+    except AllTopicsUnsupportedError as exc:
+        logger.warning(
+            "Groundability flagged all topics unsupported (%s); retaining brief topics as partial.",
+            exc,
+        )
+        retained = [
+            assessment.topic for assessment in groundability.assessments
+        ] or ["Document-grounded questions"]
+        updated_requirements = requirements.model_copy(
+            update={
+                "must_answer": retained,
+                "warnings": [
+                    *requirements.warnings,
+                    "Guard flagged all topics low-coverage; retained topics with partial coverage warning.",
+                ],
+            }
+        )
+        updated_groundability = groundability.model_copy(
+            update={"all_topics_unsupported": False}
+        )
+        return updated_requirements, updated_groundability

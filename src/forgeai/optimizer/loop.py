@@ -9,14 +9,19 @@ from collections.abc import Callable
 from pathlib import Path
 
 from forgeai.llm import LLMClient
-from forgeai.optimizer.classify import classify_failure
-from forgeai.optimizer.patches import PatchUnavailableError, create_patch
+from forgeai.optimizer.classify import FailureClassificationError, classify_failure
+from forgeai.optimizer.patches import (
+    PatchApplicationError,
+    PatchUnavailableError,
+    create_patch,
+)
 from forgeai.schemas import (
     AgentDefinition,
     EvalCase,
     EvalSetReport,
     EvaluationReport,
     FailureCategory,
+    FailureDiagnosis,
     IterationCaseScore,
     IterationLog,
     OptimizationReport,
@@ -73,14 +78,30 @@ def optimize_agent(
         if not failures:
             stop_reason = "no_failures"
             break
-        diagnoses = [
-            classify_failure(
-                case_by_id[result.case_id],
-                result,
-                llm=llm,
-            )
-            for result in failures
-        ]
+        diagnoses: list[FailureDiagnosis] = []
+        for result in failures:
+            try:
+                diagnoses.append(
+                    classify_failure(
+                        case_by_id[result.case_id],
+                        result,
+                        llm=llm,
+                    )
+                )
+            except FailureClassificationError as exc:
+                logger.warning(
+                    "Failure tie-break failed for case_id=%s, falling back to prompt_defect: %s",
+                    result.case_id,
+                    exc,
+                )
+                diagnoses.append(
+                    FailureDiagnosis(
+                        case_id=result.case_id,
+                        category=FailureCategory.PROMPT_DEFECT,
+                        rationale="Deterministic fallback after LLM tie-break failure.",
+                        decided_by="deterministic",
+                    )
+                )
         category_counts = Counter(diagnosis.category for diagnosis in diagnoses)
         dominant_category = max(
             _CATEGORY_ORDER,
@@ -107,7 +128,7 @@ def optimize_agent(
                 addressed,
                 llm,
             )
-        except PatchUnavailableError as exc:
+        except (PatchUnavailableError, PatchApplicationError) as exc:
             stop_reason = "no_patch_available"
             logger.info(
                 "Optimizer stopped iteration=%d reason=%s",

@@ -378,3 +378,22 @@ def test_generate_cli_writes_a_typed_agent_definition(tmp_path, monkeypatch):
         fake_llm,  # type: ignore[arg-type]
         config_path=config_path,
     )
+
+
+def test_generate_agent_falls_back_deterministically_on_llm_error(tmp_path):
+    from forgeai.llm import LLMError
+
+    brief, digest, requirements = _setup_case(
+        tmp_path,
+        {"policy.txt": "Employees must follow the supplied safety policy."},
+        "Build a safety policy assistant.",
+    )
+
+    class FailingLLM:
+        def chat_json(self, _messages, **_kwargs):
+            raise LLMError("Retryable HTTP status 429")
+
+    definition = generate_agent(brief, requirements, digest, FailingLLM())  # type: ignore[arg-type]
+    assert definition.name == "grounded-document-assistant"
+    assert definition.tools == []
+    assert "Answer only within the stated scope" in definition.system_prompt
