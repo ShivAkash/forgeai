@@ -19,7 +19,6 @@ import {
   FlaskConical,
   Gauge,
   GitBranch,
-  HardDrive,
   Info,
   LoaderCircle,
   MessageSquareText,
@@ -387,7 +386,6 @@ function App() {
   const [payload, setPayload] = useState<RunPayload | null>(null)
   const [activeRunId, setActiveRunId] = useState('hr_policy')
   const [streamRunId, setStreamRunId] = useState<string | null>(null)
-  const [activeMode, setActiveMode] = useState<'live' | 'replay'>('replay')
   const [loadingDemo, setLoadingDemo] = useState(true)
   const [error, setError] = useState('')
   const [brief, setBrief] = useState('')
@@ -434,7 +432,6 @@ function App() {
       persistLiveRunId(null)
       setPayload(demo)
       setActiveRunId(id)
-      setActiveMode('replay')
       setStreamRunId(null)
       setRunning(false)
       setPipelineStatus('Replay ready')
@@ -477,7 +474,6 @@ function App() {
             if (!active) return
             if ('status' in existing && existing.status === 'running') {
               setActiveRunId(savedRunId)
-              setActiveMode('live')
               setStreamRunId(savedRunId)
               setRunning(true)
               setPipelineStatus('Pipeline running')
@@ -486,7 +482,6 @@ function App() {
             const runPayload = existing as RunPayload
             setPayload(runPayload)
             setActiveRunId(savedRunId)
-            setActiveMode(runPayload.mode)
             setSelectedCaseId(runPayload.evalset.cases[0]?.id ?? '')
             setPipelineStatus(
               runPayload.mode === 'replay'
@@ -527,7 +522,6 @@ function App() {
       } else if (event.type === 'status') {
         setPipelineStatus(event.status === 'running' ? 'Pipeline running' : 'Queued')
       } else if (event.type === 'fallback') {
-        setActiveMode('replay')
         setPipelineStatus('Provider unavailable · replay loaded')
       } else if (event.type === 'error') {
         setRunning(false)
@@ -541,7 +535,6 @@ function App() {
           .then((result) => {
             setPayload(result)
             setActiveRunId(streamRunId)
-            setActiveMode(result.mode)
             setSelectedCaseId(result.evalset.cases[0]?.id ?? '')
           })
           .catch((reason: unknown) =>
@@ -629,7 +622,6 @@ function App() {
     setRunning(true)
     setPayload(null)
     setPendingRequirements(null)
-    setActiveMode('live')
     setStageEvents({})
     setPipelineStatus('Submitting run…')
     setChatMessages([])
@@ -674,7 +666,6 @@ function App() {
       setChatMessages((prev) =>
         prev.map((turn) => (turn.id === turnId ? { ...turn, response, pending: false } : turn)),
       )
-      setActiveMode(response.mode)
     } catch (reason) {
       const message = reason instanceof Error ? reason.message : 'Chat request failed.'
       setChatError(message)
@@ -723,14 +714,6 @@ function App() {
             </button>
           ))}
         </nav>
-        <div className="sidebar-bottom">
-          <div className="local-card">
-            <span className="local-icon"><HardDrive size={15} /></span>
-            <span><b>Local-first</b><small>Your documents stay here</small></span>
-            <span className="online-dot" />
-          </div>
-          <div className="sidebar-version">FORGEAI <span>v0.1.0</span></div>
-        </div>
       </aside>
 
       <main className="main-area">
@@ -738,8 +721,7 @@ function App() {
           <button ref={mobileMenuButton} className="icon-button mobile-menu" aria-label="Open navigation" aria-controls="primary-sidebar" aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen(true)}><Menu size={19} /></button>
           <div className="breadcrumbs"><span>Workspace</span><b>/</b><strong>{navigation.find((item) => item.id === page)?.label}</strong></div>
           <div className="topbar-right">
-            <div className="mode-pill"><span className={activeMode === 'live' ? 'mode-dot live-dot' : 'mode-dot'} />{activeMode.toUpperCase()}</div>
-            <div className="quota-pill" title="Daily live runs remaining"><Activity size={14} /> <span>{quota?.remaining ?? '—'} live runs left</span></div>
+            <div className="quota-pill" title="Daily runs remaining"><span>{quota?.remaining ?? '—'} runs left</span></div>
           </div>
         </header>
 
@@ -792,7 +774,6 @@ function App() {
             </>
           )}
         </div>
-        <footer className="footer"><span><span className="online-dot" /> API connected</span><span>Replay is deterministic · no model required</span></footer>
       </main>
       {mobileNavOpen && <button className="mobile-backdrop" aria-label="Close navigation" onClick={closeMobileNav} />}
     </div>
@@ -1098,7 +1079,7 @@ function ChatRunner({
   return <>
     <PageHeading eyebrow="RUNTIME / INTERACTIVE" title="Chat runner" description="Try the generated agent or replay a saved evaluation answer. Replay works offline." action={<span className="run-id"><span className="mode-dot" />{payload.mode.toUpperCase()} <code>{activeRunId.slice(0, 12)}</code></span>} />
     <div className="chat-layout">
-      <section className="panel chat-panel"><div className="chat-head"><span className="agent-avatar"><Bot size={19} /></span><div><strong>{payload.definition.name}</strong><small>{payload.mode === 'replay' ? 'Saved evaluation replay' : 'Live agent'} · {payload.definition.tools.length} tools configured</small></div><span className={`badge ${payload.mode === 'replay' ? 'badge-blue' : 'badge-supported'}`}>{payload.mode.toUpperCase()}</span></div>
+      <section className="panel chat-panel"><div className="chat-head"><span className="agent-avatar"><Bot size={19} /></span><div><strong>{payload.definition.name}</strong><small>{payload.mode === 'replay' ? 'Saved evaluation replay' : 'Live agent'} · {payload.definition.tools.length} tools configured</small></div></div>
         <div className="chat-content" ref={contentRef}>
           {messages.length === 0 ? <div className="chat-empty"><span className="chat-empty-icon"><MessageSquareText size={23} /></span><h2>Ask a grounded question</h2><p>Choose an evaluation question for a saved replay, or type your own for a live run.</p></div> : <div className="chat-thread">
             {messages.map((turn) => (
