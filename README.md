@@ -127,34 +127,6 @@ cd web && npm run lint && npm run build
 
 ForgeAI uses an explicit Python orchestrator (`src/forgeai/pipeline.py`) rather than an opaque agent framework. Every inter-stage handoff is a Pydantic v2 schema serialized to disk (`digest.json`, `requirements.json`, `groundability.json`, `agent.yaml`, `evalset.json`, `prompt_tournament.json`, `iterations/iter_N.json`, `optimization.json`, `judge_report.json`, `scorecard.json`, `report.json`, `report.md`).
 
-```text
-Brief + Docs
-   │
-   ▼
-[1. Intake & Digest] ──(max 5 clarifications; --auto / --answers)──▶ requirements.json
-   │
-   ▼
-[2. Groundability Guard] ──(hybrid retrieval + LLM yes/no; moves unsupported to must_refuse; aborts if all unsupported)
-   │
-   ▼
-[3. Generator & Tool Rules] ──(bounded retrieval heuristics + deterministic tool veto rules)──▶ agent.yaml
-   │
-   ▼
-[4. Eval Generator & Validator] ──(answerable, refusal, ambiguous, cross_doc; deterministic fact-in-source & dedup checks)
-   │
-   ▼
-[5. Prompt Tournament] ──(3 style variants scored in forward + reverse order)
-   │
-   ▼
-[6. Layered Judge + Canaries] ──(deterministic fact/citation/refusal first + different-family LLM judge + 7 canary cases)
-   │
-   ▼
-[7. Critic-Optimizer Loop] ──(max 3 iterations; 1 patch strategy per failure category; revert if score does not strictly improve)
-   │
-   ▼
-[8. Report & Web UI] ──(raw counts, patch diffs, remaining failures, judge reliability, SSE live UI + Replay mode)
-```
-
 See [DESIGN.md](DESIGN.md) for the rationale behind every safeguard and architectural trade-off.
 
 ---
