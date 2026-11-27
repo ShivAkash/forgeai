@@ -2,7 +2,7 @@
 
 **ForgeAI** is a document-grounded agent factory. Given a short brief and a folder of source documents (`.pdf`, `.csv`, `.txt`, `.md`), it runs an explicit, resumable 8-stage pipeline to extract typed requirements, verify document groundability, generate a constrained agent (`agent.yaml`), synthesize and validate an evaluation suite (`evalset.json`), evaluate with a layered deterministic + cross-model judge, run a bounded critic-optimizer loop with rollback, and emit an honest scorecard and Markdown/JSON report.
 
-##Demo
+## Demo
 
 https://github.com/user-attachments/assets/750ba011-0dc1-4568-9d5b-9e8a634c0d53
 
