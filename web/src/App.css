@@ -680,9 +680,9 @@
 }
 
 .checkpoint-option input {
-  margin: 3px 0 0;
-  width: 16px;
-  height: 16px;
+  margin: var(--space-0_5) 0 0;
+  width: var(--space-4);
+  height: var(--space-4);
   accent-color: var(--accent-solid);
 }
 
@@ -1046,7 +1046,7 @@
   display: inline-block;
   width: 8px;
   height: 8px;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
 }
 
 .legend-violet {
@@ -1154,7 +1154,7 @@
   align-items: center;
   gap: var(--space-1);
   min-height: 22px;
-  padding: 2px var(--space-2);
+  padding: var(--space-0_5) var(--space-2);
   border: 1px solid transparent;
   border-radius: var(--radius-xs);
   font-family: var(--font-mono);
@@ -1236,7 +1236,7 @@
 }
 
 .demo-categories span {
-  padding: 2px var(--space-2);
+  padding: var(--space-0_5) var(--space-2);
   border-radius: var(--radius-xs);
   color: var(--text-secondary);
   background: var(--bg-subtle);
@@ -1340,13 +1340,15 @@
 }
 
 .requirement-item {
-  padding: var(--space-2) var(--space-3);
-  margin-top: var(--space-2);
-  border-left: 2px solid var(--border-strong);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-subtle);
   color: var(--text-secondary);
-  background: var(--bg-canvas);
   font-size: var(--text-xs);
   line-height: 1.45;
+}
+
+.requirement-item:last-child {
+  border-bottom: 0;
 }
 
 .warning-list {
@@ -1611,7 +1613,7 @@
 }
 
 .progress-track {
-  height: 6px;
+  height: var(--space-2);
   margin-top: var(--space-3);
   overflow: hidden;
   border-radius: var(--radius-xs);
@@ -1733,7 +1735,7 @@
 
 .targeted-failures code,
 .tag-row code {
-  padding: 2px var(--space-2);
+  padding: var(--space-0_5) var(--space-2);
   border: 1px solid var(--info-border);
   border-radius: var(--radius-xs);
   color: var(--info-text);
@@ -1939,7 +1941,7 @@ td:first-child span {
 
 .type-pill {
   display: inline-block;
-  padding: 2px var(--space-2);
+  padding: var(--space-0_5) var(--space-2);
   border-radius: var(--radius-xs);
   color: var(--text-secondary);
   background: var(--bg-subtle);
@@ -2228,7 +2230,7 @@ td:first-child span {
   max-width: 82%;
   padding: var(--space-3) var(--space-4);
   margin: 0 0 var(--space-4) auto;
-  border-radius: var(--radius-md) var(--radius-md) 2px var(--radius-md);
+  border-radius: var(--radius-md) var(--radius-md) var(--radius-xs) var(--radius-md);
   color: var(--accent-ink);
   background: var(--accent-solid);
   font-size: var(--text-sm);
@@ -2258,7 +2260,7 @@ td:first-child span {
 }
 
 .source-tags code {
-  padding: 2px var(--space-2);
+  padding: var(--space-0_5) var(--space-2);
   border: 1px solid var(--info-border);
   border-radius: var(--radius-xs);
   color: var(--info-text);
@@ -2451,8 +2453,8 @@ td:first-child span {
 .defense-steps > div > span {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: var(--space-8);
+  height: var(--space-8);
   flex: 0 0 auto;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
