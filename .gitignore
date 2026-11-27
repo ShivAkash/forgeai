@@ -1,9 +1,37 @@
+# Python
 .venv/
-.cache/
 __pycache__/
-.pytest_cache/
-.ruff_cache/
 *.py[cod]
 *.egg-info/
-runs/web/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Node / Frontend
+web/node_modules/
+web/dist/
+
+# Environment & Secrets
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# Local Caches, Databases & Logs
+.cache/
+runs/web/
+*.sqlite
+*.sqlite3
+*.db
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

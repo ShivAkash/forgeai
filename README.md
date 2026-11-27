@@ -9,40 +9,128 @@ app_port: 7860
 
 # ForgeAI
 
-ForgeAI is a document-grounded agent factory. Given a short brief and a folder of source documents (`.pdf`, `.csv`, `.txt`, `.md`), it runs an explicit, resumable pipeline to interview and extract typed requirements, verify document groundability, generate a constrained agent (`agent.yaml`), synthesize and validate an evaluation suite (`evalset.json`), evaluate with a layered deterministic + cross-model judge, run a bounded critic-optimizer loop with rollback, and emit an honest scorecard and Markdown/JSON report.
+**ForgeAI** is a document-grounded agent factory. Given a short brief and a folder of source documents (`.pdf`, `.csv`, `.txt`, `.md`), it runs an explicit, resumable 8-stage pipeline to extract typed requirements, verify document groundability, generate a constrained agent (`agent.yaml`), synthesize and validate an evaluation suite (`evalset.json`), evaluate with a layered deterministic + cross-model judge, run a bounded critic-optimizer loop with rollback, and emit an honest scorecard and Markdown/JSON report.
 
-## 60-Second Quickstart
+---
 
-Run the web app locally in **Replay mode** (no local LLM required to inspect committed runs):
+## Step-by-Step Local Setup
 
+### Prerequisites
+- **Python 3.11+**
+- **Node.js 20+** and `npm`
+- **Optional (for Live runs):** [Ollama](https://ollama.com/) running locally, or any OpenAI-compatible API endpoint + key. *(Replay mode works completely offline without an LLM.)*
+
+### 1. Clone the repository
 ```bash
-git clone <your-repo-url> forgeai && cd forgeai
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt && pip install --no-deps -e .
-cd web && npm ci && cd ..
-make web-build
+git clone <your-github-repo-url>
+cd forgeai
+```
+
+### 2. Create a Python virtual environment and install dependencies
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pip install --no-deps -e .
+```
+
+### 3. Configure environment variables
+Copy the example environment file and edit it as needed (`.env` is gitignored):
+```bash
+cp .env.example .env
+```
+Key variables in `.env`:
+- `LLM_BASE_URL` — OpenAI-compatible endpoint (default: `http://localhost:11434/v1` for local Ollama)
+- `LLM_API_KEY` — Provider API key (`ollama` for local Ollama)
+- `AGENT_MODEL` / `JUDGE_MODEL` — Two distinct model families/sizes (e.g. `qwen2.5:7b-instruct` and `llama3.1:8b`)
+- `REPLAY_ONLY` — Set `true` to run strictly in offline Replay mode, or `false` to allow live runs
+- `LIVE_RUNS_PER_IP_PER_DAY` — Daily live-run quota per client IP (default: `3`)
+
+### 4. Install frontend dependencies and build the web UI
+```bash
+cd web
+npm ci
+npm run build
+cd ..
+```
+
+### 5. Start the application
+
+#### Option A: Replay mode (offline, no LLM required)
+```bash
 REPLAY_ONLY=true make serve
 ```
 
-Open `http://localhost:7860` to inspect the Factory Console, Requirements & Groundability, Scorecard, Eval Explorer, Chat Runner (saved eval questions in Replay mode), Demo Library, and **How the factory distrusts itself**.
+#### Option B: Live mode with local Ollama
+1. Install [Ollama](https://ollama.com/) and pull two distinct model families:
+   ```bash
+   ollama pull qwen2.5:7b-instruct
+   ollama pull llama3.1:8b
+   ```
+2. Start the server:
+   ```bash
+   make serve
+   ```
 
-Verify tests and lint in the same environment:
+Open **http://localhost:7860** in your browser to use the **Factory Console**, **Requirements & Groundability**, **Scorecard**, **Eval Explorer**, **Chat Runner**, **Demo Library**, and **Judge Defenses**.
 
-```bash
-make test
-make lint
-```
-
-Or build and run with Docker on port `7860`:
-
+### 6. Run with Docker (optional)
 ```bash
 docker build -t forgeai .
 docker run -p 7860:7860 -e REPLAY_ONLY=true forgeai
 ```
 
+---
+
+## CLI Usage
+
+Run the end-to-end factory and inspect artifacts from the command line:
+
+```bash
+# Run the full 8-stage pipeline
+forgeai run \
+  --brief samples/hr_policy/brief.txt \
+  --docs samples/hr_policy/docs \
+  --out runs/my_hr_run \
+  --auto
+
+# Single-turn or interactive grounded chat against a generated agent
+forgeai chat runs/hr_policy/agent.yaml -q "How many paid leave days do full-time employees get?"
+
+# Run the layered judge and canary suite standalone
+forgeai eval --agent runs/hr_policy/agent.yaml --evalset runs/hr_policy/evalset.json --docs samples/hr_policy/docs --out /tmp/hr_eval
+
+# Re-evaluate a saved evalset after updating documents or regenerating an agent
+forgeai regression --baseline-run runs/hr_policy --agent runs/hr_policy/agent.yaml --docs samples/hr_policy/docs --out /tmp/hr_reg
+
+# Compare a factory agent against a human-authored agent YAML on the same evalset
+forgeai baseline --factory-agent runs/hr_policy/agent.yaml --human-agent samples/fixture_agent.yaml --evalset runs/hr_policy/evalset.json --docs samples/hr_policy/docs --out /tmp/hr_base
+
+# Inspect a saved run report
+forgeai report runs/hr_policy
+forgeai report runs/unseen_test --json
+```
+
+---
+
+## Testing & Linting
+
+```bash
+# Backend unit & API tests (pytest)
+make test
+
+# Python linter (ruff)
+make lint
+
+# Frontend linter & typecheck
+cd web && npm run lint && npm run build
+```
+
+---
+
 ## Architecture Summary
 
-ForgeAI uses a small explicit Python orchestrator (`src/forgeai/pipeline.py`) rather than an agent framework. Every inter-stage handoff is a Pydantic v2 schema serialized to disk (`digest.json`, `requirements.json`, `groundability.json`, `agent.yaml`, `evalset.json`, `prompt_tournament.json`, `iterations/iter_N.json`, `optimization.json`, `judge_report.json`, `scorecard.json`, `report.json`, `report.md`).
+ForgeAI uses an explicit Python orchestrator (`src/forgeai/pipeline.py`) rather than an opaque agent framework. Every inter-stage handoff is a Pydantic v2 schema serialized to disk (`digest.json`, `requirements.json`, `groundability.json`, `agent.yaml`, `evalset.json`, `prompt_tournament.json`, `iterations/iter_N.json`, `optimization.json`, `judge_report.json`, `scorecard.json`, `report.json`, `report.md`).
 
 ```text
 Brief + Docs
@@ -74,7 +162,9 @@ Brief + Docs
 
 See [DESIGN.md](DESIGN.md) for the rationale behind every safeguard and architectural trade-off.
 
-## Demo Scorecards (Real Evaluated Runs)
+---
+
+## Demo Scorecards (Committed Runs)
 
 All three committed runs under `runs/` were produced unattended using local Ollama models (`qwen2.5:7b-instruct` agent, `llama3.1:8b` judge) and `config/phase8_demo.yaml` (deterministic hashing embedder). Scores are reported unrounded with raw pass counts.
 
@@ -86,76 +176,12 @@ All three committed runs under `runs/` were produced unattended using local Olla
 
 \* `runs/hr_policy` hit the local on-disk LLM cache from the preceding run stage (`uncached_tokens: 0`, optimizer iteration latency `0.079s`).
 
-- **Why scores are not 100%:** The layered judge refuses to average away deterministic contract failures. In `ship_spares`, the 7B agent failed JSON schema validation on several catalogue/terms prompts (`'answer' is a required property`), and across all three runs the agent frequently wrote polite prose explanations ("The handbook does not specify...") while setting `refused: false`, triggering deterministic `wrong_refusal` failures.
-- **Inspect saved reports directly:**
-
-```bash
-forgeai report runs/hr_policy
-forgeai report runs/ship_spares
-forgeai report runs/unseen_test --json
-```
-
-## Running Locally with Ollama
-
-1. Install [Ollama](https://ollama.com/) and pull two distinct model families (agent vs. judge):
-
-```bash
-ollama pull qwen2.5:7b-instruct
-ollama pull llama3.1:8b
-```
-
-2. Configure environment variables (see `.env.example`):
-
-```bash
-cp .env.example .env
-```
-
-3. Run the end-to-end factory from the CLI:
-
-```bash
-forgeai run \
-  --brief samples/hr_policy/brief.txt \
-  --docs samples/hr_policy/docs \
-  --out runs/my_hr_run \
-  --auto
-```
-
-Other CLI commands:
-
-```bash
-# Interactive or single-turn grounded chat against a generated agent
-forgeai chat runs/hr_policy/agent.yaml -q "How many paid leave days do full-time employees get?"
-
-# Run the layered judge and canary suite standalone
-forgeai eval --agent runs/hr_policy/agent.yaml --evalset runs/hr_policy/evalset.json --docs samples/hr_policy/docs --out /tmp/hr_eval
-
-# Re-evaluate a saved evalset after updating documents or regenerating an agent
-forgeai regression --baseline-run runs/hr_policy --agent runs/hr_policy/agent.yaml --docs samples/hr_policy/docs --out /tmp/hr_reg
-
-# Compare a factory agent against a human-authored agent YAML on the same evalset
-forgeai baseline --factory-agent runs/hr_policy/agent.yaml --human-agent samples/fixture_agent.yaml --evalset runs/hr_policy/evalset.json --docs samples/hr_policy/docs --out /tmp/hr_base
-
-# Launch the web UI + API server on :7860
-make serve
-```
-
-## Deploying to Hugging Face Spaces (Docker SDK)
-
-1. Create a Hugging Face Space with **Docker SDK** (`sdk: docker`, `app_port: 7860` are already configured in this README's YAML header).
-2. Push this repository to the Space remote (`git push space main`).
-3. Set Space Variables / Secrets:
-   - `LLM_BASE_URL`: OpenAI-compatible base URL (for example Groq, OpenRouter, or HF Inference Providers).
-   - `LLM_API_KEY`: provider API key (Space Secret).
-   - `AGENT_MODEL` and `JUDGE_MODEL`: choose two different model families/sizes supported by your provider.
-   - `LIVE_RUNS_PER_IP_PER_DAY`: default `3` (persisted in SQLite per hashed client IP and UTC day).
-   - `REPLAY_ONLY`: set to `true` if you want to host the committed demos without exposing live LLM calls, or `false` to allow rate-limited live runs with automatic fallback to Replay mode on provider errors.
-4. The Docker image pre-downloads `BAAI/bge-small-en-v1.5` at build time, builds the React frontend, runs as non-root UID `1000`, exposes port `7860`, and defines a `/api/health` healthcheck.
-5. Optional: configure `SPACE_HEALTH_URL` as a GitHub repository variable to enable `.github/workflows/warmup.yml` scheduled warm-up pings.
+---
 
 ## Honest Limitations
 
 - **Token and latency budgets are checked at request boundaries:** one in-flight model call may exceed `--budget-tokens` or `--budget-seconds` before the client stops subsequent calls. Token-limited runs fail explicitly if the provider omits token usage fields.
-- **Small local models struggle with strict JSON & refusal flags:** 7B local models occasionally emit malformed schema payloads or refuse in prose while leaving `refused: false`, and LLM-suggested `prompt_defect` patches can degrade performance (the optimizer detects and reverts these, as seen in `hr_policy`, `ship_spares`, and `unseen_test` iter 3).
-- **Resumed runs trust the input fingerprint:** `forgeai run` reuses completed stage checkpoints when the input fingerprint matches; pass `--force` to regenerate from scratch. Token/latency totals for a stage interrupted mid-flight before checkpointing are not retroactively recovered on resume.
+- **Small local models struggle with strict JSON & refusal flags:** 7B local models occasionally emit malformed schema payloads or refuse in prose while leaving `refused: false`, and LLM-suggested `prompt_defect` patches can degrade performance (the optimizer detects and reverts these).
+- **Resumed runs trust the input fingerprint:** `forgeai run` reuses completed stage checkpoints when the input fingerprint matches; pass `--force` to regenerate from scratch.
 - **Replay chat scope:** in Replay mode (or when `REPLAY_ONLY=true`), `/api/chat` only answers exact questions from the saved `evalset.json` so it never fabricates live answers without a model.
-- **Hashing embedder in committed Phase 8 demos:** `runs/hr_policy`, `runs/ship_spares`, and `runs/unseen_test` were generated with `config/phase8_demo.yaml` (`embedding_backend: hashing`) for offline reproducibility; production/Docker defaults use `config/default.yaml` (`BAAI/bge-small-en-v1.5`).
+- **Hashing embedder in committed demos:** `runs/hr_policy`, `runs/ship_spares`, and `runs/unseen_test` were generated with `config/phase8_demo.yaml` (`embedding_backend: hashing`) for offline reproducibility; production/Docker defaults use `config/default.yaml` (`BAAI/bge-small-en-v1.5`).
