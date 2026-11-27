@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import logging
 
 from forgeai.judge.combine import combine_results, judge_pass
 from forgeai.judge.deterministic import (
     deterministic_pass,
     score_deterministically,
 )
-from forgeai.judge.llm_judge import LLMJudge
+from forgeai.judge.llm_judge import LLMJudge, LLMJudgeError
+from forgeai.llm import LLMError
 from forgeai.schemas import (
     CanaryResult,
     Chunk,
@@ -18,6 +20,8 @@ from forgeai.schemas import (
     OutputContract,
     OutputSource,
 )
+
+logger = logging.getLogger(__name__)
 
 _POLICY_CHUNK = Chunk(
     id="canary_policy.txt#chunk-0",
@@ -46,7 +50,11 @@ def run_canaries(judge: LLMJudge) -> list[CanaryResult]:
     results: list[CanaryResult] = []
     for canary in _canary_cases():
         deterministic = score_deterministically(canary.case, canary.answer)
-        llm_result = judge.evaluate(canary.case, canary.answer, [_POLICY_CHUNK])
+        try:
+            llm_result = judge.evaluate(canary.case, canary.answer, [_POLICY_CHUNK])
+        except (LLMJudgeError, LLMError) as exc:
+            logger.warning("Skipping failed canary %s: %s", canary.name, exc)
+            continue
         final = combine_results(canary.case, deterministic, llm_result)
         model_pass = judge_pass(llm_result)
         results.append(

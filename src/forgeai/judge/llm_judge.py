@@ -7,7 +7,7 @@ from pathlib import Path
 from string import Template
 from typing import Any
 
-from pydantic import Field, ValidationError
+from pydantic import ConfigDict, Field, ValidationError
 
 from forgeai.llm import LLMClient, LLMError
 from forgeai.schemas import (
@@ -25,16 +25,20 @@ class LLMJudgeError(ValueError):
 
 
 class _FactAssessment(ForgeModel):
+    model_config = ConfigDict(extra="ignore")
+
     fact_index: int = Field(ge=0)
     supported: bool
     rationale: str = ""
 
 
 class _JudgeAssessment(ForgeModel):
+    model_config = ConfigDict(extra="ignore")
+
     answer_addressed: bool
     grounded: bool
     refused_properly: bool
-    fact_judgments: list[_FactAssessment]
+    fact_judgments: list[_FactAssessment] = Field(default_factory=list)
     rationale: str = ""
 
 
@@ -74,16 +78,26 @@ class LLMJudge:
                 ensure_ascii=False,
             ),
         )
+        messages = [{"role": "user", "content": prompt}]
         try:
-            raw = self.llm.chat_json(
-                [{"role": "user", "content": prompt}],
-                model=self.model,
-                temperature=0,
-                extra_params={
-                    "response_format": _response_format(len(case.expected_facts))
-                },
-            )
-            assessment = _JudgeAssessment.model_validate(raw)
+            try:
+                raw = self.llm.chat_json(
+                    messages,
+                    model=self.model,
+                    temperature=0,
+                    extra_params={
+                        "response_format": _response_format(len(case.expected_facts))
+                    },
+                )
+                assessment = _JudgeAssessment.model_validate(raw)
+            except (LLMError, ValidationError):
+                raw = self.llm.chat_json(
+                    messages,
+                    model=self.model,
+                    temperature=0,
+                    extra_params={"response_format": {"type": "json_object"}},
+                )
+                assessment = _JudgeAssessment.model_validate(raw)
         except (LLMError, ValidationError) as exc:
             raise LLMJudgeError(f"Could not validate LLM judge response: {exc}") from exc
 

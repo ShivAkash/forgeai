@@ -369,3 +369,35 @@ def test_judge_cli_persists_evaluation_and_reliability_report(
     persisted = load_json(tmp_path / "run" / "judge_report.json", EvaluationReport)
     assert persisted.judge_reliability.canary_accuracy == 1
     assert "canary accuracy=7/7" in result.output
+
+
+def test_llm_judge_falls_back_to_json_object_when_json_schema_rejected():
+    from forgeai.llm import LLMError
+
+    calls: list[dict] = []
+
+    class SchemaRejectingLLM:
+        settings = SimpleNamespace(judge_model="deepseek/deepseek-v4.1-flash")
+
+        def chat_json(self, _messages, **kwargs):
+            calls.append(kwargs)
+            fmt = kwargs["extra_params"]["response_format"]
+            if fmt["type"] == "json_schema":
+                raise LLMError("400 Bad Request: json_schema unsupported")
+            return {
+                "answer_addressed": True,
+                "grounded": True,
+                "refused_properly": True,
+                "fact_judgments": [
+                    {"fact_index": 0, "supported": True, "rationale": "Present."}
+                ],
+                "rationale": "Supported.",
+            }
+
+    judge = LLMJudge(SchemaRejectingLLM(), agent_model="deepseek/deepseek-v4-flash")  # type: ignore[arg-type]
+    result = judge.evaluate(_CASE, OutputContract(answer=_FACT), [_CHUNK])
+
+    assert result.correct
+    assert len(calls) == 2
+    assert calls[0]["extra_params"]["response_format"]["type"] == "json_schema"
+    assert calls[1]["extra_params"]["response_format"] == {"type": "json_object"}
