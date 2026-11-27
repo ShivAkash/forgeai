@@ -13,6 +13,7 @@ import {
   CircleHelp,
   Clock3,
   CloudUpload,
+  Coins,
   Database,
   FileText,
   FlaskConical,
@@ -20,6 +21,7 @@ import {
   GitBranch,
   HardDrive,
   Info,
+  Layers,
   LoaderCircle,
   MessageSquareText,
   Menu,
@@ -27,7 +29,7 @@ import {
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
+  SlidersHorizontal,
   TerminalSquare,
   X,
   XCircle,
@@ -682,7 +684,7 @@ function App() {
     <div className="app-shell">
       <aside id="primary-sidebar" className={`sidebar ${mobileNavOpen ? 'sidebar-open' : ''}`}>
         <div className="brand">
-          <div className="brand-mark"><Sparkles size={19} /></div>
+          <div className="brand-mark"><Layers size={18} strokeWidth={1.75} /></div>
           <div><strong>forge<span>ai</span></strong><small>AGENT FACTORY</small></div>
           <button className="icon-button mobile-close" aria-label="Close navigation" onClick={closeMobileNav}><X size={18} /></button>
         </div>
@@ -818,7 +820,7 @@ function ConsolePage({
     </div>
     <div className="console-grid">
       <section className="panel create-panel">
-        <PanelTitle icon={Sparkles} title="Create an agent" subtitle="Your source documents stay on this machine." />
+        <PanelTitle icon={SlidersHorizontal} title="Create an agent" subtitle="Your source documents stay on this machine." />
         <form onSubmit={onSubmit}>
           <label className="field-label" htmlFor="brief">What should this agent do?</label>
           <textarea id="brief" value={brief} onChange={(event) => onBrief(event.target.value)} placeholder="Example: Answer employee questions about leave, benefits, and workplace policies. Cite the source and refuse questions outside these documents." maxLength={12000} rows={5} />
@@ -983,7 +985,7 @@ function ScorecardPage({ payload, chart }: { payload: RunPayload; chart: { itera
       <Metric label="Initial score" value={percentage(scorecard.initial_score)} sub={`${scorecard.initial_passed} passing before optimization`} icon={ArrowDownRight} tone="amber" />
       <Metric label="Final score" value={percentage(scorecard.final_score)} sub={`${scorecard.final_passed} passing after optimization`} icon={scorecard.final_score >= scorecard.initial_score ? ArrowUpRight : ArrowDownRight} tone="violet" />
       <Metric label="Net change" value={`${scorecard.final_score - scorecard.initial_score >= 0 ? '+' : ''}${((scorecard.final_score - scorecard.initial_score) * 100).toFixed(1)} pts`} sub={`${scorecard.iterations.length} optimizer iterations`} icon={Activity} tone="blue" />
-      <Metric label="Uncached tokens" value={payload.report.budget_usage.uncached_tokens.toLocaleString()} sub={payload.report.budget_usage.over_limit ? 'Requested limit exceeded' : 'Within requested limit'} icon={Sparkles} tone="green" />
+      <Metric label="Uncached tokens" value={payload.report.budget_usage.uncached_tokens.toLocaleString()} sub={payload.report.budget_usage.over_limit ? 'Requested limit exceeded' : 'Within requested limit'} icon={Coins} tone="green" />
     </div>
     <section className="panel chart-panel"><PanelTitle icon={Activity} title="Overall score by iteration" subtitle="Final retained score after each patch attempt" />
       <Suspense fallback={<div className="loading-state"><LoaderCircle className="spin" size={18} />Loading score chart…</div>}><ScoreChart data={chart} /></Suspense>
