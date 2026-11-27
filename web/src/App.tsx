@@ -269,6 +269,14 @@ type ChatResponse = {
   }
 }
 
+type ChatTurn = {
+  id: string
+  question: string
+  response?: ChatResponse
+  error?: string
+  pending?: boolean
+}
+
 type NavItem = { id: Page; label: string; icon: LucideIcon }
 
 const navigation: NavItem[] = [
@@ -397,7 +405,7 @@ function App() {
   const [caseStatusFilter, setCaseStatusFilter] = useState('all')
   const [failureFilter, setFailureFilter] = useState('all')
   const [chatQuestion, setChatQuestion] = useState('')
-  const [chatResponse, setChatResponse] = useState<ChatResponse | null>(null)
+  const [chatMessages, setChatMessages] = useState<ChatTurn[]>([])
   const [chatBusy, setChatBusy] = useState(false)
   const [chatError, setChatError] = useState('')
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
@@ -431,7 +439,8 @@ function App() {
       setRunning(false)
       setPipelineStatus('Replay ready')
       setStageEvents({})
-      setChatResponse(null)
+      setChatMessages([])
+      setChatQuestion('')
       setChatError('')
       setSelectedCaseId(demo.evalset.cases[0]?.id ?? '')
     } catch (reason) {
@@ -623,7 +632,8 @@ function App() {
     setActiveMode('live')
     setStageEvents({})
     setPipelineStatus('Submitting run…')
-    setChatResponse(null)
+    setChatMessages([])
+    setChatQuestion('')
     try {
       const created = await fetchJson<{
         id: string
@@ -650,20 +660,27 @@ function App() {
   async function submitChatQuestion(nextQuestion: string) {
     const trimmed = nextQuestion.trim()
     if (!trimmed) return
-    setChatQuestion(nextQuestion)
+    const turnId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    setChatQuestion('')
     setChatBusy(true)
     setChatError('')
-    setChatResponse(null)
+    setChatMessages((prev) => [...prev, { id: turnId, question: trimmed, pending: true }])
     try {
       const response = await fetchJson<ChatResponse>('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ run_id: activeRunId, question: nextQuestion }),
+        body: JSON.stringify({ run_id: activeRunId, question: trimmed }),
       })
-      setChatResponse(response)
+      setChatMessages((prev) =>
+        prev.map((turn) => (turn.id === turnId ? { ...turn, response, pending: false } : turn)),
+      )
       setActiveMode(response.mode)
     } catch (reason) {
-      setChatError(reason instanceof Error ? reason.message : 'Chat request failed.')
+      const message = reason instanceof Error ? reason.message : 'Chat request failed.'
+      setChatError(message)
+      setChatMessages((prev) =>
+        prev.map((turn) => (turn.id === turnId ? { ...turn, error: message, pending: false } : turn)),
+      )
     } finally {
       setChatBusy(false)
     }
@@ -765,7 +782,7 @@ function App() {
                 onFailure={setFailureFilter} onSelect={setSelectedCaseId}
               />}
               {page === 'chat' && <ChatRunner
-                payload={payload} activeRunId={activeRunId} response={chatResponse}
+                payload={payload} activeRunId={activeRunId} messages={chatMessages}
                 error={chatError} busy={chatBusy} question={chatQuestion}
                 onQuestion={setChatQuestion} onSubmit={runChat}
                 onSelectSuggestion={(value) => { void submitChatQuestion(value) }}
@@ -1056,11 +1073,11 @@ function EvalExplorer({
 }
 
 function ChatRunner({
-  payload, activeRunId, response, error, busy, question, onQuestion, onSubmit, onSelectSuggestion,
+  payload, activeRunId, messages, error, busy, question, onQuestion, onSubmit, onSelectSuggestion,
 }: {
   payload: RunPayload
   activeRunId: string
-  response: ChatResponse | null
+  messages: ChatTurn[]
   error: string
   busy: boolean
   question: string
@@ -1069,25 +1086,59 @@ function ChatRunner({
   onSelectSuggestion: (value: string) => void
 }) {
   const examples = payload.evalset.cases.slice(0, 8)
+  const contentRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = contentRef.current
+    if (el) {
+      el.scrollTop = el.scrollHeight
+    }
+  }, [messages])
+
   return <>
     <PageHeading eyebrow="RUNTIME / INTERACTIVE" title="Chat runner" description="Try the generated agent or replay a saved evaluation answer. Replay works offline." action={<span className="run-id"><span className="mode-dot" />{payload.mode.toUpperCase()} <code>{activeRunId.slice(0, 12)}</code></span>} />
     <div className="chat-layout">
       <section className="panel chat-panel"><div className="chat-head"><span className="agent-avatar"><Bot size={19} /></span><div><strong>{payload.definition.name}</strong><small>{payload.mode === 'replay' ? 'Saved evaluation replay' : 'Live agent'} · {payload.definition.tools.length} tools configured</small></div><span className={`badge ${payload.mode === 'replay' ? 'badge-blue' : 'badge-supported'}`}>{payload.mode.toUpperCase()}</span></div>
-        <div className="chat-content">
-          {!response ? <div className="chat-empty"><span className="chat-empty-icon"><MessageSquareText size={23} /></span><h2>Ask a grounded question</h2><p>Choose an evaluation question for a saved replay, or type your own for a live run.</p></div> : <>
-            <div className="user-bubble">{response.question}</div>
-            <div className="assistant-message"><div className="answer-box">{response.answer.answer}</div>{response.answer.refused && <div className="inline-note"><ShieldAlert size={14} />Agent refused this question{response.answer.refusal_reason ? `: ${response.answer.refusal_reason}` : '.'}</div>}
-              {response.fallback_reason && <div className="alert alert-warning"><Info size={15} />Provider error; displayed the saved replay answer instead.</div>}
-              {response.answer.sources.length > 0 && <div className="source-tags"><span>Sources</span>{response.answer.sources.map((source) => <code key={source.chunk_id}>{source.doc} · {source.chunk_id}</code>)}</div>}
-            </div>
-            <div className="chat-inspector">
-              <details open><summary><Database size={14} /> Retrieved chunks <span>{response.retrieved_chunks.length}</span><ChevronDown size={14} /></summary>{response.retrieved_chunks.map((chunk) => <div className="retrieved-card" key={chunk.id}><div><code>{chunk.id}</code><span>{chunk.doc}</span></div><p>{chunk.text}</p></div>)}{response.retrieved_chunks.length === 0 && <p className="muted">No retrieved chunk details were saved.</p>}</details>
-              <details><summary><TerminalSquare size={14} /> Tool calls <span>{response.tool_calls.length}{response.tool_calls_captured === false ? ' · not captured in replay' : ''}</span><ChevronDown size={14} /></summary>{response.tool_calls.length ? <pre>{JSON.stringify(response.tool_calls, null, 2)}</pre> : <p className="muted">No tool calls were recorded for this response.</p>}</details>
-              {response.evaluation && <details><summary><ShieldCheck size={14} /> Saved evaluation <span>{response.evaluation.final.passed ? 'Pass' : 'Fail'}</span><ChevronDown size={14} /></summary><p>{response.evaluation.llm_judge?.rationale ?? 'No LLM judge rationale was recorded.'}</p></details>}
-            </div>
-          </>}
+        <div className="chat-content" ref={contentRef}>
+          {messages.length === 0 ? <div className="chat-empty"><span className="chat-empty-icon"><MessageSquareText size={23} /></span><h2>Ask a grounded question</h2><p>Choose an evaluation question for a saved replay, or type your own for a live run.</p></div> : <div className="chat-thread">
+            {messages.map((turn) => (
+              <div className="chat-turn" key={turn.id}>
+                <div className="user-bubble">{turn.response?.question || turn.question}</div>
+                {turn.pending && <div className="chat-pending"><LoaderCircle className="spin" size={15} /><span>Generating grounded answer…</span></div>}
+                {turn.error && <div className="alert alert-error" role="alert"><Info size={15} />{turn.error}</div>}
+                {turn.response && <>
+                  <div className="assistant-message">
+                    <div className="answer-box">{turn.response.answer.answer}</div>
+                    {turn.response.answer.refused && <div className="inline-note"><ShieldAlert size={14} />Agent refused this question{turn.response.answer.refusal_reason ? `: ${turn.response.answer.refusal_reason}` : '.'}</div>}
+                    {turn.response.fallback_reason && <div className="alert alert-warning"><Info size={15} />Provider error; displayed the saved replay answer instead.</div>}
+                  </div>
+                  <div className="chat-inspector">
+                    <details>
+                      <summary>
+                        <Database size={14} /> Sources &amp; retrieved chunks
+                        <span>
+                          {turn.response.answer.sources.length} {turn.response.answer.sources.length === 1 ? 'source' : 'sources'} · {turn.response.retrieved_chunks.length} {turn.response.retrieved_chunks.length === 1 ? 'chunk' : 'chunks'}
+                        </span>
+                        <ChevronDown size={14} />
+                      </summary>
+                      {turn.response.answer.sources.length > 0 && (
+                        <div className="source-tags">
+                          <span>Sources</span>
+                          {turn.response.answer.sources.map((source) => <code key={source.chunk_id}>{source.doc} · {source.chunk_id}</code>)}
+                        </div>
+                      )}
+                      {turn.response.retrieved_chunks.map((chunk) => <div className="retrieved-card" key={chunk.id}><div><code>{chunk.id}</code><span>{chunk.doc}</span></div><p>{chunk.text}</p></div>)}
+                      {turn.response.answer.sources.length === 0 && turn.response.retrieved_chunks.length === 0 && <p className="muted">No sources or retrieved chunk details were saved.</p>}
+                    </details>
+                    <details><summary><TerminalSquare size={14} /> Tool calls <span>{turn.response.tool_calls.length}{turn.response.tool_calls_captured === false ? ' · not captured in replay' : ''}</span><ChevronDown size={14} /></summary>{turn.response.tool_calls.length ? <pre>{JSON.stringify(turn.response.tool_calls, null, 2)}</pre> : <p className="muted">No tool calls were recorded for this response.</p>}</details>
+                    {turn.response.evaluation && <details><summary><ShieldCheck size={14} /> Saved evaluation <span>{turn.response.evaluation.final.passed ? 'Pass' : 'Fail'}</span><ChevronDown size={14} /></summary><p>{turn.response.evaluation.llm_judge?.rationale ?? 'No LLM judge rationale was recorded.'}</p></details>}
+                  </div>
+                </>}
+              </div>
+            ))}
+          </div>}
         </div>
-        <form className="chat-composer" onSubmit={onSubmit}><label className="sr-only" htmlFor="chat-question">Question</label><textarea id="chat-question" value={question} onChange={(event) => onQuestion(event.target.value)} placeholder="Ask a question about the agent's knowledge…" rows={2} maxLength={2000} /><button className="button button-primary" type="submit" disabled={busy || !question.trim()}>{busy ? <LoaderCircle className="spin" size={16} /> : <Play size={15} fill="currentColor" />} Send</button></form>
+        <form className="chat-composer" onSubmit={onSubmit}><label className="sr-only" htmlFor="chat-question">Question</label><textarea id="chat-question" value={question} onChange={(event) => onQuestion(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); if (!busy && question.trim()) event.currentTarget.form?.requestSubmit() } }} placeholder="Ask a question about the agent's knowledge… (Enter to send, Shift+Enter for new line)" rows={2} maxLength={2000} /><button className="button button-primary" type="submit" disabled={busy || !question.trim()}>{busy ? <LoaderCircle className="spin" size={16} /> : <Play size={15} fill="currentColor" />} Send</button></form>
         {error && <div className="chat-error" role="alert"><Info size={14} />{error}</div>}
       </section>
       <aside className="panel suggestions-panel"><PanelTitle icon={FlaskConical} title="Try an eval question" subtitle="Replay answers are saved from evaluation runs." />{examples.map((item) => <button type="button" className="suggestion" key={item.id} disabled={busy} onClick={() => onSelectSuggestion(item.question)}><span className="type-pill">{item.type.replaceAll('_', ' ')}</span><span>{item.question}</span><ArrowUpRight size={14} /></button>)}<div className="replay-notice"><Info size={15} /><span>Replay matches exact saved questions. Live chat calls the configured model provider.</span></div></aside>

@@ -2188,7 +2188,27 @@ td:first-child span {
 
 .chat-content {
   min-height: 320px;
+  max-height: 580px;
+  overflow-y: auto;
   padding: var(--space-5);
+}
+
+.chat-thread {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.chat-turn + .chat-turn {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.chat-pending {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
 }
 
 .chat-empty {

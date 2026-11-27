@@ -603,6 +603,7 @@ def _live_chat(agent_path: Path, docs_dir: Path, question: str) -> dict[str, Any
         )
         answer = runner.answer(question)
     return {
+        "question": question,
         "answer": answer.model_dump(mode="json"),
         "retrieved_chunks": [
             chunk.model_dump(mode="json") for chunk in runner.last_retrieved_chunks
