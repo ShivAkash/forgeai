@@ -21,7 +21,6 @@ import {
   GitBranch,
   HardDrive,
   Info,
-  Layers,
   LoaderCircle,
   MessageSquareText,
   Menu,
@@ -684,7 +683,12 @@ function App() {
     <div className="app-shell">
       <aside id="primary-sidebar" className={`sidebar ${mobileNavOpen ? 'sidebar-open' : ''}`}>
         <div className="brand">
-          <div className="brand-mark"><Layers size={18} strokeWidth={1.75} /></div>
+          <div className="brand-mark">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+              <path d="M5 4h14v3.5H9.5v3.25H16v3.5H9.5V20H5V4Z" fill="currentColor" />
+              <path d="M13.5 16.5H19V20h-5.5v-3.5Z" fill="currentColor" fillOpacity="0.45" />
+            </svg>
+          </div>
           <div><strong>forge<span>ai</span></strong><small>AGENT FACTORY</small></div>
           <button className="icon-button mobile-close" aria-label="Close navigation" onClick={closeMobileNav}><X size={18} /></button>
         </div>

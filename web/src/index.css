@@ -30,10 +30,10 @@
   --space-16: 4rem;
 
   /* Radii */
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
   --radius-pill: 9999px;
 
   /* Motion */
@@ -58,14 +58,14 @@
   --text-muted: oklch(0.515 0.01 220);
   --text-placeholder: oklch(0.61 0.008 220);
 
-  /* Primary Accent — Emerald-Teal */
-  --accent-solid: oklch(0.495 0.115 172);
-  --accent-hover: oklch(0.435 0.115 172);
-  --accent-active: oklch(0.385 0.11 172);
-  --accent-ink: oklch(0.985 0.004 172);
-  --accent-subtle: oklch(0.945 0.032 172);
-  --accent-border: oklch(0.81 0.065 172);
-  --accent-text: oklch(0.415 0.105 172);
+  /* Primary Accent — Muted Light Coral */
+  --accent-solid: oklch(0.68 0.115 20);
+  --accent-hover: oklch(0.62 0.12 20);
+  --accent-active: oklch(0.56 0.12 20);
+  --accent-ink: oklch(0.18 0.015 20);
+  --accent-subtle: oklch(0.955 0.025 20);
+  --accent-border: oklch(0.84 0.055 20);
+  --accent-text: oklch(0.49 0.115 20);
 
   /* Semantic Colors */
   --success-solid: oklch(0.49 0.115 152);
@@ -93,7 +93,7 @@
   --shadow-sm: 0 4px 12px -2px oklch(0.18 0.01 220 / 0.08);
   --shadow-lg: 0 16px 40px -12px oklch(0.18 0.01 220 / 0.22);
   --backdrop-scrim: oklch(0.14 0.01 220 / 0.45);
-  --inset-highlight: inset 0 1px 0 oklch(1 0 0 / 0.12);
+  --inset-highlight: none;
 
   font-family: var(--font-sans);
   color: var(--text-primary);
@@ -121,13 +121,13 @@
     --text-muted: oklch(0.655 0.01 210);
     --text-placeholder: oklch(0.53 0.008 210);
 
-    --accent-solid: oklch(0.725 0.135 170);
-    --accent-hover: oklch(0.775 0.135 170);
-    --accent-active: oklch(0.665 0.13 170);
-    --accent-ink: oklch(0.165 0.02 172);
-    --accent-subtle: oklch(0.245 0.045 172);
-    --accent-border: oklch(0.38 0.07 172);
-    --accent-text: oklch(0.775 0.125 170);
+    --accent-solid: oklch(0.76 0.10 20);
+    --accent-hover: oklch(0.80 0.10 20);
+    --accent-active: oklch(0.70 0.10 20);
+    --accent-ink: oklch(0.17 0.015 20);
+    --accent-subtle: oklch(0.24 0.032 20);
+    --accent-border: oklch(0.40 0.055 20);
+    --accent-text: oklch(0.79 0.09 20);
 
     --success-solid: oklch(0.74 0.14 152);
     --success-subtle: oklch(0.24 0.045 152);
@@ -153,7 +153,7 @@
     --shadow-sm: 0 0 0 1px var(--border-strong);
     --shadow-lg: 0 16px 40px -12px oklch(0.05 0.01 220 / 0.65);
     --backdrop-scrim: oklch(0.06 0.01 220 / 0.65);
-    --inset-highlight: inset 0 1px 0 oklch(1 0 0 / 0.06);
+    --inset-highlight: none;
   }
 }
 
