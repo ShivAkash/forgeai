@@ -319,8 +319,60 @@ function formatDuration(seconds?: number): string {
   return seconds < 1 ? `${Math.round(seconds * 1000)} ms` : `${seconds.toFixed(1)} s`
 }
 
+const LIVE_RUN_STORAGE_KEY = 'forgeai_live_run_id'
+const ACTIVE_PAGE_STORAGE_KEY = 'forgeai_active_page'
+const VALID_PAGES = new Set<Page>([
+  'console',
+  'groundability',
+  'scorecard',
+  'evals',
+  'chat',
+  'demos',
+  'defense',
+])
+
+function readSavedPage(): Page {
+  try {
+    const raw = window.localStorage.getItem(ACTIVE_PAGE_STORAGE_KEY)
+    if (raw && VALID_PAGES.has(raw as Page)) return raw as Page
+  } catch {
+    // ignore storage errors
+  }
+  return 'console'
+}
+
+function readSavedLiveRunId(): string | null {
+  try {
+    const params = new URLSearchParams(window.location.search)
+    const fromUrl = params.get('run')?.trim()
+    if (fromUrl) return fromUrl
+    const fromStorage = window.localStorage.getItem(LIVE_RUN_STORAGE_KEY)?.trim()
+    return fromStorage || null
+  } catch {
+    return null
+  }
+}
+
+function persistLiveRunId(runId: string | null) {
+  try {
+    if (runId) {
+      window.localStorage.setItem(LIVE_RUN_STORAGE_KEY, runId)
+      const url = new URL(window.location.href)
+      url.searchParams.set('run', runId)
+      window.history.replaceState(null, '', url.toString())
+    } else {
+      window.localStorage.removeItem(LIVE_RUN_STORAGE_KEY)
+      const url = new URL(window.location.href)
+      url.searchParams.delete('run')
+      window.history.replaceState(null, '', url.toString())
+    }
+  } catch {
+    // ignore storage/history errors
+  }
+}
+
 function App() {
-  const [page, setPage] = useState<Page>('console')
+  const [page, setPage] = useState<Page>(() => readSavedPage())
   const [demos, setDemos] = useState<DemoSummary[]>([])
   const [quota, setQuota] = useState<Quota | null>(null)
   const [payload, setPayload] = useState<RunPayload | null>(null)
@@ -370,6 +422,7 @@ function App() {
     }
     try {
       const demo = await fetchJson<RunPayload>(`/api/demos/${id}`)
+      persistLiveRunId(null)
       setPayload(demo)
       setActiveRunId(id)
       setActiveMode('replay')
@@ -388,16 +441,55 @@ function App() {
   }, [])
 
   useEffect(() => {
+    try {
+      window.localStorage.setItem(ACTIVE_PAGE_STORAGE_KEY, page)
+    } catch {
+      // ignore storage errors
+    }
+  }, [page])
+
+  useEffect(() => {
     let active = true
+    const savedRunId = readSavedLiveRunId()
     void Promise.all([
       fetchJson<DemoSummary[]>('/api/demos'),
       fetchJson<Quota>('/api/quota'),
-      fetchJson<RunPayload>('/api/demos/hr_policy'),
     ])
-      .then(([demoList, liveQuota, demo]) => {
+      .then(async ([demoList, liveQuota]) => {
         if (!active) return
         setDemos(demoList)
         setQuota(liveQuota)
+        if (savedRunId) {
+          try {
+            const existing = await fetchJson<
+              RunPayload | { id: string; mode: 'live'; status: 'running'; error: null }
+            >(`/api/runs/${savedRunId}`)
+            if (!active) return
+            if ('status' in existing && existing.status === 'running') {
+              setActiveRunId(savedRunId)
+              setActiveMode('live')
+              setStreamRunId(savedRunId)
+              setRunning(true)
+              setPipelineStatus('Pipeline running')
+              return
+            }
+            const runPayload = existing as RunPayload
+            setPayload(runPayload)
+            setActiveRunId(savedRunId)
+            setActiveMode(runPayload.mode)
+            setSelectedCaseId(runPayload.evalset.cases[0]?.id ?? '')
+            setPipelineStatus(
+              runPayload.mode === 'replay'
+                ? 'Provider unavailable · replay loaded'
+                : 'Run complete',
+            )
+            return
+          } catch {
+            persistLiveRunId(null)
+          }
+        }
+        const demo = await fetchJson<RunPayload>('/api/demos/hr_policy')
+        if (!active) return
         setPayload(demo)
         setActiveRunId(demo.id)
         setSelectedCaseId(demo.evalset.cases[0]?.id ?? '')
@@ -539,6 +631,7 @@ function App() {
       }>('/api/runs', { method: 'POST', body })
       setActiveRunId(created.id)
       setStreamRunId(created.id)
+      persistLiveRunId(created.id)
       setPipelineStatus('Queued')
       setQuota((current) =>
         current

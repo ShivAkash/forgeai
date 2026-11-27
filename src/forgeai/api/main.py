@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import hmac
 import json
 import logging
 import os
+import secrets
 import sqlite3
 import tempfile
 import threading
+from collections.abc import Sequence
 from contextlib import closing
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -18,7 +21,7 @@ from typing import Any
 from uuid import uuid4
 
 import httpx
-from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, Request, Response, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -73,6 +76,8 @@ _STATE_DIR = Path(
 _RUN_LIMIT = int(os.getenv("LIVE_RUNS_PER_IP_PER_DAY", "3"))
 if _RUN_LIMIT < 1:
     raise ValueError("LIVE_RUNS_PER_IP_PER_DAY must be at least one.")
+_GLOBAL_RUN_LIMIT = int(os.getenv("GLOBAL_LIVE_RUNS_PER_DAY", "30"))
+_CLIENT_COOKIE_NAME = "forgeai_cid"
 
 
 class ChatRequest(BaseModel):
@@ -132,13 +137,31 @@ def favicon() -> FileResponse:
 
 
 @app.get("/api/quota")
-def quota(request: Request) -> dict[str, int | bool]:
-    used = _quota_used(_request_key(request))
+def quota(request: Request, response: Response) -> dict[str, int | bool]:
+    ip_key = _request_key(request)
+    cid_key, new_cookie = _client_cookie_key(request)
+    if new_cookie is not None:
+        response.set_cookie(
+            _CLIENT_COOKIE_NAME,
+            new_cookie,
+            max_age=86_400 * 30,
+            httponly=True,
+            samesite="lax",
+        )
+    keys = [ip_key, cid_key] if cid_key else [ip_key]
+    used = max(_quota_used(key) for key in keys)
+    global_used = _quota_used("global:all")
+    global_remaining = max(0, max(_RUN_LIMIT, _GLOBAL_RUN_LIMIT) - global_used)
     replay_only = _replay_only()
+    remaining = (
+        0
+        if replay_only
+        else min(max(0, _RUN_LIMIT - used), global_remaining)
+    )
     return {
         "limit": _RUN_LIMIT,
         "used": used,
-        "remaining": 0 if replay_only else max(0, _RUN_LIMIT - used),
+        "remaining": remaining,
         "replay_only": replay_only,
     }
 
@@ -177,6 +200,7 @@ def get_demo(demo_id: str) -> dict[str, Any]:
 @app.post("/api/runs", status_code=202)
 async def create_run(
     request: Request,
+    response: Response,
     brief: str = Form(..., min_length=5, max_length=_MAX_BRIEF_CHARS),
     documents: list[UploadFile] = File(...),
     human_checkpoint: bool = Form(False),
@@ -252,7 +276,17 @@ async def create_run(
         )
 
     owner_key = _request_key(request)
-    remaining = _consume_quota(owner_key)
+    cid_key, new_cookie = _client_cookie_key(request)
+    if new_cookie is not None:
+        response.set_cookie(
+            _CLIENT_COOKIE_NAME,
+            new_cookie,
+            max_age=86_400 * 30,
+            httponly=True,
+            samesite="lax",
+        )
+    extra_keys = [cid_key] if cid_key else []
+    remaining = _consume_quota(owner_key, extra_keys=extra_keys, check_global=True)
     if remaining is None:
         raise HTTPException(
             status_code=429,
@@ -279,6 +313,7 @@ async def create_run(
         budget_seconds=budget_seconds,
     )
     record.emit({"type": "status", "status": "queued", "mode": "live"})
+    _save_run_meta(record)
     with _RUNS_LOCK:
         _RUNS[run_id] = record
     asyncio.create_task(_execute_run(record, brief, config_path=os.getenv("FORGEAI_CONFIG")))
@@ -533,6 +568,7 @@ async def _execute_run(
             record.emit({"type": "error", "message": _safe_error_message(exc)})
     finally:
         record.done = True
+        _save_run_meta(record)
 
 
 def _switch_to_replay(record: RunRecord, reason: str) -> None:
@@ -756,9 +792,65 @@ def _load_run_payload(
 def _get_owned_run(run_id: str, request: Request) -> RunRecord:
     with _RUNS_LOCK:
         record = _RUNS.get(run_id)
+    if record is None:
+        record = _load_run_meta(run_id)
+        if record is not None:
+            with _RUNS_LOCK:
+                _RUNS[run_id] = record
     if record is None or record.owner_key != _request_key(request):
         raise HTTPException(status_code=404, detail="Run not found.")
     return record
+
+
+def _save_run_meta(record: RunRecord) -> None:
+    try:
+        record.root_dir.mkdir(parents=True, exist_ok=True)
+        meta = {
+            "run_id": record.run_id,
+            "owner_key": record.owner_key,
+            "mode": record.mode,
+            "demo_id": record.demo_id,
+            "error": record.error,
+            "fallback_reason": record.fallback_reason,
+            "done": record.done,
+            "human_checkpoint": record.human_checkpoint,
+            "budget_tokens": record.budget_tokens,
+            "budget_seconds": record.budget_seconds,
+        }
+        (record.root_dir / "run_meta.json").write_text(
+            json.dumps(meta, ensure_ascii=False),
+            encoding="utf-8",
+        )
+    except OSError as exc:
+        logger.warning("Could not persist run metadata for %s: %s", record.run_id, exc)
+
+
+def _load_run_meta(run_id: str) -> RunRecord | None:
+    if not run_id.isalnum():
+        return None
+    root_dir = (_STATE_DIR / run_id).resolve()
+    meta_path = root_dir / "run_meta.json"
+    if not meta_path.is_file():
+        return None
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        return RunRecord(
+            run_id=str(meta["run_id"]),
+            owner_key=str(meta["owner_key"]),
+            root_dir=root_dir,
+            docs_dir=root_dir / "documents",
+            output_dir=root_dir / "output",
+            done=bool(meta.get("done", False)),
+            mode=str(meta.get("mode", "live")),
+            demo_id=meta.get("demo_id"),
+            error=meta.get("error"),
+            fallback_reason=meta.get("fallback_reason"),
+            human_checkpoint=bool(meta.get("human_checkpoint", False)),
+            budget_tokens=meta.get("budget_tokens"),
+            budget_seconds=meta.get("budget_seconds"),
+        )
+    except (OSError, KeyError, TypeError, ValueError):
+        return None
 
 
 def _safe_filename(filename: str) -> str:
@@ -790,6 +882,40 @@ def _quota_db() -> sqlite3.Connection:
     return connection
 
 
+def _quota_secret() -> bytes:
+    configured = os.getenv("FORGEAI_QUOTA_SECRET", "").strip()
+    if configured:
+        return configured.encode("utf-8")
+    _STATE_DIR.mkdir(parents=True, exist_ok=True)
+    secret_path = _STATE_DIR / ".quota_secret"
+    if secret_path.is_file():
+        existing = secret_path.read_text(encoding="utf-8").strip()
+        if existing:
+            return existing.encode("utf-8")
+    generated = secrets.token_hex(32)
+    try:
+        secret_path.write_text(generated, encoding="utf-8")
+    except OSError:
+        pass
+    return generated.encode("utf-8")
+
+
+def _client_cookie_key(request: Request) -> tuple[str | None, str | None]:
+    secret = _quota_secret()
+    token = request.cookies.get(_CLIENT_COOKIE_NAME, "")
+    if "." in token:
+        raw_id, _, signature = token.partition(".")
+        expected = hmac.new(secret, raw_id.encode("utf-8"), hashlib.sha256).hexdigest()
+        if raw_id and hmac.compare_digest(signature, expected):
+            return f"cid:{hashlib.sha256(raw_id.encode('utf-8')).hexdigest()}", None
+    new_id = secrets.token_hex(16)
+    new_sig = hmac.new(secret, new_id.encode("utf-8"), hashlib.sha256).hexdigest()
+    return (
+        f"cid:{hashlib.sha256(new_id.encode('utf-8')).hexdigest()}",
+        f"{new_id}.{new_sig}",
+    )
+
+
 def _quota_used(ip_hash: str) -> int:
     today = datetime.now(timezone.utc).date().isoformat()
     with closing(_quota_db()) as connection:
@@ -800,25 +926,55 @@ def _quota_used(ip_hash: str) -> int:
     return int(row[0]) if row else 0
 
 
-def _consume_quota(ip_hash: str) -> int | None:
+def _consume_quota(
+    ip_hash: str,
+    *,
+    extra_keys: Sequence[str] = (),
+    check_global: bool = False,
+) -> int | None:
     today = datetime.now(timezone.utc).date().isoformat()
+    user_keys = list(dict.fromkeys([ip_hash, *extra_keys]))
+    global_limit = max(_RUN_LIMIT, _GLOBAL_RUN_LIMIT)
     with closing(_quota_db()) as connection:
         connection.execute("BEGIN IMMEDIATE")
-        row = connection.execute(
-            "SELECT count FROM live_runs WHERE ip_hash = ? AND day = ?",
-            (ip_hash, today),
-        ).fetchone()
-        used = int(row[0]) if row else 0
-        if used >= _RUN_LIMIT:
+        counts: dict[str, int] = {}
+        for key in user_keys:
+            row = connection.execute(
+                "SELECT count FROM live_runs WHERE ip_hash = ? AND day = ?",
+                (key, today),
+            ).fetchone()
+            counts[key] = int(row[0]) if row else 0
+        if any(value >= _RUN_LIMIT for value in counts.values()):
             connection.rollback()
             return None
-        connection.execute(
-            "INSERT INTO live_runs (ip_hash, day, count) VALUES (?, ?, ?) "
-            "ON CONFLICT(ip_hash, day) DO UPDATE SET count = excluded.count",
-            (ip_hash, today, used + 1),
-        )
+        global_used = 0
+        if check_global:
+            row = connection.execute(
+                "SELECT count FROM live_runs WHERE ip_hash = ? AND day = ?",
+                ("global:all", today),
+            ).fetchone()
+            global_used = int(row[0]) if row else 0
+            if global_used >= global_limit:
+                connection.rollback()
+                return None
+        for key in user_keys:
+            connection.execute(
+                "INSERT INTO live_runs (ip_hash, day, count) VALUES (?, ?, ?) "
+                "ON CONFLICT(ip_hash, day) DO UPDATE SET count = excluded.count",
+                (key, today, counts[key] + 1),
+            )
+        if check_global:
+            connection.execute(
+                "INSERT INTO live_runs (ip_hash, day, count) VALUES (?, ?, ?) "
+                "ON CONFLICT(ip_hash, day) DO UPDATE SET count = excluded.count",
+                ("global:all", today, global_used + 1),
+            )
         connection.commit()
-    return _RUN_LIMIT - used - 1
+    max_user_used = max(counts.values()) + 1
+    user_remaining = max(0, _RUN_LIMIT - max_user_used)
+    if check_global:
+        return min(user_remaining, max(0, global_limit - (global_used + 1)))
+    return user_remaining
 
 
 def _seconds_until_utc_day_end() -> str:

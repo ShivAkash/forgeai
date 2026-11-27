@@ -322,3 +322,64 @@ def test_completed_live_run_chat_falls_back_to_own_documents_not_hr_policy(
     assert payload["fallback_reason"]
     assert record.mode == "live"
     assert record.demo_id is None
+
+
+def test_quota_enforces_cookie_across_ip_change_and_recovers_run_after_restart(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(api, "_STATE_DIR", tmp_path / "web-state")
+    monkeypatch.setattr(api, "_RUN_LIMIT", 1)
+    monkeypatch.setattr(api, "_GLOBAL_RUN_LIMIT", 10)
+    monkeypatch.setattr(api, "_replay_only", lambda: False)
+    monkeypatch.setattr(api, "_RUNS", {})
+    monkeypatch.setattr(
+        api,
+        "run_pipeline",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(LLMError("timeout")),
+    )
+
+    with TestClient(api.app) as client:
+        first_quota = client.get(
+            "/api/quota",
+            headers={"X-Forwarded-For": "203.0.113.10"},
+        )
+        assert first_quota.status_code == 200
+        assert "forgeai_cid" in first_quota.cookies
+
+        created = client.post(
+            "/api/runs",
+            headers={"X-Forwarded-For": "203.0.113.10"},
+            data={"brief": "Build a grounded policy assistant."},
+            files=[("documents", ("policy.txt", b"Leave policy fact.", "text/plain"))],
+        )
+        assert created.status_code == 202
+        run_id = created.json()["id"]
+
+        record = api._RUNS[run_id]
+        deadline = time.monotonic() + 3
+        while not record.done and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert record.done
+
+        # Spoofing a different IP in the same browser still hits the signed cookie quota.
+        spoofed_quota = client.get(
+            "/api/quota",
+            headers={"X-Forwarded-For": "198.51.100.88"},
+        )
+        assert spoofed_quota.json()["remaining"] == 0
+        blocked = client.post(
+            "/api/runs",
+            headers={"X-Forwarded-For": "198.51.100.88"},
+            data={"brief": "Build another assistant."},
+            files=[("documents", ("policy.txt", b"Leave policy fact.", "text/plain"))],
+        )
+        assert blocked.status_code == 429
+
+        # Clearing in-memory _RUNS simulates a server restart; run_meta.json recovers it.
+        api._RUNS.clear()
+        recovered = client.get(
+            f"/api/runs/{run_id}",
+            headers={"X-Forwarded-For": "203.0.113.10"},
+        )
+        assert recovered.status_code == 200
+        assert recovered.json()["id"] == run_id
